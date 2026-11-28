@@ -1,9 +1,139 @@
-@import 'tailwindcss';
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@import "tailwindcss";
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-surface-canvas: #FAFAFA;
+    --color-error: #ba1a1a;
+    --color-on-error-container: #93000a;
+    --color-primary-fixed-dim: #b4c5ff;
+    --color-surface-card: #FFFFFF;
+    --color-tertiary-fixed: #dce3ec;
+    --color-status-pending-bg: #FEF3C7;
+    --color-on-primary-fixed: #00174b;
+    --color-secondary-container: #e5e2e1;
+    --color-on-tertiary-fixed-variant: #40484f;
+    --color-glow-accent: rgba(37, 99, 235, 0.08);
+    --color-on-secondary-container: #656464;
+    --color-on-error: #ffffff;
+    --color-surface-tint: #0053db;
+    --color-on-tertiary: #ffffff;
+    --color-surface-container: #eeedf7;
+    --color-secondary-fixed: #e5e2e1;
+    --color-on-surface-variant: #434655;
+    --color-primary-fixed: #dbe1ff;
+    --color-surface: #fbf8ff;
+    --color-inverse-primary: #b4c5ff;
+    --color-error-container: #ffdad6;
+    --color-surface-variant: #e3e1ec;
+    --color-surface-container-lowest: #ffffff;
+    --color-on-primary-container: #eeefff;
+    --color-on-primary: #ffffff;
+    --color-border-strong: #0A0A0A;
+    --color-surface-container-low: #f4f2fd;
+    --color-on-tertiary-fixed: #151c23;
+    --color-text-muted: #A1A1AA;
+    --color-surface-container-highest: #e3e1ec;
+    --color-status-pending: #F59E0B;
+    --color-primary-container: #2563eb;
+    --color-text-primary: #0A0A0A;
+    --color-on-primary-fixed-variant: #003ea8;
+    --color-primary: #004ac6;
+    --color-tertiary-fixed-dim: #c0c7d0;
+    --color-on-surface: #1a1b22;
+    --color-text-secondary: #52525B;
+    --color-secondary-fixed-dim: #c9c6c5;
+    --color-on-secondary-fixed-variant: #474646;
+    --color-status-success: #10B981;
+    --color-inverse-surface: #2f3038;
+    --color-outline: #737686;
+    --color-on-secondary: #ffffff;
+    --color-outline-variant: #c3c6d7;
+    --color-on-secondary-fixed: #1c1b1b;
+    --color-status-success-bg: #D1FAE5;
+    --color-tertiary: #4e565d;
+    --color-surface-dim: #dad9e3;
+    --color-surface-container-high: #e8e7f1;
+    --color-on-background: #1a1b22;
+    --color-surface-bright: #fbf8ff;
+    --color-inverse-on-surface: #f1effa;
+    --color-on-tertiary-container: #eaf1fa;
+    --color-border-subtle: #E4E4E7;
+    --color-secondary: #5f5e5e;
+    --color-tertiary-container: #676e76;
+    --color-background: #fbf8ff;
+
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+
+    --spacing-margin: 2rem;
+    --spacing-margin-mobile: 1rem;
+    --spacing-gutter: 1.5rem;
+    --spacing-space-lg: 1.5rem;
+    --spacing-space-sm: 0.5rem;
+    --spacing-space-xs: 0.25rem;
+    --spacing-space-2xl: 4rem;
+    --spacing-space-md: 1rem;
+    --spacing-space-xl: 2.5rem;
+    --spacing-gutter-mobile: 1rem;
+
+    --font-body-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-label-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-headline-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-headline-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display-hero-mobile: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-headline-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-code-num: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-label-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display-hero: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+    --text-body-md: 14px;
+    --text-body-md--line-height: 22px;
+    --text-body-md--font-weight: 400;
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0.01em;
+    --text-label-lg--font-weight: 600;
+    --text-headline-lg: 28px;
+    --text-headline-lg--line-height: 36px;
+    --text-headline-lg--letter-spacing: -0.02em;
+    --text-headline-lg--font-weight: 700;
+    --text-headline-md: 20px;
+    --text-headline-md--line-height: 28px;
+    --text-headline-md--letter-spacing: -0.01em;
+    --text-headline-md--font-weight: 600;
+    --text-display-hero-mobile: 32px;
+    --text-display-hero-mobile--line-height: 40px;
+    --text-display-hero-mobile--letter-spacing: -0.02em;
+    --text-display-hero-mobile--font-weight: 800;
+    --text-body-sm: 12px;
+    --text-body-sm--line-height: 18px;
+    --text-body-sm--font-weight: 400;
+    --text-headline-sm: 16px;
+    --text-headline-sm--line-height: 24px;
+    --text-headline-sm--font-weight: 600;
+    --text-code-num: 14px;
+    --text-code-num--line-height: 20px;
+    --text-code-num--letter-spacing: 0.04em;
+    --text-code-num--font-weight: 600;
+    --text-label-md: 12px;
+    --text-label-md--line-height: 16px;
+    --text-label-md--letter-spacing: 0.02em;
+    --text-label-md--font-weight: 600;
+    --text-display-hero: 48px;
+    --text-display-hero--line-height: 56px;
+    --text-display-hero--letter-spacing: -0.03em;
+    --text-display-hero--font-weight: 800;
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 26px;
+    --text-body-lg--font-weight: 400;
 }
+
+@layer base {
+    html, body { margin: 0; padding: 0; }
+    body { overscroll-behavior: none; }
+    main > :first-child { margin-top: 0 !important; }
+    main > :last-child { margin-bottom: 0 !important; }
+}
+
+::-webkit-scrollbar { display: none; }

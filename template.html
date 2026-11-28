@@ -1,0 +1,1761 @@
+<!doctype html>
+
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+        <meta content="web_standard" name="shell-type" />
+        <title>HIMATIF Logistik</title>
+        <link href="https://fonts.googleapis.com" rel="preconnect" />
+        <link
+            crossorigin=""
+            href="https://fonts.gstatic.com"
+            rel="preconnect"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            @layer base {
+                html,
+                body {
+                    margin: 0;
+                    padding: 0;
+                }
+                body {
+                    overscroll-behavior: none;
+                }
+                main > :first-child {
+                    margin-top: 0 !important;
+                }
+                main > :last-child {
+                    margin-bottom: 0 !important;
+                }
+            }
+            ::-webkit-scrollbar {
+                display: none;
+            }
+        </style>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script id="tailwind-config">
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "surface-container-highest": "#e3e1ec",
+                            primary: "#004ac6",
+                            background: "#fbf8ff",
+                            "on-tertiary": "#ffffff",
+                            "tertiary-container": "#676e76",
+                            "on-error-container": "#93000a",
+                            "surface-variant": "#e3e1ec",
+                            "text-primary": "#0A0A0A",
+                            "on-primary-fixed": "#00174b",
+                            secondary: "#5f5e5e",
+                            "text-secondary": "#52525B",
+                            "on-surface-variant": "#434655",
+                            "status-success-bg": "#D1FAE5",
+                            "on-tertiary-fixed-variant": "#40484f",
+                            "surface-container-high": "#e8e7f1",
+                            "surface-container-lowest": "#ffffff",
+                            "inverse-surface": "#2f3038",
+                            "primary-container": "#2563eb",
+                            error: "#ba1a1a",
+                            "surface-card": "#FFFFFF",
+                            "surface-tint": "#0053db",
+                            "surface-container": "#eeedf7",
+                            "surface-canvas": "#FAFAFA",
+                            "border-subtle": "#E4E4E7",
+                            "tertiary-fixed-dim": "#c0c7d0",
+                            "primary-fixed-dim": "#b4c5ff",
+                            "border-strong": "#0A0A0A",
+                            "error-container": "#ffdad6",
+                            "on-secondary-fixed-variant": "#474646",
+                            "on-primary-fixed-variant": "#003ea8",
+                            "on-primary": "#ffffff",
+                            "surface-container-low": "#f4f2fd",
+                            "on-tertiary-fixed": "#151c23",
+                            "primary-fixed": "#dbe1ff",
+                            surface: "#fbf8ff",
+                            "tertiary-fixed": "#dce3ec",
+                            "status-pending": "#F59E0B",
+                            "secondary-fixed": "#e5e2e1",
+                            "status-success": "#10B981",
+                            outline: "#737686",
+                            "on-error": "#ffffff",
+                            "on-primary-container": "#eeefff",
+                            "surface-bright": "#fbf8ff",
+                            "secondary-container": "#e5e2e1",
+                            "on-background": "#1a1b22",
+                            "outline-variant": "#c3c6d7",
+                            "on-surface": "#1a1b22",
+                            "on-tertiary-container": "#eaf1fa",
+                            "text-muted": "#A1A1AA",
+                            "surface-dim": "#dad9e3",
+                            "inverse-primary": "#b4c5ff",
+                            "status-pending-bg": "#FEF3C7",
+                            "glow-accent": "rgba(37, 99, 235, 0.08)",
+                            "on-secondary-fixed": "#1c1b1b",
+                            "on-secondary-container": "#656464",
+                            "on-secondary": "#ffffff",
+                            "secondary-fixed-dim": "#c9c6c5",
+                            tertiary: "#4e565d",
+                            "inverse-on-surface": "#f1effa",
+                        },
+                        borderRadius: {
+                            DEFAULT: "0.25rem",
+                            lg: "0.5rem",
+                            xl: "0.75rem",
+                            full: "9999px",
+                        },
+                        spacing: {
+                            "space-xs": "0.25rem",
+                            "space-xl": "2.5rem",
+                            "space-md": "1rem",
+                            "gutter-mobile": "1rem",
+                            "margin-mobile": "1rem",
+                            margin: "2rem",
+                            "space-2xl": "4rem",
+                            "space-sm": "0.5rem",
+                            gutter: "1.5rem",
+                            "space-lg": "1.5rem",
+                        },
+                        fontFamily: {
+                            "label-lg": ["Plus Jakarta Sans"],
+                            "body-md": ["Plus Jakarta Sans"],
+                            "display-hero": ["Plus Jakarta Sans"],
+                            "label-md": ["Plus Jakarta Sans"],
+                            "headline-sm": ["Plus Jakarta Sans"],
+                            "body-sm": ["Plus Jakarta Sans"],
+                            "code-num": ["Plus Jakarta Sans"],
+                            "display-hero-mobile": ["Plus Jakarta Sans"],
+                            "body-lg": ["Plus Jakarta Sans"],
+                            "headline-lg": ["Plus Jakarta Sans"],
+                            "headline-md": ["Plus Jakarta Sans"],
+                        },
+                        fontSize: {
+                            "label-lg": [
+                                "14px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0.01em",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "body-md": [
+                                "14px",
+                                { lineHeight: "22px", fontWeight: "400" },
+                            ],
+                            "display-hero": [
+                                "48px",
+                                {
+                                    lineHeight: "56px",
+                                    letterSpacing: "-0.03em",
+                                    fontWeight: "800",
+                                },
+                            ],
+                            "label-md": [
+                                "12px",
+                                {
+                                    lineHeight: "16px",
+                                    letterSpacing: "0.02em",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "headline-sm": [
+                                "16px",
+                                { lineHeight: "24px", fontWeight: "600" },
+                            ],
+                            "body-sm": [
+                                "12px",
+                                { lineHeight: "18px", fontWeight: "400" },
+                            ],
+                            "code-num": [
+                                "14px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0.04em",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "display-hero-mobile": [
+                                "32px",
+                                {
+                                    lineHeight: "40px",
+                                    letterSpacing: "-0.02em",
+                                    fontWeight: "800",
+                                },
+                            ],
+                            "body-lg": [
+                                "16px",
+                                { lineHeight: "26px", fontWeight: "400" },
+                            ],
+                            "headline-lg": [
+                                "28px",
+                                {
+                                    lineHeight: "36px",
+                                    letterSpacing: "-0.02em",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-md": [
+                                "20px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "-0.01em",
+                                    fontWeight: "600",
+                                },
+                            ],
+                        },
+                    },
+                },
+            };
+        </script>
+    </head>
+    <body class="bg-surface font-body-md text-on-surface antialiased">
+        <header
+            class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+        >
+            <div
+                class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-4"
+            >
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-headline-sm text-headline-sm font-bold shadow-[0_0_24px_rgba(37,99,235,0.25)]"
+                    >
+                        <span class="material-symbols-outlined text-[20px]"
+                            >inventory_2</span
+                        >
+                    </div>
+                    <div class="flex flex-col">
+                        <span
+                            class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary leading-none"
+                            >HIMATIF Logistik</span
+                        >
+                    </div>
+                </div>
+                <nav
+                    class="hidden xl:flex items-center gap-1.5"
+                    data-active-classes="bg-primary-container text-on-primary font-label-lg rounded-full px-4 py-1.5 transition-all shadow-[0_2px_8px_rgba(37,99,235,0.2)]"
+                >
+                    <a
+                        class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-full transition-colors"
+                        data-path="beranda"
+                        href="#"
+                        >Beranda</a
+                    ><a
+                        class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-full transition-colors"
+                        data-path="alur-pemesanan"
+                        href="#"
+                        >Alur Pemesanan</a
+                    ><a
+                        class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-full transition-colors"
+                        data-path="ketentuan-cod-pengambilan-berkas"
+                        href="#"
+                        >Ketentuan COD</a
+                    ><a
+                        class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-full transition-colors"
+                        data-path="surat-keputusan-sk-regulasi"
+                        href="#"
+                        >Surat Keputusan (SK) &amp; Regulasi</a
+                    ><a
+                        class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-full transition-colors"
+                        data-path="cek-status-tiket"
+                        href="#"
+                        >Cek Status Tiket</a
+                    >
+                </nav>
+                <div class="flex items-center gap-3">
+                    <a
+                        class="hidden sm:inline-flex items-center justify-center font-label-lg text-label-lg bg-text-primary text-surface px-5 py-2 rounded-full hover:bg-neutral-800 transition-all"
+                        data-path="login"
+                        href="#"
+                        >Pesan Sekarang / Login</a
+                    >
+                </div>
+            </div>
+        </header>
+        <main class="w-full pt-16 bg-surface min-h-[calc(100vh-320px)]">
+            <div class="flex flex-col w-full">
+                <!-- Top Notification Pill / Protocol Release -->
+                <section
+                    class="w-full max-w-7xl mx-auto px-6 lg:px-12 pt-8 pb-4"
+                >
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-surface-container-low shadow-sm"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-container text-on-primary"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-[16px]"
+                                    >verified</span
+                                >
+                            </span>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span
+                                    class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
+                                    >Protokol Resmi COD</span
+                                >
+                                <span class="text-text-muted text-body-sm"
+                                    >•</span
+                                >
+                                <span
+                                    class="font-body-sm text-body-sm text-text-secondary"
+                                    >SK Presidium Himpunan Mahasiswa Informatika
+                                    No. 042/LOG/2025</span
+                                >
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-center gap-2 text-text-secondary font-label-md text-label-md"
+                        >
+                            <span
+                                class="w-2 h-2 rounded-full bg-status-success animate-pulse"
+                            ></span>
+                            <span>Loket Piket Aktif: 2 Petugas Siaga</span>
+                        </div>
+                    </div>
+                </section>
+                <!-- Hero Header Ketentuan COD -->
+                <section
+                    class="w-full max-w-7xl mx-auto px-6 lg:px-12 py-10 relative overflow-hidden"
+                >
+                    <div
+                        class="absolute -top-16 -right-16 w-96 h-96 rounded-full bg-glow-accent blur-3xl pointer-events-none"
+                    ></div>
+                    <div
+                        class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 relative z-10"
+                    >
+                        <div class="max-w-3xl space-y-4">
+                            <div
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-card shadow-sm text-text-primary"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-primary text-[18px]"
+                                    >payments</span
+                                >
+                                <span
+                                    class="font-label-md text-label-md font-bold tracking-tight"
+                                    >SOP Serah Terima Berkas Fisik &amp;
+                                    Pembayaran Tunai</span
+                                >
+                            </div>
+                            <h1
+                                class="font-display-hero text-display-hero text-text-primary tracking-tight leading-tight"
+                            >
+                                Ketentuan COD &amp; Pengambilan Berkas Praktikum
+                            </h1>
+                            <p
+                                class="font-body-lg text-body-lg text-text-secondary leading-relaxed"
+                            >
+                                Panduan operasional serah terima modul
+                                laboratorium, ketentuan uang pas bebas antrean,
+                                batas toleransi simpan rak baki, dan tata cara
+                                perwakilan kelompok di Meja Logistik HIMATIF.
+                            </p>
+                        </div>
+                        <!-- Quick Document Verification Meta Card -->
+                        <div
+                            class="bg-surface-card rounded-xl p-5 shadow-sm space-y-3 min-w-[280px] lg:w-72"
+                        >
+                            <div
+                                class="flex items-center justify-between pb-3 border-b border-border-subtle/40"
+                            >
+                                <span
+                                    class="font-label-md text-label-md text-text-muted uppercase"
+                                    >Status Layanan</span
+                                >
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-bold"
+                                >
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full bg-status-success"
+                                    ></span>
+                                    SIAP LOKET
+                                </span>
+                            </div>
+                            <div
+                                class="space-y-1.5 font-body-sm text-body-sm text-text-secondary"
+                            >
+                                <div class="flex justify-between">
+                                    <span>Rerata Durasi Loket:</span>
+                                    <span
+                                        class="font-code-num text-code-num text-text-primary font-bold"
+                                        >~45 Detik / Tiket</span
+                                    >
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Metode Verifikasi:</span>
+                                    <span
+                                        class="font-code-num text-code-num text-text-primary"
+                                        >Optical QR &amp; ID</span
+                                    >
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Retensi Baki Rak:</span>
+                                    <span
+                                        class="font-code-num text-code-num text-primary font-bold"
+                                        >2 x 24 Jam</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Info Strip Kunci (4 Key Highlights) -->
+                    <div
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12"
+                    >
+                        <div
+                            class="p-4 rounded-xl bg-surface-card shadow-sm flex items-start gap-3.5 transition-all hover:shadow-md"
+                        >
+                            <div
+                                class="p-2.5 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-[22px]"
+                                    >price_check</span
+                                >
+                            </div>
+                            <div>
+                                <div
+                                    class="font-headline-sm text-headline-sm text-text-primary"
+                                >
+                                    Bebas Admin Tambahan
+                                </div>
+                                <p
+                                    class="font-body-sm text-body-sm text-text-secondary mt-0.5"
+                                >
+                                    Biaya cetak nett sesuai yang tertera di
+                                    e-tiket pemesanan awal.
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl bg-surface-card shadow-sm flex items-start gap-3.5 transition-all hover:shadow-md"
+                        >
+                            <div
+                                class="p-2.5 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-[22px]"
+                                    >monetization_on</span
+                                >
+                            </div>
+                            <div>
+                                <div
+                                    class="font-headline-sm text-headline-sm text-text-primary"
+                                >
+                                    Wajib Uang Pas
+                                </div>
+                                <p
+                                    class="font-body-sm text-body-sm text-text-secondary mt-0.5"
+                                >
+                                    Sangat disarankan nominal tepat guna
+                                    mencegah keterlambatan antrean.
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl bg-surface-card shadow-sm flex items-start gap-3.5 transition-all hover:shadow-md"
+                        >
+                            <div
+                                class="p-2.5 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-[22px]"
+                                    >timer</span
+                                >
+                            </div>
+                            <div>
+                                <div
+                                    class="font-headline-sm text-headline-sm text-text-primary"
+                                >
+                                    Toleransi 48 Jam
+                                </div>
+                                <p
+                                    class="font-body-sm text-body-sm text-text-secondary mt-0.5"
+                                >
+                                    Masa simpan baki aktif sebelum dialihkan ke
+                                    arsip karantina logistik.
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl bg-surface-card shadow-sm flex items-start gap-3.5 transition-all hover:shadow-md"
+                        >
+                            <div
+                                class="p-2.5 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-[22px]"
+                                    >qr_code_scanner</span
+                                >
+                            </div>
+                            <div>
+                                <div
+                                    class="font-headline-sm text-headline-sm text-text-primary"
+                                >
+                                    Validasi E-Tiket
+                                </div>
+                                <p
+                                    class="font-body-sm text-body-sm text-text-secondary mt-0.5"
+                                >
+                                    Wajib menunjukkan kode unik booking
+                                    (#PRK-XXX) atau barcode layar.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- 4 Pilar Utama Ketentuan COD -->
+                <section class="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12">
+                    <div
+                        class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4"
+                    >
+                        <div>
+                            <div
+                                class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold mb-1"
+                            >
+                                Pedoman Esensial
+                            </div>
+                            <h2
+                                class="font-headline-lg text-headline-lg text-text-primary"
+                            >
+                                4 Pilar Utama Regulasi Serah Terima
+                            </h2>
+                        </div>
+                        <p
+                            class="font-body-sm text-body-sm text-text-secondary max-w-md"
+                        >
+                            Diterapkan secara ketat demi kelancaran sirkulasi
+                            500+ mahasiswa praktikan per minggu di Gedung
+                            Perkuliahan Terpadu.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Pilar 1 -->
+                        <div
+                            class="p-8 rounded-xl bg-surface-card shadow-sm flex flex-col justify-between transition-all hover:shadow-md"
+                        >
+                            <div>
+                                <div
+                                    class="flex items-center justify-between mb-6"
+                                >
+                                    <span
+                                        class="font-code-num text-code-num px-3 py-1 rounded-full bg-surface-container-low text-text-primary font-bold"
+                                        >PILAR 01</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-primary text-[28px]"
+                                        >payments</span
+                                    >
+                                </div>
+                                <h3
+                                    class="font-headline-md text-headline-md text-text-primary mb-3"
+                                >
+                                    Pembayaran Tunai Pas (Anti-Kembalian)
+                                </h3>
+                                <p
+                                    class="font-body-md text-body-md text-text-secondary leading-relaxed mb-6"
+                                >
+                                    Petugas piket tidak menyimpan stok uang
+                                    kembalian dalam jumlah banyak untuk alasan
+                                    keamanan kas kasir bersama. Membawa pecahan
+                                    pas (misal Rp 24.000 atau Rp 15.000)
+                                    memangkas waktu transaksi menjadi kurang
+                                    dari 30 detik.
+                                </p>
+                            </div>
+                            <div
+                                class="p-4 rounded-xl bg-surface-container-low flex items-center gap-3"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-primary text-[20px] shrink-0"
+                                    >lightbulb</span
+                                >
+                                <span
+                                    class="font-body-sm text-body-sm text-text-primary font-medium"
+                                    >Tips: Siapkan uang kecil sebelum naik ke
+                                    Lantai 2 Gedung Fasilkom.</span
+                                >
+                            </div>
+                        </div>
+                        <!-- Pilar 2 -->
+                        <div
+                            class="p-8 rounded-xl bg-surface-card shadow-sm flex flex-col justify-between transition-all hover:shadow-md"
+                        >
+                            <div>
+                                <div
+                                    class="flex items-center justify-between mb-6"
+                                >
+                                    <span
+                                        class="font-code-num text-code-num px-3 py-1 rounded-full bg-surface-container-low text-text-primary font-bold"
+                                        >PILAR 02</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-primary text-[28px]"
+                                        >qr_code_2</span
+                                    >
+                                </div>
+                                <h3
+                                    class="font-headline-md text-headline-md text-text-primary mb-3"
+                                >
+                                    Validasi Barcode / Kode Tiket #PRK
+                                </h3>
+                                <p
+                                    class="font-body-md text-body-md text-text-secondary leading-relaxed mb-6"
+                                >
+                                    Setiap mahasiswa wajib menyiapkan layar
+                                    smartphone dengan kecerahan cukup untuk
+                                    scanning kode QR tiket pesanan, atau
+                                    menyebutkan 4 digit terakhir nomor pesanan
+                                    sistemik. Tidak diperkenankan mengambil
+                                    berkas hanya dengan menyebutkan nama
+                                    lengkap.
+                                </p>
+                            </div>
+                            <div
+                                class="p-4 rounded-xl bg-surface-container-low flex items-center gap-3"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-primary text-[20px] shrink-0"
+                                    >phonelink_lock</span
+                                >
+                                <span
+                                    class="font-body-sm text-body-sm text-text-primary font-medium"
+                                    >Screenshot layar tiket diperbolehkan jika
+                                    terkendala sinyal seluler di koridor.</span
+                                >
+                            </div>
+                        </div>
+                        <!-- Pilar 3 -->
+                        <div
+                            class="p-8 rounded-xl bg-surface-card shadow-sm flex flex-col justify-between transition-all hover:shadow-md"
+                        >
+                            <div>
+                                <div
+                                    class="flex items-center justify-between mb-6"
+                                >
+                                    <span
+                                        class="font-code-num text-code-num px-3 py-1 rounded-full bg-surface-container-low text-text-primary font-bold"
+                                        >PILAR 03</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-primary text-[28px]"
+                                        >inventory_2</span
+                                    >
+                                </div>
+                                <h3
+                                    class="font-headline-md text-headline-md text-text-primary mb-3"
+                                >
+                                    Masa Simpan Rak Baki (Maks. 48 Jam)
+                                </h3>
+                                <p
+                                    class="font-body-md text-body-md text-text-secondary leading-relaxed mb-6"
+                                >
+                                    Berkas modul yang telah dicetak akan
+                                    ditempatkan pada Rak Baki Aktif bernomor lot
+                                    selama 2x24 jam sejak notifikasi status
+                                    'Siap Diambil'. Jika melebihi batas, berkas
+                                    dipindahkan ke Karantina Penyimpanan dan
+                                    dikenakan denda administratif pemeliharaan
+                                    baki.
+                                </p>
+                            </div>
+                            <div
+                                class="p-4 rounded-xl bg-status-pending-bg/50 flex items-center gap-3"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-status-pending text-[20px] shrink-0"
+                                    >warning</span
+                                >
+                                <span
+                                    class="font-body-sm text-body-sm text-text-primary font-medium"
+                                    >Lewat 48 jam: Berkas dibekukan dan wajib
+                                    konfirmasi admin pusat.</span
+                                >
+                            </div>
+                        </div>
+                        <!-- Pilar 4 -->
+                        <div
+                            class="p-8 rounded-xl bg-surface-card shadow-sm flex flex-col justify-between transition-all hover:shadow-md"
+                        >
+                            <div>
+                                <div
+                                    class="flex items-center justify-between mb-6"
+                                >
+                                    <span
+                                        class="font-code-num text-code-num px-3 py-1 rounded-full bg-surface-container-low text-text-primary font-bold"
+                                        >PILAR 04</span
+                                    >
+                                    <span
+                                        class="material-symbols-outlined text-primary text-[28px]"
+                                        >groups</span
+                                    >
+                                </div>
+                                <h3
+                                    class="font-headline-md text-headline-md text-text-primary mb-3"
+                                >
+                                    Pengambilan Kolektif / Perwakilan Kelas
+                                </h3>
+                                <p
+                                    class="font-body-md text-body-md text-text-secondary leading-relaxed mb-6"
+                                >
+                                    Satu perwakilan kelompok atau ketua kelas
+                                    dapat mengambil hingga 10 berkas sekaligus
+                                    dengan syarat: mengumpulkan list seluruh
+                                    kode tiket, membawa total uang pas kolektif,
+                                    dan menandatangani Berita Acara Serah Terima
+                                    (BAST) fisik di loket.
+                                </p>
+                            </div>
+                            <div
+                                class="p-4 rounded-xl bg-surface-container-low flex items-center gap-3"
+                            >
+                                <span
+                                    class="material-symbols-outlined text-primary text-[20px] shrink-0"
+                                    >assignment_turned_in</span
+                                >
+                                <span
+                                    class="font-body-sm text-body-sm text-text-primary font-medium"
+                                    >Buku BAST kolektif disediakan di Loket Meja
+                                    2 HIMATIF.</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Interactive 3-Step Pipeline Box -->
+                <section class="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12">
+                    <div
+                        class="p-8 lg:p-12 rounded-xl bg-surface-card shadow-sm"
+                    >
+                        <div class="max-w-2xl mb-10">
+                            <span
+                                class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
+                                >Alur Fisik Serah Terima</span
+                            >
+                            <h2
+                                class="font-headline-lg text-headline-lg text-text-primary mt-1"
+                            >
+                                3 Menit di Meja Loket Kasir
+                            </h2>
+                            <p
+                                class="font-body-md text-body-md text-text-secondary mt-2"
+                            >
+                                Ikuti urutan prosedural berikut ketika Anda
+                                memasuki area Sekretariat HIMATIF untuk
+                                memastikan kelancaran seluruh mahasiswa antre.
+                            </p>
+                        </div>
+                        <div
+                            class="grid grid-cols-1 md:grid-cols-3 gap-8 relative"
+                        >
+                            <!-- Step 1 -->
+                            <div class="space-y-4 relative">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="w-10 h-10 rounded-full bg-text-primary text-surface flex items-center justify-center font-code-num text-code-num font-bold"
+                                        >1</span
+                                    >
+                                    <span
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                        >Identifikasi &amp; Scan</span
+                                    >
+                                </div>
+                                <div
+                                    class="p-6 rounded-xl bg-surface-container-low space-y-3"
+                                >
+                                    <div
+                                        class="flex items-center gap-2 text-primary font-headline-sm text-headline-sm"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >badge</span
+                                        >
+                                        <span>Tunjukkan Tiket #PRK</span>
+                                    </div>
+                                    <p
+                                        class="font-body-sm text-body-sm text-text-secondary leading-relaxed"
+                                    >
+                                        Buka e-tiket pada smartphone Anda.
+                                        Petugas loket melakukan pemindaian optik
+                                        scanner atau pencarian manual kode
+                                        registrasi Anda di sistem database
+                                        logistik.
+                                    </p>
+                                    <div
+                                        class="text-text-muted font-code-num text-body-sm pt-2"
+                                    >
+                                        Validasi status:
+                                        <span
+                                            class="text-status-success font-semibold"
+                                            >Tersedia di Baki</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Step 2 -->
+                            <div class="space-y-4 relative">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="w-10 h-10 rounded-full bg-text-primary text-surface flex items-center justify-center font-code-num text-code-num font-bold"
+                                        >2</span
+                                    >
+                                    <span
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                        >Pemeriksaan Fisik</span
+                                    >
+                                </div>
+                                <div
+                                    class="p-6 rounded-xl bg-surface-container-low space-y-3"
+                                >
+                                    <div
+                                        class="flex items-center gap-2 text-primary font-headline-sm text-headline-sm"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >fact_check</span
+                                        >
+                                        <span
+                                            >Cek Nomor Baki &amp; Stempel</span
+                                        >
+                                    </div>
+                                    <p
+                                        class="font-body-sm text-body-sm text-text-secondary leading-relaxed"
+                                    >
+                                        Petugas mengambil bundle bundel dari
+                                        slot baki (misal: Slot Baki B-12).
+                                        Mahasiswa memeriksa kelengkapan: stempel
+                                        basah praktikum, cover mika, dan jilid
+                                        spiral.
+                                    </p>
+                                    <div
+                                        class="text-text-muted font-code-num text-body-sm pt-2"
+                                    >
+                                        QC Fisik:
+                                        <span class="text-primary font-semibold"
+                                            >3 Komponen Terverifikasi</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Step 3 -->
+                            <div class="space-y-4 relative">
+                                <div class="flex items-center gap-3">
+                                    <span
+                                        class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-code-num text-code-num font-bold"
+                                        >3</span
+                                    >
+                                    <span
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                        >Bayar &amp; Cap Lunas</span
+                                    >
+                                </div>
+                                <div
+                                    class="p-6 rounded-xl bg-surface-container-low space-y-3"
+                                >
+                                    <div
+                                        class="flex items-center gap-2 text-primary font-headline-sm text-headline-sm"
+                                    >
+                                        <span
+                                            class="material-symbols-outlined text-[20px]"
+                                            >task_alt</span
+                                        >
+                                        <span>Penyerahan Uang Tunai</span>
+                                    </div>
+                                    <p
+                                        class="font-body-sm text-body-sm text-text-secondary leading-relaxed"
+                                    >
+                                        Serahkan uang tunai pecahan pas. Petugas
+                                        mengesahkan status tiket menjadi 'Lunas
+                                        &amp; Diserahkan' di layar sentuh kasir,
+                                        kemudian memberikan cap fisik lunas di
+                                        berkas.
+                                    </p>
+                                    <div
+                                        class="text-text-muted font-code-num text-body-sm pt-2"
+                                    >
+                                        Sinkronisasi:
+                                        <span
+                                            class="text-status-success font-semibold"
+                                            >Database Real-time</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Simulasi Pecahan Uang Pas COD (Tabel Bersih Academic) -->
+                <section class="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12">
+                    <div
+                        class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4"
+                    >
+                        <div>
+                            <span
+                                class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
+                                >Kalkulator Siap Bayar</span
+                            >
+                            <h2
+                                class="font-headline-lg text-headline-lg text-text-primary mt-1"
+                            >
+                                Daftar Nominal Praktikum &amp; Pecahan
+                                Disarankan
+                            </h2>
+                        </div>
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-bold"
+                        >
+                            <span
+                                class="w-2 h-2 rounded-full bg-status-success"
+                            ></span>
+                            Per 1 September 2025 - Berlaku Semester Ganjil
+                        </div>
+                    </div>
+                    <div
+                        class="bg-surface-card rounded-xl shadow-sm overflow-hidden"
+                    >
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-surface-container-low text-text-secondary font-label-md text-label-md uppercase tracking-wider"
+                                    >
+                                        <th class="py-4 px-6">
+                                            Paket Praktikum &amp; Modul
+                                        </th>
+                                        <th class="py-4 px-6 text-right">
+                                            Tarif Resmi (Nett)
+                                        </th>
+                                        <th class="py-4 px-6">
+                                            Kombinasi Lembaran Disarankan
+                                        </th>
+                                        <th class="py-4 px-6 text-center">
+                                            Status Kembalian
+                                        </th>
+                                        <th class="py-4 px-6 text-right">
+                                            Opsi Kolektif
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody
+                                    class="divide-y divide-surface-container font-body-md text-body-md text-text-primary"
+                                >
+                                    <tr
+                                        class="hover:bg-surface-container-low/50 transition-colors"
+                                    >
+                                        <td class="py-4 px-6">
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Jaringan Komputer (Jarkom)
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Modul 84 Halaman + Cover Hard
+                                                Mika + Stempel Lab
+                                            </div>
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
+                                        >
+                                            Rp 24.000
+                                        </td>
+                                        <td class="py-4 px-6">
+                                            <span
+                                                class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
+                                                >1x Rp 20.000 + 2x Rp
+                                                2.000</span
+                                            >
+                                        </td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span
+                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-semibold"
+                                                >Tersedia Sedikit</span
+                                            >
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
+                                        >
+                                            Kelompok (4 org):
+                                            <span
+                                                class="font-bold text-text-primary"
+                                                >Rp 96.000</span
+                                            >
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        class="hover:bg-surface-container-low/50 transition-colors"
+                                    >
+                                        <td class="py-4 px-6">
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Basis Data &amp; SQL Lanjut
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Modul 56 Halaman + Kartu Kontrol
+                                                Praktikum
+                                            </div>
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
+                                        >
+                                            Rp 18.000
+                                        </td>
+                                        <td class="py-4 px-6">
+                                            <span
+                                                class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
+                                                >1x Rp 10.000 + 1x Rp 5.000 + 3x
+                                                Rp 1.000</span
+                                            >
+                                        </td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span
+                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-pending-bg text-status-pending font-label-md text-label-md font-semibold"
+                                                >Kembalian Kritis</span
+                                            >
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
+                                        >
+                                            Kelompok (3 org):
+                                            <span
+                                                class="font-bold text-text-primary"
+                                                >Rp 54.000</span
+                                            >
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        class="hover:bg-surface-container-low/50 transition-colors"
+                                    >
+                                        <td class="py-4 px-6">
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Struktur Data &amp; Algoritma
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Modul 112 Halaman (Jilid Spiral
+                                                Kawat Premium)
+                                            </div>
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
+                                        >
+                                            Rp 35.000
+                                        </td>
+                                        <td class="py-4 px-6">
+                                            <span
+                                                class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
+                                                >1x Rp 20.000 + 1x Rp 10.000 +
+                                                1x Rp 5.000</span
+                                            >
+                                        </td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span
+                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-semibold"
+                                                >Tersedia Cukup</span
+                                            >
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
+                                        >
+                                            Kelompok (2 org):
+                                            <span
+                                                class="font-bold text-text-primary"
+                                                >Rp 70.000</span
+                                            >
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        class="hover:bg-surface-container-low/50 transition-colors"
+                                    >
+                                        <td class="py-4 px-6">
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Kertas Lembar Jawaban Praktikum
+                                                (LJP) Isi 25 Lembar
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Kertas Folio HVS 80gr Berlogo
+                                                HIMATIF + Header Asisten
+                                            </div>
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
+                                        >
+                                            Rp 10.000
+                                        </td>
+                                        <td class="py-4 px-6">
+                                            <span
+                                                class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
+                                                >1x Rp 10.000 (Lembar Pas)</span
+                                            >
+                                        </td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span
+                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-semibold"
+                                                >Bebas Hambatan</span
+                                            >
+                                        </td>
+                                        <td
+                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
+                                        >
+                                            Pack Kelas (10 pack):
+                                            <span
+                                                class="font-bold text-text-primary"
+                                                >Rp 100.000</span
+                                            >
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div
+                            class="p-4 bg-surface-container-low border-t border-surface-container flex flex-col sm:flex-row items-center justify-between gap-3 text-text-secondary font-body-sm text-body-sm"
+                        >
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="material-symbols-outlined text-[18px] text-primary"
+                                    >info</span
+                                >
+                                <span
+                                    >Harga yang tercantum adalah tarif mufakat
+                                    rapat koordinasi asisten lab.</span
+                                >
+                            </div>
+                            <span
+                                class="font-code-num text-code-num text-text-muted"
+                                >Terakhir diperbarui: 30 menit lalu</span
+                            >
+                        </div>
+                    </div>
+                </section>
+                <!-- Lokasi Posko Meja Loket & Jam Operasional Piket -->
+                <section class="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12">
+                    <div
+                        class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
+                    >
+                        <!-- Lokasi Detail Info Card (7 Cols) -->
+                        <div
+                            class="lg:col-span-7 bg-surface-card p-8 lg:p-10 rounded-xl shadow-sm flex flex-col justify-between"
+                        >
+                            <div>
+                                <div
+                                    class="flex items-center justify-between mb-4"
+                                >
+                                    <span
+                                        class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
+                                        >Posko Pelayanan Fisik</span
+                                    >
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-bold"
+                                    >
+                                        <span
+                                            class="w-2 h-2 rounded-full bg-status-success"
+                                        ></span>
+                                        POSKO MEJA LOKET AKTIF
+                                    </span>
+                                </div>
+                                <h3
+                                    class="font-headline-lg text-headline-lg text-text-primary mb-3"
+                                >
+                                    Sekretariat HIMATIF, Lantai 2
+                                </h3>
+                                <p
+                                    class="font-body-md text-body-md text-text-secondary mb-6 leading-relaxed"
+                                >
+                                    Berada di Gedung Pusat Kegiatan Mahasiswa
+                                    (PKM) Fasilkom, Ruang 204. Masuk melalui
+                                    tangga sayap barat atau lift lobi utama,
+                                    belok kanan setelah Koridor Laboratorium
+                                    Jaringan.
+                                </p>
+                                <div
+                                    class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8"
+                                >
+                                    <div
+                                        class="p-4 rounded-xl bg-surface-container-low space-y-1"
+                                    >
+                                        <span
+                                            class="font-label-md text-label-md text-text-muted uppercase"
+                                            >Ruang &amp; Meja</span
+                                        >
+                                        <div
+                                            class="font-headline-sm text-headline-sm text-text-primary"
+                                        >
+                                            Ruang 204, Meja Loket A &amp; B
+                                        </div>
+                                        <div
+                                            class="font-body-sm text-body-sm text-text-secondary"
+                                        >
+                                            Loket A: Mahasiswa Satuan | Loket B:
+                                            Kolektif
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="p-4 rounded-xl bg-surface-container-low space-y-1"
+                                    >
+                                        <span
+                                            class="font-label-md text-label-md text-text-muted uppercase"
+                                            >Petugas Penanggung Jawab</span
+                                        >
+                                        <div
+                                            class="font-headline-sm text-headline-sm text-text-primary"
+                                        >
+                                            Biro Logistik BPH HIMATIF
+                                        </div>
+                                        <div
+                                            class="font-body-sm text-body-sm text-text-secondary"
+                                        >
+                                            Didampingi Asisten Lab Piket
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Visual Map Integration using data-location -->
+                            <div
+                                class="rounded-xl overflow-hidden shadow-sm h-56 w-full relative"
+                            >
+                                <div
+                                    class="w-full h-full bg-cover bg-center rounded-xl relative"
+                                    data-location="Fakultas Ilmu Komputer Universitas Indonesia Gedung PKM"
+                                    style="
+                                        background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCYUQu6Oh_WOb4cvHGEKo3H0O_MyUDxSx9rP-90iRXggHxTASPYHX8QkQikCblfF0ChyW7vImudS_peVRwG0N1SMy3H3gUw3li7c6ihwVNhre9aeHauOJH3iY7stsj2ubBNAEHeoZKnhsGzU-CZuPB46R7yYdBwt4NraZUBxPDiz-pUpQWegRtSxeq_ebXuVx-3B6gh4bFcM7c8C7Za70ZxUWfwRr-8fxWXJl6RO7g&quot;);
+                                    "
+                                >
+                                    <div
+                                        class="absolute inset-0 bg-gradient-to-t from-text-primary/70 via-transparent to-transparent flex items-end p-4"
+                                    >
+                                        <div
+                                            class="text-surface flex items-center gap-2"
+                                        >
+                                            <span
+                                                class="material-symbols-outlined text-primary-fixed"
+                                                >pin_drop</span
+                                            >
+                                            <span
+                                                class="font-label-md text-label-md font-semibold"
+                                                >Gedung Fasilkom Lantai 2 -
+                                                Akses Tangga Barat</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Schedule & Working Hours (5 Cols) -->
+                        <div
+                            class="lg:col-span-5 bg-surface-card p-8 lg:p-10 rounded-xl shadow-sm flex flex-col justify-between"
+                        >
+                            <div>
+                                <span
+                                    class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
+                                    >Waktu Layanan</span
+                                >
+                                <h3
+                                    class="font-headline-md text-headline-md text-text-primary mt-1 mb-6"
+                                >
+                                    Jadwal Piket Serah Terima Berkas
+                                </h3>
+                                <div class="space-y-4">
+                                    <div
+                                        class="p-4 rounded-xl bg-surface-container-low flex items-center justify-between"
+                                    >
+                                        <div>
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Senin – Kamis
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-secondary"
+                                            >
+                                                Hari Kerja Reguler
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div
+                                                class="font-code-num text-code-num text-text-primary font-bold"
+                                            >
+                                                09.00 – 16.30 WIB
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Istirahat: 12.00 – 13.00
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="p-4 rounded-xl bg-surface-container-low flex items-center justify-between"
+                                    >
+                                        <div>
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Jumat Berkah
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-secondary"
+                                            >
+                                                Sesi Singkat &amp; Rapim
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div
+                                                class="font-code-num text-code-num text-text-primary font-bold"
+                                            >
+                                                09.00 – 16.00 WIB
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Istirahat Sholat: 11.30 – 13.30
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="p-4 rounded-xl bg-surface-container-low flex items-center justify-between"
+                                    >
+                                        <div>
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Sabtu (Masa Praktikum)
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-secondary"
+                                            >
+                                                Khusus Modul H-1 Praktikum
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div
+                                                class="font-code-num text-code-num text-primary font-bold"
+                                            >
+                                                09.00 – 13.00 WIB
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-muted"
+                                            >
+                                                Tanpa Jam Istirahat
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="p-4 rounded-xl bg-surface-container-low/40 flex items-center justify-between opacity-75"
+                                    >
+                                        <div>
+                                            <div
+                                                class="font-headline-sm text-headline-sm text-text-primary"
+                                            >
+                                                Minggu &amp; Libur Nasional
+                                            </div>
+                                            <div
+                                                class="font-body-sm text-body-sm text-text-secondary"
+                                            >
+                                                Loket Tutup Total
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <span
+                                                class="font-label-md text-label-md text-error font-bold uppercase"
+                                                >Non-Operasional</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="mt-8 pt-4 border-t border-surface-container flex items-center justify-between text-body-sm text-body-sm text-text-muted"
+                            >
+                                <span>Keterlambatan piket?</span>
+                                <a
+                                    class="text-primary font-semibold hover:underline flex items-center gap-1"
+                                    href="#"
+                                >
+                                    Hubungi Hotline Darurat
+                                    <span
+                                        class="material-symbols-outlined text-[16px]"
+                                        >arrow_forward</span
+                                    >
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- FAQ & Penanganan Masalah COD -->
+                <section class="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12">
+                    <div class="max-w-2xl mb-10">
+                        <span
+                            class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
+                            >Helpdesk &amp; Troubleshooting</span
+                        >
+                        <h2
+                            class="font-headline-lg text-headline-lg text-text-primary mt-1"
+                        >
+                            Pertanyaan Sering Diajukan (FAQ)
+                        </h2>
+                        <p
+                            class="font-body-md text-body-md text-text-secondary mt-2"
+                        >
+                            Solusi cepat apabila menghadapi kendala nominal
+                            uang, batas waktu terlewat, atau kekeliruan cetak
+                            modul.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div
+                            class="p-6 rounded-xl bg-surface-card shadow-sm space-y-3"
+                        >
+                            <div class="flex items-start gap-3">
+                                <span
+                                    class="p-2 rounded-lg bg-surface-container text-primary material-symbols-outlined text-[20px] shrink-0"
+                                    >help_outline</span
+                                >
+                                <div>
+                                    <h4
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                    >
+                                        Bagaimana jika uang saya hanya pecahan
+                                        besar (misal Rp 100.000)?
+                                    </h4>
+                                    <p
+                                        class="font-body-md text-body-md text-text-secondary mt-2 leading-relaxed"
+                                    >
+                                        Petugas kasir berhak meminta Anda
+                                        menukarkan uang terlebih dahulu di
+                                        Kantin Kampus (Gedung G) atau Koperasi
+                                        Mahasiswa di Lantai 1. Hal ini untuk
+                                        melindungi persediaan uang kecil bagi
+                                        antrean mahasiswa di belakang Anda.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="p-6 rounded-xl bg-surface-card shadow-sm space-y-3"
+                        >
+                            <div class="flex items-start gap-3">
+                                <span
+                                    class="p-2 rounded-lg bg-surface-container text-primary material-symbols-outlined text-[20px] shrink-0"
+                                    >qr_code</span
+                                >
+                                <div>
+                                    <h4
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                    >
+                                        Apakah bisa transfer QRIS jika kepepet
+                                        tidak membawa tunai?
+                                    </h4>
+                                    <p
+                                        class="font-body-md text-body-md text-text-secondary mt-2 leading-relaxed"
+                                    >
+                                        Sesuai SK Lab, metode primer adalah
+                                        Tunai Loket. Namun meja kasir
+                                        menyediakan terminal QRIS darurat statis
+                                        rekening kas himpunan dengan waktu
+                                        verifikasi berkisar 2-3 menit oleh
+                                        bendahara jaga sebelum berkas
+                                        diserahkan.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="p-6 rounded-xl bg-surface-card shadow-sm space-y-3"
+                        >
+                            <div class="flex items-start gap-3">
+                                <span
+                                    class="p-2 rounded-lg bg-surface-container text-primary material-symbols-outlined text-[20px] shrink-0"
+                                    >history_toggle_off</span
+                                >
+                                <div>
+                                    <h4
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                    >
+                                        Bagaimana jika berkas tidak diambil
+                                        lebih dari 2x24 jam?
+                                    </h4>
+                                    <p
+                                        class="font-body-md text-body-md text-text-secondary mt-2 leading-relaxed"
+                                    >
+                                        Berkas Anda secara otomatis dipindahkan
+                                        dari Rak Baki Aktif ke Kotak Karantina
+                                        Arsip di gudang belakang. Untuk
+                                        menebusnya, Anda harus mengirim tiket
+                                        konfirmasi via WhatsApp Bot Logistik
+                                        sebelum loket dapat memprosesnya
+                                        kembali.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="p-6 rounded-xl bg-surface-card shadow-sm space-y-3"
+                        >
+                            <div class="flex items-start gap-3">
+                                <span
+                                    class="p-2 rounded-lg bg-surface-container text-primary material-symbols-outlined text-[20px] shrink-0"
+                                    >cancel</span
+                                >
+                                <div>
+                                    <h4
+                                        class="font-headline-sm text-headline-sm text-text-primary"
+                                    >
+                                        Apakah pesanan modul yang sudah dicetak
+                                        bisa dibatalkan?
+                                    </h4>
+                                    <p
+                                        class="font-body-md text-body-md text-text-secondary mt-2 leading-relaxed"
+                                    >
+                                        Tidak bisa. Pesanan yang telah
+                                        memperoleh nomor tiket dan berstatus
+                                        'Dalam Antrean Cetak' atau 'Siap di
+                                        Baki' telah menghabiskan kertas dan
+                                        tinta operasional. Pembatalan sepihak
+                                        akan mengakibatkan NIM pemesan
+                                        di-blacklist dari sistem logistik.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- CTA Box Penutup -->
+                <section
+                    class="w-full max-w-7xl mx-auto px-6 lg:px-12 pt-8 pb-16"
+                >
+                    <div
+                        class="rounded-xl bg-text-primary text-surface p-8 lg:p-14 relative overflow-hidden shadow-xl"
+                    >
+                        <div
+                            class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary-container/20 blur-3xl pointer-events-none"
+                        ></div>
+                        <div
+                            class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10"
+                        >
+                            <div class="max-w-2xl space-y-3">
+                                <div
+                                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/10 text-surface font-label-md text-label-md"
+                                >
+                                    <span
+                                        class="w-2 h-2 rounded-full bg-status-success"
+                                    ></span>
+                                    Antrean Loket Lancar • Estimasi Tunggu &lt;
+                                    2 Menit
+                                </div>
+                                <h2
+                                    class="font-headline-lg text-headline-lg text-surface tracking-tight"
+                                >
+                                    Sudah Siap Mengambil Berkas Praktikum?
+                                </h2>
+                                <p
+                                    class="font-body-md text-body-md text-text-muted leading-relaxed"
+                                >
+                                    Periksa kembali nomor baki tiket Anda,
+                                    pastikan uang pas ada di dompet, dan
+                                    langsung menuju Meja Loket Sekretariat
+                                    HIMATIF Ruang 204.
+                                </p>
+                            </div>
+                            <div
+                                class="flex flex-col sm:flex-row items-center gap-4 shrink-0"
+                            >
+                                <a
+                                    class="w-full sm:w-auto inline-flex items-center justify-center font-label-lg text-label-lg bg-surface text-text-primary px-8 py-3.5 rounded-full hover:bg-neutral-100 transition-all font-bold"
+                                    href="#"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[18px] mr-2"
+                                        >confirmation_number</span
+                                    >
+                                    Cek Kode Tiket Anda
+                                </a>
+                                <a
+                                    class="w-full sm:w-auto inline-flex items-center justify-center font-label-lg text-label-lg bg-surface/10 text-surface hover:bg-surface/20 px-8 py-3.5 rounded-full transition-all border border-surface/20 font-bold"
+                                    href="#"
+                                >
+                                    <span
+                                        class="material-symbols-outlined text-[18px] mr-2"
+                                        >menu_book</span
+                                    >
+                                    Katalog Modul
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer class="w-full bg-surface-container-low py-12">
+            <div
+                class="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-4 gap-8"
+            >
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <div
+                            class="w-6 h-6 rounded-lg bg-primary text-on-primary flex items-center justify-center"
+                        >
+                            <span class="material-symbols-outlined text-[14px]"
+                                >terminal</span
+                            >
+                        </div>
+                        <span
+                            class="font-headline-sm text-headline-sm font-bold text-text-primary tracking-tight"
+                            >HIMATIF Logistik</span
+                        >
+                    </div>
+                    <p
+                        class="font-body-sm text-body-sm text-text-secondary leading-relaxed"
+                    >
+                        Sistem sentralisasi pengadaan kertas praktikum,
+                        inventaris modul, dan operasional logistik mahasiswa
+                        berbasis COD terpadu.
+                    </p>
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card text-text-secondary font-label-md text-label-md shadow-[0_1px_4px_rgba(0,0,0,0.03)]"
+                        ><span
+                            class="w-1.5 h-1.5 rounded-full bg-status-success"
+                        ></span
+                        >Sistem Operasional Aktif</span
+                    >
+                </div>
+                <div>
+                    <h4
+                        class="font-headline-sm text-headline-sm text-text-primary mb-3"
+                    >
+                        Jadwal Operasional
+                    </h4>
+                    <ul
+                        class="space-y-2 font-body-sm text-body-sm text-text-secondary"
+                    >
+                        <li>
+                            <strong class="text-text-primary font-semibold"
+                                >Senin – Jumat:</strong
+                            >
+                            09.00 – 16.30 WIB
+                        </li>
+                        <li>
+                            <strong class="text-text-primary font-semibold"
+                                >Sabtu (Khusus Praktikum):</strong
+                            >
+                            09.00 – 13.00 WIB
+                        </li>
+                        <li>
+                            <strong class="text-text-primary font-semibold"
+                                >Minggu &amp; Libur Nasional:</strong
+                            >
+                            Tutup
+                        </li>
+                        <li>
+                            <span class="text-primary font-medium"
+                                >Lokasi COD: Sekretariat HIMATIF Gedung F Lt.
+                                2</span
+                            >
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4
+                        class="font-headline-sm text-headline-sm text-text-primary mb-3"
+                    >
+                        Pusat Bantuan &amp; Helpdesk
+                    </h4>
+                    <ul
+                        class="space-y-2 font-body-sm text-body-sm text-text-secondary"
+                    >
+                        <li>
+                            Email:
+                            <a
+                                class="text-primary hover:underline"
+                                href="mailto:logistik@himatif.ac.id"
+                                >logistik@himatif.ac.id</a
+                            >
+                        </li>
+                        <li>
+                            WhatsApp Helpdesk:
+                            <span
+                                class="font-code-num text-code-num text-text-primary"
+                                >+62 812-3456-7890</span
+                            >
+                        </li>
+                        <li>
+                            Admin Praktikum:
+                            <span
+                                class="font-code-num text-code-num text-text-primary"
+                                >@himatif_logistik</span
+                            >
+                        </li>
+                        <li>SLA Balasan: Maksimal 1x24 Jam Kerja</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4
+                        class="font-headline-sm text-headline-sm text-text-primary mb-3"
+                    >
+                        Afiliasi Akademik
+                    </h4>
+                    <p
+                        class="font-body-sm text-body-sm text-text-secondary mb-2"
+                    >
+                        Himpunan Mahasiswa Informatika<br />Fakultas Ilmu
+                        Komputer &amp; Teknologi Informasi
+                    </p>
+                    <p class="font-body-sm text-body-sm text-text-muted">
+                        Diverifikasi secara berkala sesuai SK Dewan Presidium
+                        Mahasiswa Informatika.
+                    </p>
+                </div>
+            </div>
+            <div
+                class="max-w-7xl mx-auto px-6 lg:px-12 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-text-muted"
+            >
+                <p>
+                    © 2025 Biro Logistik &amp; Perlengkapan HIMATIF. Seluruh hak
+                    cipta dilindungi.
+                </p>
+                <div class="flex items-center gap-6">
+                    <a
+                        class="hover:text-text-primary transition-colors"
+                        data-path="ketentuan-cod-pengambilan-berkas"
+                        href="#"
+                        >Ketentuan COD &amp; Serah Terima</a
+                    ><a
+                        class="hover:text-text-primary transition-colors"
+                        data-path="surat-keputusan-sk-regulasi"
+                        href="#"
+                        >Ketetapan Standar Dokumen</a
+                    >
+                </div>
+            </div>
+        </footer>
+    </body>
+</html>

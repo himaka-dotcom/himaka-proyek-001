@@ -1,47 +1,29 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Himaka Logistik (Laravel 13)
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Laravel 13 / PHP ^8.3 landing site for HIMATIF practicum paper/module ordering. Currently frontend-only: static Blade views + Tailwind v4 design tokens; no DB-backed features yet.
 
-## Prerequisites
+## Commands
 
-Verify that PHP and Composer are available:
+- Setup: `composer setup` (install, env, key, migrate, `npm install --ignore-scripts`, build)
+- Dev: `composer dev` (runs `php artisan dev`)
+- Test: `composer test` (config:clear + phpunit). Single file/filter: `php artisan test tests/Feature/ExampleTest.php` or `--filter=Name`
+- Lint: `vendor/bin/pint` (format) / `vendor/bin/pint --test`
+- Frontend: `npm run dev`, `npm run build`
 
-```sh
-php -v
-composer -V
-```
+## Architecture
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+- Routes: `routes/web.php` → `/`, `/beranda`, `/alur-pemesanan` (all `Route::view`).
+- Views: `resources/views/pages/*.blade.php` extend `layouts.landing`; partials in `resources/views/partials/landing`.
+- Design tokens (colors, spacing, fonts) live in `resources/css/app.css` `@theme`; use token classes (e.g. `bg-surface-canvas`, `text-text-primary`, `font-body-lg`).
+- `layouts.app` is a bare/incomplete layout (body only) — use `layouts.landing`.
+- `BerandaController` exists but is unused; routes use `Route::view`.
 
-macOS:
+## Gotchas
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+- `.env.example` sets `DB_CONNECTION=Mysql` (capitalized) → invalid connection key; use `mysql` or `sqlite`. `.env` leaves `DB_CONNECTION` commented (defaults to sqlite).
+- `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` default to `database` → run migrations before serving locally; tests override to array/sync and sqlite `:memory:`.
+- `.npmrc` has `ignore-scripts=true`; `npm install` will not build — run `npm run build` explicitly.
+- `routes/web.php` imports `BerandaController` without using it; Pint flags the unused import plus missing final newline.
+- `/` now renders `pages.beranda` (root route added); `ExampleTest` passes.
+- Vite config declares `Instrument Sans` but layout/CSS use `Plus Jakarta Sans` loaded via Google Fonts.
+- Header nav label reads "Berand" (typo) in `partials/landing/header.blade.php`.

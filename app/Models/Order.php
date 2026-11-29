@@ -7,9 +7,17 @@ use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 
 class Order extends Model
 {
+    // Dipakai halaman cek status: butuh kode DAN NIM supaya kode tidak bisa ditebak
+public function scopeLookup(Builder $query, string $code, string $studentId): Builder
+{
+    return $query
+        ->where('code', strtoupper(trim($code)))
+        ->where('student_id', trim($studentId));
+}
     use HasFactory;
     protected $fillable = [
         'code',

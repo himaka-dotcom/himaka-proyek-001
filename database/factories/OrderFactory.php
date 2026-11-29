@@ -18,7 +18,7 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => 'KP-' . strtoupper(Str::random(6)),
+            'code' => 'HMK-' . strtoupper(Str::random(6)),
             'name' => fake()->name(),
             'student_id' => (string) fake()->numerify('2########'),
             'contact' => fake()->boolean(70) ? fake()->numerify('08##########') : null,

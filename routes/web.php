@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PesananController;
-use App\Http\Controllers\StokComtroller;
+use App\Http\Controllers\StokController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'index'])->name('login');
@@ -11,12 +12,15 @@ Route::post('/login', [LoginController::class, 'authenticate'])->name('login.att
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
-Route::get('/stok', [StokComtroller::class, 'index'])->name('stok');
+Route::get('/stok', [StokController::class, 'index'])->name('stok');
+Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
 
 // Dashboard Admin
 // Route::middleware('auth')->group(function (): void {
 //     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 //     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
+//  Route::get('/stok', [StokComtroller::class, 'index'])->name('stok');
+// Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
 // });
 
 Route::view('/', 'pages.beranda')->name('home');

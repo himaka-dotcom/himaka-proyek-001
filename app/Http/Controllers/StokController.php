@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-class StokComtroller extends Controller
+class StokController extends Controller
 {
     public function index()
     {
-        return view('admin.stok.stok');
+        return view('admin.stok.index');
     }
 }

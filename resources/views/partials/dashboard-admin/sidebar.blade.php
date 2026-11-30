@@ -28,7 +28,7 @@
                 <span>Stok &amp; Jenis Kertas</span>
             </a>
 
-            <a class="flex items-center gap-space-md px-space-lg py-space-md rounded-full font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary transition-all duration-150" data-path="keuangan" href="#">
+            <a @if(request()->is("keuangan")) aria-current="page" @endif class="flex items-center gap-space-md px-space-lg py-space-md rounded-full transition-all duration-150 {{ request()->is('keuangan') ? 'bg-text-primary text-surface font-label-md shadow-sm' : 'font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary' }}" data-path="keuangan" href="{{ route('keuangan') }}">
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                 <span>Keuangan</span>
             </a>

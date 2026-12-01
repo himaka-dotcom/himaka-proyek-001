@@ -1,7 +1,5 @@
 @extends('layouts.dashboard')
-
 @section('title', 'Manajemen Pesanan — HIMAKA Logistik')
-
 @section('content')
     <div class="flex flex-col w-full">
         <div class="px-space-xl py-space-xl flex flex-col gap-space-xl max-w-[1440px] mx-auto w-full">
@@ -9,8 +7,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
                 <div class="flex flex-col gap-space-xs">
                     <div class="flex items-center gap-space-md flex-wrap">
-                        <h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">
-                            Pemesanan
+                        <h1 class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Pesanan
                         </h1>
                     </div>
                     <p class="font-body-md text-body-md text-text-secondary max-w-2xl">

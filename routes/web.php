@@ -5,6 +5,7 @@ use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\StokController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'index'])->name('login');
@@ -14,6 +15,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
 Route::get('/stok', [StokController::class, 'index'])->name('stok');
 Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
+Route::get('/user', [UserController::class, 'index'])->name('user');
 
 // Dashboard Admin
 // Route::middleware('auth')->group(function (): void {

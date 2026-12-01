@@ -1,15 +1,11 @@
 @extends('layouts.dashboard')
-
 @section('title', 'Rekap Keuangan & Kas COD — HIMAKA Logistik')
-
 @section('content')
     <div class="max-w-[1440px] w-full mx-auto px-space-xl py-space-xl flex flex-col gap-space-xl">
         <!-- Page Header -->
         <header class="flex flex-col md:flex-row md:items-end justify-between gap-space-lg">
             <div class="flex flex-col gap-space-xs max-w-2xl">
                 <div class="flex items-center gap-space-xs text-brand-accent">
-                    <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-                    <span class="font-label-sm text-label-sm uppercase tracking-wider">Administrasi Kas Lab &amp; Sekretariat</span>
                 </div>
                 <h1 class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Rekap Keuangan &amp; Kas COD</h1>
                 <p class="font-body-lg text-body-lg text-text-secondary leading-relaxed">

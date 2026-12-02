@@ -1,12 +1,10 @@
 <aside
     class="fixed left-0 top-0 bottom-0 w-72 bg-surface z-50 flex flex-col justify-between py-space-xl px-space-lg border-r border-black/[0.04]">
-
-
     <div class="flex flex-col gap-space-xl">
         <!-- Brand / Logo -->
         <div class="flex items-center gap-space-md px-space-xs">
             <div class="w-10 h-10 rounded-2xl bg-text-primary flex items-center justify-center text-surface shadow-sm">
-                <span class="material-symbols-outlined text-[22px]">local_printshop</span>
+                    <span class="material-symbols-outlined text-[22px]">local_printshop</span>
             </div>
             <div class="flex flex-col">
                 <span class="font-headline-sm text-headline-sm text-text-primary leading-tight tracking-tight">HIMACHA

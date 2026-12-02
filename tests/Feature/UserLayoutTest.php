@@ -1,0 +1,41 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class UserLayoutTest extends TestCase
+{
+    public function test_user_page_uses_separate_user_header_and_footer(): void
+    {
+        $response = $this->get('/detail-produk');
+
+        $response->assertOk();
+        $response->assertSee('HIMAKA');
+        $response->assertSee('LAB DIVISION');
+        $response->assertSee('Katalog Praktikum');
+        $response->assertSee('Riwayat Pesanan');
+        $response->assertSee('Panduan Format Lab');
+        $response->assertSee('Helpdesk WA');
+        $response->assertSee('aria-label="Cart"', false);
+        $response->assertSee('Jadwal Operasional');
+        $response->assertDontSee('Pesan Sekarang / Login');
+        $response->assertDontSee('Sistem Operasional Aktif');
+    }
+
+    public function test_user_detail_product_page_renders_template_content(): void
+    {
+        $response = $this->get('/detail-produk');
+
+        $response->assertOk();
+        $response->assertSee('Paket A — Bundel Lengkap Kertas Laporan Praktikum');
+        $response->assertSee('PKT-A01');
+        $response->assertSee('Rp 50.000');
+        $response->assertSee('Sesi Pagi');
+        $response->assertSee('Sesi Siang');
+        $response->assertSee('Pesan Sekarang (COD / QRIS)');
+        $response->assertSee('Deskripsi Lengkap');
+        $response->assertSee('Rian Hidayat');
+        $response->assertSee('Anindya Putri');
+    }
+}

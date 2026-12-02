@@ -86,7 +86,7 @@
                         </div>
                     </div>
                     <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-text-primary sm:text-3xl">
-                        Paket  A
+                        Paket A
                     </h1>
                     <p class="pt-1 text-sm leading-relaxed text-text-muted">
                         Setiap lembar kertas dilengkapi dengan stempel Basah yang resmi dari HIMAKA sebagai tanda keaslian.

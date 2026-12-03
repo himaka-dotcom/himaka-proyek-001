@@ -16,7 +16,7 @@ class CreateOrder
     private const MAX_CODE_ATTEMPTS = 5;
 
     /**
-     * @param  array{name:string, student_id:string, contact?:?string, pickup_date:string, notes?:?string, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
+     * @param  array{name:string, student_id:string, contact?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, notes?:?string, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
      */
     public function handle(array $data): Order
     {
@@ -33,19 +33,35 @@ class CreateOrder
                         'student_id' => trim($data['student_id']),
                         'contact' => $data['contact'] ?? null,
                         'pickup_date' => $data['pickup_date'],
+                        'pickup_session' => $data['pickup_session'] ?? null,
+                        'pickup_session_id' => $data['pickup_session_id'] ?? null,
                         'status' => OrderStatus::Ordered,          // <-- D2
                         'payment_status' => PaymentStatus::Unpaid, // <-- D2
                         'notes' => $data['notes'] ?? null,
+                        'total_amount' => 0,
                     ]);
 
+                    $total = 0.0;
+
                     foreach ($items as $item) {
+                        $type = $types[$item['paper_type_id']];
+
                         $order->items()->create([
                             'paper_type_id' => $item['paper_type_id'],
+                            'paper_name' => $type->name,
+                            'course' => $type->course,
+                            'paper_specification' => $type->specification,
                             'quantity' => $item['quantity'],
+                            'unit' => $type->unit,
                             // harga selalu dari database, bukan dari input
-                            'unit_price' => $types[$item['paper_type_id']]->price,
+                            'unit_price' => $type->price,
                         ]);
+
+                        $total += (float) $item['quantity'] * (float) $type->price;
                     }
+
+                    // Simpan total agar laporan tidak bergantung pada item yang bisa diedit.
+                    $order->update(['total_amount' => round($total, 2)]);
 
                     // refresh() mengambil nilai final dari DB, load() menyiapkan relasi
                     // supaya pemanggil tidak memicu lazy load.

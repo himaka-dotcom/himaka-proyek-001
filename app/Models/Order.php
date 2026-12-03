@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
@@ -22,14 +24,30 @@ class Order extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'code',
         'name',
         'student_id',
         'contact',
         'pickup_date',
+        'pickup_session',
+        'pickup_session_id',
+        'rack_number',
+        'queue_number',
         'status',
         'payment_status',
+        'payment_method',
+        'paid_at',
+        'printed_at',
+        'ready_at',
+        'picked_up_at',
+        'cancelled_at',
+        'cancelled_reason',
         'notes',
+        'total_amount',
+        'idempotency_key',
+        'created_by',
+        'updated_by',
     ];
 
     /**
@@ -39,6 +57,7 @@ class Order extends Model
     protected $attributes = [
         'status' => 'ordered',
         'payment_status' => 'unpaid',
+        'total_amount' => 0,
     ];
 
     protected function casts(): array
@@ -47,6 +66,14 @@ class Order extends Model
             'pickup_date' => 'date',
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
+            'payment_method' => PaymentMethod::class,
+            'total_amount' => 'decimal:2',
+            'paid_at' => 'datetime',
+            'printed_at' => 'datetime',
+            'ready_at' => 'datetime',
+            'picked_up_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'queue_number' => 'integer',
         ];
     }
 
@@ -55,11 +82,53 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    // Total dihitung dari item, tidak disimpan di database
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function pickupSession(): BelongsTo
+    {
+        return $this->belongsTo(PickupSession::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->latest('id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(OrderPayment::class)->latest('id');
+    }
+
+    public function files(): HasMany
+    {
+        return $this->hasMany(OrderFile::class)->latest('id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * Total dihitung dari item yang sudah di-eager-load. Jika item belum
+     * dimuat, pakai total_amount tersimpan agar tidak memicu N+1.
+     */
     public function getTotalAttribute(): float
     {
-        return round((float) $this->items->sum(
-            fn ($item) => (float) $item->quantity * (float) $item->unit_price
-        ), 2);
+        if ($this->relationLoaded('items')) {
+            return round((float) $this->items->sum(
+                fn ($item) => (float) $item->quantity * (float) $item->unit_price
+            ), 2);
+        }
+
+        return round((float) ($this->attributes['total_amount'] ?? 0), 2);
     }
 }

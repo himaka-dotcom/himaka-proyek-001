@@ -29,7 +29,7 @@ class OrderReport
             ]);
     }
 
-    /** @return array{expected:int, paid:int, unpaid:int} dalam rupiah */
+    /** @return array{expected:float, paid:float, unpaid:float} dalam rupiah */
     public function money(): array
     {
         $base = fn () => DB::table('order_items')
@@ -38,17 +38,21 @@ class OrderReport
 
         $expr = 'SUM(order_items.quantity * order_items.unit_price)';
 
-        $expected = (int) $base()->selectRaw("$expr as t")->value('t');
-        $paid = (int) $base()
+        $expected = (float) $base()->selectRaw("$expr as t")->value('t');
+        $paid = (float) $base()
             ->where('orders.payment_status', PaymentStatus::Paid->value)
             ->selectRaw("$expr as t")->value('t');
 
-        return ['expected' => $expected, 'paid' => $paid, 'unpaid' => $expected - $paid];
+        return [
+            'expected' => round($expected, 2),
+            'paid' => round($paid, 2),
+            'unpaid' => round($expected - $paid, 2),
+        ];
     }
 
     public function exportOrders(): StreamedResponse
     {
-        $filename = 'pesanan-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'pesanan-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
@@ -69,6 +73,7 @@ class OrderReport
                         $this->safe($o->name),
                         $this->safe($o->student_id),
                         $this->safe($o->contact),
+                        round((float) $rows->sum(fn ($r) => $r->quantity * $r->unit_price), 2),
                         substr((string) $o->pickup_date, 0, 10),
                         OrderStatus::from($o->status)->label(),
                         PaymentStatus::from($o->payment_status)->label(),
@@ -85,7 +90,7 @@ class OrderReport
 
     public function exportRecap(): StreamedResponse
     {
-        $filename = 'rekap-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'rekap-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
@@ -93,7 +98,7 @@ class OrderReport
             fputcsv($out, ['Jenis Kertas', 'Mata Kuliah', 'Jumlah Cetak', 'Total (Rp)']);
 
             foreach ($this->perPaperType() as $r) {
-                fputcsv($out, [$this->safe($r->name), $this->safe($r->course), (int) $r->total_quantity, (int) $r->total_amount]);
+                fputcsv($out, [$this->safe($r->name), $this->safe($r->course), (int) $r->total_quantity, round((float) $r->total_amount, 2)]);
             }
 
             fclose($out);
@@ -105,6 +110,6 @@ class OrderReport
     {
         $value = (string) $value;
 
-        return $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) ? "'" . $value : $value;
+        return $value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) ? "'".$value : $value;
     }
 }

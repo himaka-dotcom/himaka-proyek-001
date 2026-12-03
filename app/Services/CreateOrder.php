@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Exceptions\OrderRuleViolation;
 use App\Models\Order;
 use App\Models\PaperType;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use InvalidArgumentException;
 use RuntimeException;
 
 class CreateOrder
@@ -24,6 +25,7 @@ class CreateOrder
 
         for ($attempt = 1; $attempt <= self::MAX_CODE_ATTEMPTS; $attempt++) {
             try {
+
                 return DB::transaction(function () use ($data, $items, $types) {
                     $order = Order::create([
                         'code' => $this->generateCode(),
@@ -31,6 +33,8 @@ class CreateOrder
                         'student_id' => trim($data['student_id']),
                         'contact' => $data['contact'] ?? null,
                         'pickup_date' => $data['pickup_date'],
+                        'status' => OrderStatus::Ordered,          // <-- D2
+                        'payment_status' => PaymentStatus::Unpaid, // <-- D2
                         'notes' => $data['notes'] ?? null,
                     ]);
 
@@ -43,8 +47,12 @@ class CreateOrder
                         ]);
                     }
 
-                    return $order->load('items.paperType');
+                    // refresh() mengambil nilai final dari DB, load() menyiapkan relasi
+                    // supaya pemanggil tidak memicu lazy load.
+                    return $order->refresh()->load('items.paperType');
                 });
+
+                app(OrderAdmin::class)->updateStatus($order, OrderStatus::Printed); // tidak fatal lagi
             } catch (UniqueConstraintViolationException $e) {
                 // hanya ulang kalau yang bentrok adalah kode pesanan
                 if (! str_contains($e->getMessage(), 'orders_code_unique')) {
@@ -66,14 +74,14 @@ class CreateOrder
             $qty = (int) ($row['quantity'] ?? 0);
 
             if ($typeId < 1 || $qty < 1) {
-                throw new InvalidArgumentException('Jenis kertas dan jumlah (minimal 1) wajib valid.');
+                throw new OrderRuleViolation('Jenis kertas dan jumlah (minimal 1) wajib valid.');
             }
 
             $merged[$typeId] = ($merged[$typeId] ?? 0) + $qty;
         }
 
         if ($merged === []) {
-            throw new InvalidArgumentException('Pesanan harus memiliki minimal satu item.');
+            throw new OrderRuleViolation('Pesanan harus memiliki minimal satu item.');
         }
 
         return collect($merged)
@@ -89,22 +97,22 @@ class CreateOrder
         $types = PaperType::active()->whereIn('id', $ids)->get()->keyBy('id');
 
         if ($types->count() !== $ids->count()) {
-            throw new InvalidArgumentException('Ada jenis kertas yang tidak tersedia.');
+            throw new OrderRuleViolation('Ada jenis kertas yang tidak tersedia.');
         }
 
         return $types;
     }
 
     private function generateCode(): string
-{
-    // karakter tanpa 0/O dan 1/I supaya tidak salah baca saat disebut di loket
-    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    $suffix = '';
+    {
+        // karakter tanpa 0/O dan 1/I supaya tidak salah baca saat disebut di loket
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $suffix = '';
 
-    for ($i = 0; $i < 6; $i++) {
-        $suffix .= $chars[random_int(0, strlen($chars) - 1)];
+        for ($i = 0; $i < 6; $i++) {
+            $suffix .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+
+        return 'HMK-'.$suffix;
     }
-
-    return 'HMK-' . $suffix;
-}
 }

@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PaperType extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'name',
         'course',
@@ -20,7 +21,7 @@ class PaperType extends Model
     protected function casts(): array
     {
         return [
-            'price' => 'integer',
+            'price' => 'decimal:2', // kolom decimal(10,2)
             'is_active' => 'boolean',
         ];
     }

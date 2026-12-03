@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class OrderItem extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'order_id',
         'paper_type_id',
@@ -20,8 +21,13 @@ class OrderItem extends Model
     {
         return [
             'quantity' => 'integer',
-            'unit_price' => 'integer',
+            'unit_price' => 'decimal:2',
         ];
+    }
+
+    public function getSubtotalAttribute(): float
+    {
+        return round((float) $this->quantity * (float) $this->unit_price, 2);
     }
 
     public function order(): BelongsTo
@@ -32,10 +38,5 @@ class OrderItem extends Model
     public function paperType(): BelongsTo
     {
         return $this->belongsTo(PaperType::class);
-    }
-
-    public function getSubtotalAttribute(): int
-    {
-        return $this->quantity * $this->unit_price;
     }
 }

@@ -2,16 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_dashboard_page_renders(): void
     {
-        $response = $this->get('/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertSee('Dashboard Utama');
-        $response->assertSee('Admin Portal');
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Dashboard Utama')
+            ->assertSee('Admin Portal');
     }
 }

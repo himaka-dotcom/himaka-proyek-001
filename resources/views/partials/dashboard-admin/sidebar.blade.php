@@ -4,53 +4,21 @@
         <!-- Brand / Logo -->
         <div class="flex items-center gap-space-md px-space-xs">
             <div class="w-10 h-10 rounded-2xl bg-text-primary flex items-center justify-center text-surface shadow-sm">
-                    <span class="material-symbols-outlined text-[22px]">local_printshop</span>
+                <span class="material-symbols-outlined text-[22px]">local_printshop</span>
             </div>
             <div class="flex flex-col">
-                <span class="font-headline-sm text-headline-sm text-text-primary leading-tight tracking-tight">HIMACHA
-                    &gt;&lt;&nbsp;</span>
+                <span class="font-headline-sm text-headline-sm text-text-primary leading-tight tracking-tight">Luna
+                    Paper</span>
                 <span class="font-label-xs text-label-xs text-text-tertiary uppercase tracking-wider">Admin Portal</span>
             </div>
         </div>
-
         <!-- Navigation -->
-        <nav class="flex flex-col gap-space-xs"
-            data-active-classes="bg-text-primary text-surface font-label-md shadow-sm">
-            <a @if (request()->is('dashboard')) aria-current="page" @endif
-                class="flex items-center gap-space-md px-space-lg py-space-md rounded-full transition-all duration-150 {{ request()->is('dashboard') ? 'bg-text-primary text-surface font-label-md shadow-sm' : 'font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary' }}"
-                data-path="dashboard" href="{{ route('dashboard') }}">
-                <span class="material-symbols-outlined text-[20px]">grid_view</span>
-                <span>Dashboard</span>
-            </a>
-
-            <a @if (request()->is('pesanan')) aria-current="page" @endif
-                class="flex items-center gap-space-md px-space-lg py-space-md rounded-full transition-all duration-150 {{ request()->is('pesanan') ? 'bg-text-primary text-surface font-label-md shadow-sm' : 'font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary' }}"
-                data-path="pesanan" href="{{ route('pesanan') }}">
-                <span class="material-symbols-outlined text-[20px]">receipt_long</span>
-                <span>Pesanan</span>
-            </a>
-
-            <a @if (request()->is('stok')) aria-current="page" @endif
-                class="flex items-center gap-space-md px-space-lg py-space-md rounded-full transition-all duration-150 {{ request()->is('stok') ? 'bg-text-primary text-surface font-label-md shadow-sm' : 'font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary' }}"
-                data-path="stok-dan-jenis-kertas" href="{{ route('stok') }}">
-                <span class="material-symbols-outlined text-[20px]">layers</span>
-                <span>Stok &amp; Jenis Kertas</span>
-            </a>
-
-            <a @if (request()->is('keuangan')) aria-current="page" @endif
-                class="flex items-center gap-space-md px-space-lg py-space-md rounded-full transition-all duration-150 {{ request()->is('keuangan') ? 'bg-text-primary text-surface font-label-md shadow-sm' : 'font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary' }}"
-                data-path="keuangan" href="{{ route('keuangan') }}">
-                <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
-                <span>Keuangan</span>
-            </a>
-            <a @if (request()->is('user')) aria-current="page" @endif
-                class="flex items-center gap-space-md px-space-lg py-space-md rounded-full transition-all duration-150 {{ request()->is('user') ? 'bg-text-primary text-surface font-label-md shadow-sm' : 'font-label-md text-label-md text-text-secondary hover:bg-surface-container-low hover:text-text-primary' }}"
-                data-path="user" href="{{ route('user') }}">
-                <span class="material-symbols-outlined">
-                    groups
-                </span>
-                <span>Kelola User</span>
-            </a>
+        <nav class="flex flex-col gap-space-md" aria-label="Navigasi utama">
+            <x-sidebar route="dashboard" icon="grid_view">Dashboard</x-sidebar>
+            <x-sidebar route="pesanan" pattern="pesanan*" icon="receipt_long">Pesanan</x-sidebar>
+            <x-sidebar route="stok" pattern="stok*" icon="layers">Stok &amp; Jenis Kertas</x-sidebar>
+            <x-sidebar route="keuangan" pattern="keuangan*" icon="account_balance_wallet">Keuangan</x-sidebar>
+            <x-sidebar route="user" pattern="user*" icon="groups">Kelola User</x-sidebar>
         </nav>
     </div>
 
@@ -65,7 +33,7 @@
                 <span class="font-label-xs text-label-xs text-text-secondary truncate">Lab HIMAKA</span>
             </div>
         </div>
-
+        
         <a class="flex items-center gap-space-md px-space-lg py-space-sm rounded-full font-label-md text-label-md text-status-danger hover:bg-error-container hover:text-on-error-container transition-all duration-150"
             data-path="login" href="#">
             <span class="material-symbols-outlined text-[18px]">logout</span>

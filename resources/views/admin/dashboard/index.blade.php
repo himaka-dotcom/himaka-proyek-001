@@ -31,7 +31,7 @@
                 <div class="flex flex-col gap-0.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="font-headline-md text-headline-md text-text-primary tracking-tight font-semibold">Selamat
-                            Datang, Jevan Maneul 👋</h2>
+                            Datang, Jevan Manuel 👋</h2>
 
                     </div>
                     <p class="font-body-sm text-body-sm text-text-secondary">

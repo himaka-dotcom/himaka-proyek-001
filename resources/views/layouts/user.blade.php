@@ -13,13 +13,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col bg-surface-canvas font-body-md text-body-md text-on-surface antialiased selection:bg-text-primary selection:text-surface">
-    @include('user.partials.header')
+    @include('partials.user.header')
 
     <main class="w-full flex-1">
         @yield('content')
     </main>
 
-    @include('user.partials.footer')
+    @include('partials.user.footer')
 
     @stack('scripts')
 </body>

@@ -2,7 +2,8 @@
 
 @section('title', 'Paket A — Bundel Lengkap Kertas Laporan Praktikum')
 
-@section('description', 'Satu paket lengkap berisi Kertas Graf / Logaritmik Presisi A4, Kertas Kop Resmi HIMAKA, Kartu
+@section('description',
+    'Satu paket lengkap berisi Kertas Graf / Logaritmik Presisi A4, Kertas Kop Resmi HIMAKA, Kartu
     Kendali & Lembar Asistensi Lab, serta Bonus Map Berkas Lab.')
 
 @section('content')
@@ -10,7 +11,7 @@
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-text-muted">
             <a class="transition-colors hover:text-text-primary" href="#">Home</a>
             <span class="text-zinc-300">/</span>
-            <a class="transition-colors hover:text-text-primary" href="#">Katalog Praktikum</a>
+            <a class="transition-colors hover:text-text-primary" href="/detail-produk">Detail Produk</a>
             <span class="text-zinc-300">/</span>
             <span class="max-w-xs truncate font-semibold text-text-primary sm:max-w-none">Paket A — Bundel Lengkap Fisika
                 Dasar &amp; Kimia</span>
@@ -172,10 +173,8 @@
                     </div>
 
                     <div class="flex flex-col gap-3 pt-2 sm:flex-row">
-                        <button
-                            class="flex flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-6 py-4 text-sm font-bold text-surface shadow-lg shadow-zinc-900/10 transition-all hover:scale-[1.01] hover:bg-zinc-800 active:scale-[0.99]"
-                            type="button">
-                            <span>Pesan Sekarang (COD / QRIS)</span>
+                        <button type="button" onclick="window.location.href='{{ route('checkout') }}'" class="flex flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-6 py-4 text-sm font-bold text-surface shadow-lg shadow-zinc-900/10 transition-all hover:scale-[1.01] hover:bg-zinc-800 active:scale-[0.99]">
+                            <span>Pesan Sekarang</span>
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 aria-hidden="true">
                                 <path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"

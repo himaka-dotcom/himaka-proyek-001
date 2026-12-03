@@ -39,7 +39,7 @@
                     <span>Email atau kata sandi salah</span>
                 </div>
 
-                <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-3.5 w-full" id="admin-login-form" novalidate>
+                <form method="POST" action="{{ route('login.attempt') }}" class="flex flex-col gap-3.5 w-full" id="admin-login-form" novalidate>
                     @csrf
                     <div class="w-full">
                         <input autocomplete="email" class="w-full bg-white text-slate-800 placeholder:text-slate-400 font-body-md text-sm rounded-xl px-4 py-3 border border-slate-200 focus:outline-none focus:border-slate-800 transition-colors shadow-sm" id="email" name="email" placeholder="Email admin" required type="email" value="{{ old('email') }}">

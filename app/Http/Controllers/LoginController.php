@@ -11,7 +11,6 @@ class LoginController extends Controller
     {
         return view('auth.login');
     }
-
     // Authentificasi dan Session
     public function authenticate(Request $request)
     {
@@ -35,3 +34,4 @@ class LoginController extends Controller
         ])->onlyInput('email');
     }
 }
+    

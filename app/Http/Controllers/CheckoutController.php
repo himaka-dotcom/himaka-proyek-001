@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class DetailProduk extends Controller
+class CheckoutController extends Controller
 {
     public function index(){
-        return view('user.detail-produk.index');
+        return view('user.checkout.index');
     }
 }

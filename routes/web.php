@@ -1,41 +1,20 @@
 <?php
 
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DetailProduk;
+use App\Http\Controllers\DetailProdukController;
 use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\RiwayatPesananController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
+// Login
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login.attempt')->middleware('throttle:5,1');
-
-// Uji Coba Login
-// Route::post('/login', function (Request $request) {
-//     if ($request->email === 'admin@gmail.com') {
-//         session(['role' => 'admin']);
-//         return redirect('/admin/dashboard');
-//     }
-//     session(['role' => 'user']);
-//     return redirect('/user/dashboard');
-// })->name('login.dummy');
-
-// Route::get('/admin/dashboard', function () {
-//     if (session('role') !== 'admin') {
-//         return redirect('/login');
-//     }
-//     return view('admin.dashboard');
-// });
-
-// Route::get('/user/dashboard', function () {
-//     if (session('role') !== 'user') {
-//         return redirect('/login');
-//     }
-//     return view('user.dashboard');
-// });
 
 // Publik
 Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store');
@@ -52,8 +31,11 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group
     Route::patch('/pesanan/{order}/payment', [OrderController::class, 'markPaid'])->name('orders.payment');
     Route::post('/pesanan/{order}/handover', [OrderController::class, 'handover'])->name('orders.handover');
 });
+
 // USER
-Route::get('/detail-produk', [DetailProduk::class, 'index'])->name('detail-produk');
+Route::get('/detail-produk', [DetailProdukController::class, 'index'])->name('detail-produk');
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
 
 // Dashboard Admin
 // Route::middleware('auth')->group(function (): void {

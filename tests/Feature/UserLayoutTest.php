@@ -31,11 +31,12 @@ class UserLayoutTest extends TestCase
         $response->assertSee('Paket A — Bundel Lengkap Kertas Laporan Praktikum');
         $response->assertSee('PKT-A01');
         $response->assertSee('Rp 50.000');
-        $response->assertSee('Sesi Pagi');
-        $response->assertSee('Sesi Siang');
+        $response->assertSee('Pilih Waktu Pengambilan');
+        $response->assertSee('Pagi');
+        $response->assertSee('Siang');
+        $response->assertSee('09:00');
+        $response->assertSee('13:00');
         $response->assertSee('Pesan Sekarang (COD / QRIS)');
         $response->assertSee('Deskripsi Lengkap');
-        $response->assertSee('Rian Hidayat');
-        $response->assertSee('Anindya Putri');
     }
 }

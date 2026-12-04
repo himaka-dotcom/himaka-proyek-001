@@ -13,7 +13,7 @@
                     <nav class="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
                         <a class="hover:text-text-primary transition-colors" href="#">Beranda</a>
                         <span class="material-symbols-outlined text-[12px] text-text-muted">chevron_right</span>
-                        <a class="hover:text-text-primary transition-colors" href="#">Katalog Praktikum</a>
+                        <a class="hover:text-text-primary transition-colors" href="detail-produk">Detail Produk</a>
                         <span class="material-symbols-outlined text-[12px] text-text-muted">chevron_right</span>
                         <span class="text-primary font-semibold">Checkout Pesanan</span>
                     </nav>

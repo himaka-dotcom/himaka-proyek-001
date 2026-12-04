@@ -9,13 +9,11 @@
             </span>
         </a>
 
-        <nav class="hidden items-center gap-1 text-xs font-semibold md:flex" aria-label="Navigasi user">
-            <a class="flex items-center gap-1.5 rounded-full bg-surface-container-low px-3.5 py-1.5 font-bold text-text-primary transition-colors"
-                href="#">Detail Produk</a>
-            <a class="rounded-full px-3.5 py-1.5 text-text-muted transition-colors hover:bg-surface-card hover:text-text-primary"
-                href="#">Riwayat Pesanan</a>
-            <a class="rounded-full px-3.5 py-1.5 text-text-muted transition-colors hover:bg-surface-card hover:text-text-primary"
-                href="#">Helpdesk WA</a>
+        {{-- Navbar --}}
+        <nav class="hidden items-center gap-5 text-xs font-semibold md:flex" aria-label="Navigasi user">
+            <x-nav-link :href="route('detail-produk')" :active="request()->routeIs('detail-produk*')"> Detail Produk</x-nav-link>
+            {{-- <x-nav-link :href="route('pesanan-saya')" :active="request()->routeIs('pesanan-saya*')"> Pesanan Saya</x-nav-link> --}}
+            <x-nav-link :href="route('riwayat-pesanan')" :active="request()->routeIs('riwayat-pesanan*')"> Riwayat Pesanan</x-nav-link> 
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">

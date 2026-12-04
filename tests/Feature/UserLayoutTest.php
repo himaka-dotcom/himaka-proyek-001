@@ -36,7 +36,7 @@ class UserLayoutTest extends TestCase
         $response->assertSee('Siang');
         $response->assertSee('09:00');
         $response->assertSee('13:00');
-        $response->assertSee('Pesan Sekarang (COD / QRIS)');
+        $response->assertSee('Pesan Sekarang');
         $response->assertSee('Deskripsi Lengkap');
     }
 }

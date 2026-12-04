@@ -16,7 +16,7 @@
                     <x-nav-link href="{{ route('beranda') }}" :active="request()->routeIs('beranda', 'home')">Beranda</x-nav-link>
                     <x-nav-link href="{{ route('alur-pemesanan') }}" :active="request()->routeIs('alur-pemesanan')">Alur Pemesanan</x-nav-link>
                     <x-nav-link href="{{ route('ketentuan-cod') }}" :active="request()->routeIs('ketentuan-cod')">Ketentuan COD</x-nav-link>
-                    <x-nav-link href="{{ route('cek-status-tiket') }}" :active="request()->routeIs('cek-status-tiket')">Cek Status Tiket</x-nav-link>
+                    <x-nav-link href="{{ route('orders.lookup') }}" :active="request()->routeIs('orders.lookup')">Cek Status Tiket</x-nav-link>
                 </nav>
                 <div class="flex items-center gap-3">
                     <a

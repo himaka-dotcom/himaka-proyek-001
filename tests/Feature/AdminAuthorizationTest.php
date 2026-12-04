@@ -28,4 +28,11 @@ class AdminAuthorizationTest extends TestCase
             ->get('/dashboard')
             ->assertOk();
     }
+
+    public function test_admin_boleh_membuka_halaman_pesanan(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/pesanan')
+            ->assertOk();
+    }
 }

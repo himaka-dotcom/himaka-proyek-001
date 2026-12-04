@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SearchOrderRequest;
+use App\Services\OrderAdmin;
+use Illuminate\View\View;
+
 class PesananController extends Controller
 {
     public function index(SearchOrderRequest $request, OrderAdmin $admin): View

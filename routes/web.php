@@ -30,6 +30,11 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group
     Route::patch('/pesanan/{order}/payment', [OrderController::class, 'markPaid'])->name('orders.payment');
     Route::post('/pesanan/{order}/handover', [OrderController::class, 'handover'])->name('orders.handover');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Halaman User
+    Route::get('/detail-produk', [DetailProdukController::class, 'index'])->name('detail-produk');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+    Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
 });
 
 // User

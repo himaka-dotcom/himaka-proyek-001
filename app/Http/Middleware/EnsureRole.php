@@ -11,7 +11,6 @@ class EnsureRole
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
-
         if ($user === null) {
             return redirect()->guest(route('login'));
         }

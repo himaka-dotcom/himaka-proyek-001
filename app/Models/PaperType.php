@@ -53,7 +53,6 @@ class PaperType extends Model
         return $this->hasMany(StockMovement::class)->latest('id');
     }
 
-    // Dipakai form pesanan: PaperType::active()->get()
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

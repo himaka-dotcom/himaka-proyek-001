@@ -1,7 +1,6 @@
 <?php
 
-namespace Database\Seeders;
-
+namespace Database\Seeders; 
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\UserProfile;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\UserProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,6 +25,11 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             $user = $request->user();
+
+            UserProfile::updateOrCreate(
+                ['user_id' => $user->id],
+                ['last_login_at' => now()]
+            );
 
             return redirect()->intended(
                 $user?->canAccessAdmin() ? route('dashboard') : route('home')

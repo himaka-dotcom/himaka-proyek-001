@@ -1,3 +1,7 @@
+<?php use App\Enums\UserRole;
+
+?>
+
 @extends('layouts.dashboard')
 
 @section('title', 'Kelola Pengguna - HIMAKA Admin Portal')
@@ -55,7 +59,7 @@
                         </div>
                         <div class="mt-6 flex flex-col">
                             <span
-                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">14</span>
+                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">{{ $counts['total'] }}</span>
                             <span class="font-label-sm text-label-sm text-text-secondary mt-0.5">Total Pengguna
                                 Terdaftar</span>
                         </div>
@@ -75,7 +79,7 @@
                         </div>
                         <div class="mt-6 flex flex-col">
                             <span
-                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">4</span>
+                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">{{ $counts['admin'] }}</span>
                             <span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Admin Lab &amp;
                                 Koordinator</span>
                         </div>
@@ -95,12 +99,12 @@
                         </div>
                         <div class="mt-6 flex flex-col">
                             <span
-                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">6</span>
+                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">{{ $counts['on_duty'] }}</span>
                             <span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Petugas Piket Hari
                                 Ini</span>
                         </div>
                     </div>
-                    <!-- Card 4: Sesi Login Aktif -->
+                    <!-- Card 4: Login 30 Hari Terakhir -->
                     <div
                         class="bg-accent-sky rounded-3xl p-5 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
                         <div class="flex items-start justify-between">
@@ -110,61 +114,65 @@
                             </div>
                             <span
                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface/80 text-primary font-label-xs text-label-xs font-semibold backdrop-blur-sm">
-                                Realtime di Sekre &amp; Lab
+                                Login 30 Hari Terakhir
                             </span>
                         </div>
                         <div class="mt-6 flex flex-col">
                             <span
-                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">8</span>
-                            <span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Sesi Login Aktif
-                                Saat Ini</span>
+                                class="font-display-kpi text-display-kpi text-text-primary tracking-tight font-bold tabular-nums">{{ $counts['login_30d'] }}</span>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Login 30 Hari Terakhir</span>
                         </div>
                     </div>
                 </div>
                 <!-- Kontrol Pencarian, Filter & Tabs -->
+                <form method="get" action="{{ route('user') }}">
                 <div
                     class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-surface p-2.5 rounded-3xl shadow-sm">
                     <!-- Filter Tabs Pill -->
                     <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-full overflow-x-auto">
                         <button
-                            class="px-4 py-1.5 rounded-full bg-surface shadow-sm text-text-primary font-label-sm text-label-sm font-semibold whitespace-nowrap"
-                            type="button">
-                            Semua User <span class="ml-1 text-text-tertiary tabular-nums font-normal">14</span>
+                            class="px-4 py-1.5 rounded-full text-text-primary font-label-sm text-label-sm font-semibold whitespace-nowrap {{ ($filters['tab'] ?? 'all') === 'all' ? 'bg-surface shadow-sm' : 'text-text-secondary hover:text-text-primary font-medium' }}"
+                            type="submit" name="tab" value="all">
+                            Semua User <span class="ml-1 text-text-tertiary tabular-nums font-normal">{{ $counts['total'] }}</span>
                         </button>
                         <button
-                            class="px-4 py-1.5 rounded-full text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-medium whitespace-nowrap transition-colors"
-                            type="button">
-                            Admin Lab <span class="ml-1 text-text-tertiary tabular-nums">4</span>
+                            class="px-4 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors {{ ($filters['tab'] ?? 'all') === 'admin' ? 'bg-surface shadow-sm text-text-primary font-semibold' : 'text-text-secondary hover:text-text-primary font-medium' }}"
+                            type="submit" name="tab" value="admin">
+                            Admin Lab <span class="ml-1 text-text-tertiary tabular-nums">{{ $counts['admin'] }}</span>
                         </button>
                         <button
-                            class="px-4 py-1.5 rounded-full text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-medium whitespace-nowrap transition-colors"
-                            type="button">
-                            Petugas Piket <span class="ml-1 text-text-tertiary tabular-nums">8</span>
+                            class="px-4 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors {{ ($filters['tab'] ?? 'all') === 'petugas' ? 'bg-surface shadow-sm text-text-primary font-semibold' : 'text-text-secondary hover:text-text-primary font-medium' }}"
+                            type="submit" name="tab" value="petugas">
+                            Petugas Piket <span class="ml-1 text-text-tertiary tabular-nums">{{ $counts['petugas'] }}</span>
                         </button>
                         <button
-                            class="px-4 py-1.5 rounded-full text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-medium whitespace-nowrap transition-colors"
-                            type="button">
-                            Non-Aktif <span class="ml-1 text-text-tertiary tabular-nums">2</span>
+                            class="px-4 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors {{ ($filters['tab'] ?? 'all') === 'inactive' ? 'bg-surface shadow-sm text-text-primary font-semibold' : 'text-text-secondary hover:text-text-primary font-medium' }}"
+                            type="submit" name="tab" value="inactive">
+                            Non-Aktif <span class="ml-1 text-text-tertiary tabular-nums">{{ $counts['inactive'] }}</span>
                         </button>
                     </div>
                     <!-- Right Side Controls -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <!-- Search Input -->
                         <div class="relative min-w-[280px]">
-                            <span
-                                class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-text-tertiary text-[18px]">search</span>
+                            <button type="submit" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-tertiary">
+                                <span class="material-symbols-outlined text-[18px]">search</span>
+                            </button>
                             <input
                                 class="w-full h-10 pl-10 pr-4 rounded-full bg-surface-container-low text-text-primary placeholder:text-text-tertiary font-body-sm text-body-sm focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 transition-all border-none"
-                                placeholder="Cari nama, NIM, email, role..." type="text">
+                                placeholder="Cari nama, NIM, email, role.." type="text" name="q"
+                                value="{{ $filters['q'] ?? '' }}">
                         </div>
                         <!-- Dropdown Shift -->
                         <div class="relative">
                             <select
-                                class="h-10 pl-3.5 pr-8 rounded-full bg-surface-container-low text-text-primary font-label-sm text-label-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-accent/30 border-none">
-                                <option>Semua Shift / Divisi</option>
-                                <option>Shift Pagi (08:00 - 12:00)</option>
-                                <option>Shift Siang (12:00 - 16:00)</option>
-                                <option>Shift Fleksibel Lab</option>
+                                class="h-10 pl-3.5 pr-8 rounded-full bg-surface-container-low text-text-primary font-label-sm text-label-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-accent/30 border-none"
+                                name="shift"
+                                onchange="this.form.submit()">
+                                <option value="" @selected(($filters['shift'] ?? '') === '')>Semua Shift / Divisi</option>
+                                @foreach ($shiftOptions as $shift)
+                                    <option value="{{ $shift }}" @selected(($filters['shift'] ?? '') === $shift)>{{ $shift }}</option>
+                                @endforeach
                             </select>
                             <span
                                 class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary text-[16px] pointer-events-none">expand_more</span>
@@ -172,16 +180,19 @@
                         <!-- Dropdown Status -->
                         <div class="relative">
                             <select
-                                class="h-10 pl-3.5 pr-8 rounded-full bg-surface-container-low text-text-primary font-label-sm text-label-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-accent/30 border-none">
-                                <option>Status: Semua</option>
-                                <option selected="">Status: Aktif</option>
-                                <option>Status: Non-Aktif / Izin</option>
+                                class="h-10 pl-3.5 pr-8 rounded-full bg-surface-container-low text-text-primary font-label-sm text-label-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-accent/30 border-none"
+                                name="status"
+                                onchange="this.form.submit()">
+                                <option value="" @selected(($filters['status'] ?? '') === '')>Status: Semua</option>
+                                <option value="active" @selected(($filters['status'] ?? '') === 'active')>Status: Aktif</option>
+                                <option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>Status: Non-Aktif / Izin</option>
                             </select>
                             <span
                                 class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary text-[16px] pointer-events-none">expand_more</span>
                         </div>
                     </div>
                 </div>
+                </form>
                 <!-- Bento Card Table Pengguna -->
                 <div class="bg-surface rounded-3xl shadow-sm overflow-hidden flex flex-col">
                     <!-- Table Header & Bulk Actions Bar -->
@@ -191,7 +202,7 @@
                                 Petugas &amp; Hak Akses</span>
                             <span
                                 class="px-2.5 py-0.5 rounded-full bg-brand-subtle text-brand-accent font-label-xs text-label-xs font-semibold tabular-nums">
-                                6 Ditampilkan
+                                {{ $users->count() }} Ditampilkan
                             </span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -227,505 +238,172 @@
                                 </tr>
                             </thead>
                             <tbody
-                                class="divide-y divide-surface-container-low font-body-md text-body-md text-text-primary">
-                                <!-- Row 1: Jevan Maneul -->
-                                <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                                    <td class="px-6 py-4 text-center">
-                                        <input
-                                            class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
-                                            type="checkbox">
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-2xl bg-brand-accent text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-brand-subtle">
-                                                JM
-                                            </div>
-                                            <div class="flex flex-col min-w-0">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
-                                                    Jevan Maneul
-                                                </span>
-                                                <span
-                                                    class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
-                                                    NIM: 2110512011
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-subtle text-brand-accent font-label-xs text-label-xs font-semibold">
-                                            <span class="material-symbols-outlined text-[14px]">shield</span>
-                                            Super Admin
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
-                                            <span class="text-text-primary font-medium">jevan@himaka.ac.id</span>
-                                            <span class="text-text-tertiary tabular-nums">+62 812-4491-0021</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-text-primary">Jumat • 08:00 - 14:00 WIB</span>
-                                            <span class="font-label-xs text-label-xs text-text-secondary">Sekretariat
-                                                D.507</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div
-                                            class="inline-flex items-center gap-1.5 text-status-success font-label-sm text-label-sm font-semibold">
-                                            <span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
-                                            Sedang Online
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <span
-                                            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-status-success/10 text-status-success font-label-xs text-label-xs font-semibold">
-                                            Aktif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-1">
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
-                                                title="Ubah Data" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">edit</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Reset Sandi" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">key</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Opsi Lanjutan" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">more_vert</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <!-- Row 2: Nabila Syahrani -->
-                                <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                                    <td class="px-6 py-4 text-center">
-                                        <input
-                                            class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
-                                            type="checkbox">
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-2xl bg-accent-lavender text-brand-accent flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-accent-lavender">
-                                                NS
-                                            </div>
-                                            <div class="flex flex-col min-w-0">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
-                                                    Nabila Syahrani
-                                                </span>
-                                                <span
-                                                    class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
-                                                    NIM: 2110512044
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cream text-status-warning font-label-xs text-label-xs font-semibold">
-                                            <span
-                                                class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
-                                            Bendahara Lab
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
-                                            <span class="text-text-primary font-medium">nabila@himaka.ac.id</span>
-                                            <span class="text-text-tertiary tabular-nums">+62 857-1923-8890</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-text-primary">Shift Pagi • 08:00 - 12:00
-                                                WIB</span>
-                                            <span class="font-label-xs text-label-xs text-text-secondary">Meja Kasir
-                                                &amp; COD</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div
-                                            class="inline-flex items-center gap-1.5 text-status-success font-label-sm text-label-sm font-semibold">
-                                            <span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
-                                            Sedang Online
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <span
-                                            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-status-success/10 text-status-success font-label-xs text-label-xs font-semibold">
-                                            Aktif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-1">
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
-                                                title="Ubah Data" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">edit</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Reset Sandi" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">key</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Opsi Lanjutan" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">more_vert</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <!-- Row 3: Alifia Rahma -->
-                                <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                                    <td class="px-6 py-4 text-center">
-                                        <input
-                                            class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
-                                            type="checkbox">
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-2xl bg-accent-sky text-primary flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-accent-sky">
-                                                AR
-                                            </div>
-                                            <div class="flex flex-col min-w-0">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
-                                                    Alifia Rahma
-                                                </span>
-                                                <span
-                                                    class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
-                                                    NIM: 2210511019
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-text-primary font-label-xs text-label-xs font-semibold">
-                                            <span class="material-symbols-outlined text-[14px]">storefront</span>
-                                            Petugas Piket Kasir
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
-                                            <span class="text-text-primary font-medium">alifia@himaka.ac.id</span>
-                                            <span class="text-text-tertiary tabular-nums">+62 821-9988-1120</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-text-primary">Shift Siang • 12:00 - 16:00
-                                                WIB</span>
-                                            <span class="font-label-xs text-label-xs text-text-secondary">Sekretariat
-                                                D.507</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span class="font-body-sm text-body-sm text-text-secondary">15 menit lalu</span>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <span
-                                            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-status-success/10 text-status-success font-label-xs text-label-xs font-semibold">
-                                            Aktif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-1">
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
-                                                title="Ubah Data" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">edit</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Reset Sandi" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">key</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Opsi Lanjutan" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">more_vert</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <!-- Row 4: Bagas Prasetyo -->
-                                <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                                    <td class="px-6 py-4 text-center">
-                                        <input
-                                            class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
-                                            type="checkbox">
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-2xl bg-surface-container text-text-primary flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-surface-container">
-                                                BP
-                                            </div>
-                                            <div class="flex flex-col min-w-0">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
-                                                    Bagas Prasetyo
-                                                </span>
-                                                <span
-                                                    class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
-                                                    NIM: 2210511035
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-text-primary font-label-xs text-label-xs font-semibold">
-                                            <span class="material-symbols-outlined text-[14px]">inventory_2</span>
-                                            Petugas Cetak &amp; Stok
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
-                                            <span class="text-text-primary font-medium">bagas@himaka.ac.id</span>
-                                            <span class="text-text-tertiary tabular-nums">+62 895-3341-9923</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-text-primary">Shift Pagi • 08:00 - 12:00
-                                                WIB</span>
-                                            <span class="font-label-xs text-label-xs text-text-secondary">Depo Cetak
-                                                Lab</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span class="font-body-sm text-body-sm text-text-secondary">1 jam lalu</span>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <span
-                                            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-status-success/10 text-status-success font-label-xs text-label-xs font-semibold">
-                                            Aktif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-1">
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
-                                                title="Ubah Data" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">edit</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Reset Sandi" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">key</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Opsi Lanjutan" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">more_vert</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <!-- Row 5: Muhammad Raditya -->
-                                <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                                    <td class="px-6 py-4 text-center">
-                                        <input
-                                            class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
-                                            type="checkbox">
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-2xl bg-brand-subtle text-brand-accent flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-brand-subtle">
-                                                MR
-                                            </div>
-                                            <div class="flex flex-col min-w-0">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
-                                                    Muhammad Raditya
-                                                </span>
-                                                <span
-                                                    class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
-                                                    NIM: 2110512034
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-sky text-primary font-label-xs text-label-xs font-semibold">
-                                            <span class="material-symbols-outlined text-[14px]">science</span>
-                                            Koordinator Lab Fisdas
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
-                                            <span class="text-text-primary font-medium">raditya@himaka.ac.id</span>
-                                            <span class="text-text-tertiary tabular-nums">+62 813-9002-1823</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-text-primary">Shift Fleksibel</span>
-                                            <span class="font-label-xs text-label-xs text-text-secondary">Lab Fisika
-                                                Terpadu</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span class="font-body-sm text-body-sm text-text-secondary">Kemarin •
-                                            17:30</span>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <span
-                                            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-status-success/10 text-status-success font-label-xs text-label-xs font-semibold">
-                                            Aktif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-1">
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
-                                                title="Ubah Data" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">edit</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Reset Sandi" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">key</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Opsi Lanjutan" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">more_vert</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <!-- Row 6: Salsabila Putri -->
-                                <tr
-                                    class="hover:bg-surface-container-low/50 transition-colors group opacity-75 hover:opacity-100">
-                                    <td class="px-6 py-4 text-center">
-                                        <input
-                                            class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
-                                            type="checkbox">
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-2xl bg-surface-container-high text-text-secondary flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-surface-container-high">
-                                                SP
-                                            </div>
-                                            <div class="flex flex-col min-w-0">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
-                                                    Salsabila Putri
-                                                </span>
-                                                <span
-                                                    class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
-                                                    NIM: 2210511088
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-text-secondary font-label-xs text-label-xs font-semibold">
-                                            <span
-                                                class="material-symbols-outlined text-[14px]">confirmation_number</span>
-                                            Petugas Piket Loket
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
-                                            <span class="text-text-primary font-medium">salsa@himaka.ac.id</span>
-                                            <span class="text-text-tertiary tabular-nums">+62 878-5512-3401</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-text-secondary">Shift Siang (Izin
-                                                Sakit)</span>
-                                            <span class="font-label-xs text-label-xs text-text-tertiary">Loket
-                                                Registrasi</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-4">
-                                        <span class="font-body-sm text-body-sm text-text-tertiary">3 hari lalu</span>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <span
-                                            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high text-text-secondary font-label-xs text-label-xs font-semibold">
-                                            Non-Aktif
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="inline-flex items-center gap-1">
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
-                                                title="Ubah Data" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">edit</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Reset Sandi" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">key</span>
-                                            </button>
-                                            <button
-                                                class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
-                                                title="Opsi Lanjutan" type="button">
-                                                <span class="material-symbols-outlined text-[17px]">more_vert</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                class="divide-y divide-surface-container-low font-body-md text-body-md text-text-primary" data-t4-marker="yes">
+    @php
+    $avatarTones = [
+        0 => 'bg-brand-accent text-white ring-brand-subtle',
+        1 => 'bg-accent-lavender text-brand-accent ring-accent-lavender',
+        2 => 'bg-accent-sky text-primary ring-accent-sky',
+        3 => 'bg-brand-subtle text-brand-accent ring-brand-subtle',
+        4 => 'bg-surface-container-high text-text-secondary ring-surface-container-high',
+    ];
+    $roleBadges = [
+        UserRole::SuperAdmin->value => 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-subtle text-brand-accent font-label-xs text-label-xs font-semibold',
+        UserRole::Admin->value => 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cream text-status-warning font-label-xs text-label-xs font-semibold',
+        UserRole::Secretary->value => 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-text-primary font-label-xs text-label-xs font-semibold',
+        UserRole::Treasurer->value => 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-text-primary font-label-xs text-label-xs font-semibold',
+        UserRole::Student->value => 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-text-primary font-label-xs text-label-xs font-semibold',
+    ];
+    @endphp
+    @forelse($users as $user)
+    <tr class="
+        hover:bg-surface-container-low/50 transition-colors group
+        @if (! $user->profile?->is_active) opacity-75 hover:opacity-100 @endif">
+        <td class="px-6 py-4 text-center">
+            <input
+                class="w-4 h-4 rounded text-brand-accent focus:ring-brand-accent/20 cursor-pointer border-none bg-surface-container"
+                type="checkbox">
+        </td>
+        <td class="px-4 py-4">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-2xl {{ $avatarTones[$user->id % 5] }} flex items-center justify-center font-bold text-sm shadow-sm ring-2 {{ str_replace('bg-', 'ring-', $avatarTones[$user->id % 5]) }}">
+                    @php
+                        $nameParts = preg_split('/\s+/', trim($user->name));
+                        $initials = strtoupper($nameParts[0]);
+                        if (isset($nameParts[1])) {
+                            $initials .= strtoupper($nameParts[1][0]);
+                        }
+                        echo $initials;
+                    @endphp>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <span
+                        class="font-headline-sm text-headline-sm text-text-primary font-semibold leading-tight group-hover:text-brand-accent transition-colors">
+                        {{ $user->name }}
+                    </span>
+                    <span
+                        class="font-label-xs text-label-xs text-text-secondary tabular-nums mt-0.5">
+                        {{ $user->profile?->student_id ?? '—' }}
+                    </span>
+                </div>
+            </div>
+        </td>
+        <td class="px-4 py-4">
+            <span
+                class="{{ $roleBadges[$user->role->value] }}">
+                <span class="material-symbols-outlined text-[14px]">account_circle</span>
+                {{ $user->profile?->position ?? $user->role->label() }}
+            </span>
+        </td>
+        <td class="px-4 py-4">
+            <div class="flex flex-col text-text-secondary font-body-sm text-body-sm">
+                <span class="text-text-primary font-medium">{{ $user->email }}</span>
+                <span class="text-text-tertiary tabular-nums">{{ $user->profile?->phone ?? '—' }}</span>
+            </div>
+        </td>
+        <td class="px-4 py-4">
+            <div class="flex flex-col">
+                <span class="font-medium text-text-primary">{{ $user->profile?->shift ?? '—' }}</span>
+                <span class="font-label-xs text-label-xs text-text-secondary">{{ $user->profile?->division }}</span>
+            </div>
+        </td>
+        <td class="px-4 py-4">
+            @php
+                $last = $user->profile?->last_login_at;
+            @endphp
+            @if ($last === null)
+                <span class="font-body-sm text-body-sm text-text-secondary">Belum pernah login</span>
+            @elseif ((int) abs($last->diffInMinutes(now())) < 15)
+                <span class="inline-flex items-center gap-1.5 text-status-success font-label-sm text-label-sm font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+                    Sedang Online
+                </span>
+            @else
+                {{ $last->diffForHumans(['parts' => 1]) }}
+            @endif
+        </td>
+        <td class="px-4 py-4 text-center">
+            @if ($user->profile?->is_active)
+                <span
+                    class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-status-success/10 text-status-success font-label-xs text-label-xs font-semibold">
+                    Aktif
+                </span>
+            @else
+                <span
+                    class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high text-text-secondary font-label-xs text-label-xs font-semibold">
+                    Non-Aktif
+                </span>
+            @endif
+        </td>
+        <td class="px-6 py-4 text-right">
+            <div class="inline-flex items-center gap-1">
+                <button
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-brand-accent hover:bg-brand-subtle transition-colors"
+                    title="Ubah Data" type="button">
+                    <span class="material-symbols-outlined text-[17px]">edit</span>
+                </button>
+                <button
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
+                    title="Reset Sandi" type="button">
+                    <span class="material-symbols-outlined text-[17px]">key</span>
+                </button>
+                <button
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
+                    title="Opsi Lanjutan" type="button">
+                    <span class="material-symbols-outlined text-[17px]">more_vert</span>
+                </button>
+            </div>
+        </td>
+    </tr>
+    @empty
+        <tr>
+            <td colspan="8" class="px-6 py-10 text-center text-text-secondary">
+                Belum ada pengguna yang cocok dengan filter ini.
+            </td>
+        </tr>
+    @endforelse<!-- T4_DYNAMIC_ROWS -->
                             </tbody>
                         </table>
                     </div>
-                    <!-- Table Pagination Footer -->
-                    <div class="px-6 py-4 bg-surface flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <span class="font-body-sm text-body-sm text-text-secondary">
-                            Menampilkan <strong class="text-text-primary tabular-nums font-semibold">6</strong> dari
-                            <strong class="text-text-primary tabular-nums font-semibold">14</strong> pengguna sistem
-                        </span>
-                        <div class="flex items-center gap-1.5">
-                            <button
-                                class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                                type="button">
+                </div>
+                <!-- Table Pagination Footer -->
+                <div class="px-6 py-4 bg-surface flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <span class="font-body-sm text-body-sm text-text-secondary">
+                        Menampilkan <strong class="text-text-primary tabular-nums font-semibold">{{ $users->count() }}</strong> dari
+                        <strong class="text-text-primary tabular-nums font-semibold">{{ $users->total() }}</strong> pengguna sistem
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        @if ($users->onFirstPage())
+                            <span class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm font-semibold opacity-40 cursor-not-allowed">
                                 Sebelumnya
-                            </button>
-                            <div class="flex items-center gap-1 px-1">
-                                <button
-                                    class="w-8 h-8 rounded-full bg-text-primary text-surface font-label-sm text-label-sm font-bold flex items-center justify-center"
-                                    type="button">
-                                    1
-                                </button>
-                                <button
-                                    class="w-8 h-8 rounded-full hover:bg-surface-container-low text-text-primary font-label-sm text-label-sm font-medium flex items-center justify-center transition-colors"
-                                    type="button">
-                                    2
-                                </button>
-                                <button
-                                    class="w-8 h-8 rounded-full hover:bg-surface-container-low text-text-primary font-label-sm text-label-sm font-medium flex items-center justify-center transition-colors"
-                                    type="button">
-                                    3
-                                </button>
-                            </div>
-                            <button
-                                class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-semibold transition-colors"
-                                type="button">
-                                Selanjutnya
-                            </button>
+                            </span>
+                        @else
+                            <a href="{{ $users->previousPageUrl() }}"
+                                class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-semibold transition-colors">
+                                Sebelumnya
+                            </a>
+                        @endif
+                        <div class="flex items-center gap-1 px-1">
+                            @for ($i = 1; $i <= $users->lastPage(); $i++)
+                                @if ($i === $users->currentPage())
+                                    <span class="w-8 h-8 rounded-full bg-text-primary text-surface font-label-sm text-label-sm font-bold flex items-center justify-center">{{ $i }}</span>
+                                @else
+                                    <a href="{{ $users->url($i) }}"
+                                        class="w-8 h-8 rounded-full hover:bg-surface-container-low text-text-primary font-label-sm text-label-sm font-medium flex items-center justify-center transition-colors">{{ $i }}</a>
+                                @endif
+                            @endfor
                         </div>
+                        @if ($users->hasMorePages())
+                            <a href="{{ $users->nextPageUrl() }}"
+                                class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-text-secondary hover:text-text-primary font-label-sm text-label-sm font-semibold transition-colors">
+                                Selanjutnya
+                            </a>
+                        @else
+                            <span class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm font-semibold opacity-40 cursor-not-allowed">
+                                Selanjutnya
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <!-- Bottom Bento Auxiliary Section (Hak Akses Policy & Shift Summary) -->

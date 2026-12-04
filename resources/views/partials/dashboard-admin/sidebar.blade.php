@@ -23,21 +23,32 @@
     </div>
 
     <!-- Footer / User Profile & Logout -->
+    @php
+        $user = auth()->user();
+        $initials = collect(explode(' ', trim($user->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+            ->join('');
+    @endphp
     <div class="flex flex-col gap-space-md pt-space-lg bg-surface">
         <div class="p-space-md bg-surface-container-low rounded-2xl flex items-center gap-space-md">
             <div
                 class="w-9 h-9 rounded-full bg-surface flex items-center justify-center text-text-primary shadow-sm font-label-sm text-label-sm font-semibold">
-                AP</div>
+                {{ $initials }}</div>
             <div class="flex flex-col min-w-0 flex-1">
-                <span class="font-label-md text-label-md text-text-primary truncate">Admin Piket</span>
-                <span class="font-label-xs text-label-xs text-text-secondary truncate">Lab HIMAKA</span>
+                <span class="font-label-md text-label-md text-text-primary truncate">{{ $user->name }}</span>
+                <span class="font-label-xs text-label-xs text-text-secondary truncate">{{ $user->role->label() }}</span>
             </div>
         </div>
-        
-        <a class="flex items-center gap-space-md px-space-lg py-space-sm rounded-full font-label-md text-label-md text-status-danger hover:bg-error-container hover:text-on-error-container transition-all duration-150"
-            data-path="login" href="#">
-            <span class="material-symbols-outlined text-[18px]">logout</span>
-            <span>Keluar Portal</span>
-        </a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit"
+                class="w-full flex items-center gap-space-md px-space-lg py-space-sm rounded-full font-label-md text-label-md text-status-danger hover:bg-error-container hover:text-on-error-container transition-all duration-150">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
+                <span>Keluar Portal</span>
+            </button>
+        </form>
     </div>
 </aside>

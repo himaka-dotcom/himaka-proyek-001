@@ -13,7 +13,11 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'paper_type_id',
+        'paper_name',
+        'course',
+        'paper_specification',
         'quantity',
+        'unit',
         'unit_price',
     ];
 

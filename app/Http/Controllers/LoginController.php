@@ -11,6 +11,7 @@ class LoginController extends Controller
     {
         return view('auth.login');
     }
+
     // Authentificasi dan Session
     public function authenticate(Request $request)
     {
@@ -33,5 +34,13 @@ class LoginController extends Controller
             'email' => 'Email atau kata sandi salah',
         ])->onlyInput('email');
     }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
+    }
 }
-    

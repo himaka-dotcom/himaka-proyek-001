@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\OrderRuleViolation;
 use App\Models\Order;
 use App\Models\PaperType;
+use App\Models\PickupSession;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -16,25 +17,33 @@ class CreateOrder
     private const MAX_CODE_ATTEMPTS = 5;
 
     /**
-     * @param  array{name:string, student_id:string, contact?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, notes?:?string, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
+     * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
      */
     public function handle(array $data): Order
     {
+        // shortcut: kapasitas sesi belum dicek, tambahkan saat antrean loket mulai penuh.
+        $session = isset($data['pickup_session_id'])
+            ? PickupSession::query()->find($data['pickup_session_id'])
+            : null;
+
         $items = $this->normalizeItems($data['items'] ?? []);
         $types = $this->loadActiveTypes($items);
 
         for ($attempt = 1; $attempt <= self::MAX_CODE_ATTEMPTS; $attempt++) {
             try {
 
-                return DB::transaction(function () use ($data, $items, $types) {
+                return DB::transaction(function () use ($data, $items, $types, $session) {
                     $order = Order::create([
+                        'user_id' => $data['user_id'] ?? null,
                         'code' => $this->generateCode(),
                         'name' => trim($data['name']),
                         'student_id' => trim($data['student_id']),
                         'contact' => $data['contact'] ?? null,
+                        'class_name' => $data['class_name'] ?? null,
                         'pickup_date' => $data['pickup_date'],
-                        'pickup_session' => $data['pickup_session'] ?? null,
-                        'pickup_session_id' => $data['pickup_session_id'] ?? null,
+                        'pickup_session' => $session?->slug ?? $data['pickup_session'] ?? null,
+                        'pickup_session_id' => $session?->id,
+                        'payment_method' => $data['payment_method'] ?? null,
                         'status' => OrderStatus::Ordered,          // <-- D2
                         'payment_status' => PaymentStatus::Unpaid, // <-- D2
                         'notes' => $data['notes'] ?? null,

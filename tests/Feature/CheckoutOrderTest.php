@@ -1,0 +1,115 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Order;
+use App\Models\PaperType;
+use App\Models\PickupSession;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CheckoutOrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_checkout_menyimpan_order_item_dan_sesi(): void
+    {
+        [$session, $type] = $this->fixtures();
+
+        $response = $this->post(route('orders.store'), $this->payload($session, $type));
+
+        $order = Order::query()->firstOrFail();
+
+        $response->assertRedirect(route('orders.lookup', [
+            'code' => $order->code,
+            'student_id' => $order->student_id,
+        ]));
+
+        $this->assertSame('pagi', $order->pickup_session);
+        $this->assertSame($session->id, $order->pickup_session_id);
+        $this->assertSame('cash', $order->payment_method->value);
+        $this->assertSame('IF-4A', $order->class_name);
+        $this->assertSame('Titip teman', $order->notes);
+        $this->assertNull($order->user_id);
+        $this->assertEqualsWithDelta(50000, (float) $order->total_amount, 0.001);
+        $this->assertDatabaseHas('order_items', [
+            'order_id' => $order->id,
+            'paper_type_id' => $type->id,
+            'quantity' => 1,
+            'unit_price' => 50000,
+        ]);
+    }
+
+    public function test_user_login_tercatat_sebagai_pemilik_order(): void
+    {
+        [$session, $type] = $this->fixtures();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('orders.store'), $this->payload($session, $type));
+
+        $this->assertSame($user->id, Order::query()->firstOrFail()->user_id);
+    }
+
+    public function test_menolak_sesi_yang_tidak_aktif(): void
+    {
+        [$session, $type] = $this->fixtures();
+        $session->update(['is_active' => false]);
+
+        $this->post(route('orders.store'), $this->payload($session, $type))
+            ->assertSessionHasErrors('pickup_session_id');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_menolak_metode_pembayaran_tidak_dikenal(): void
+    {
+        [$session, $type] = $this->fixtures();
+
+        $this->post(route('orders.store'), $this->payload($session, $type, [
+            'payment_method' => 'bitcoin',
+        ]))->assertSessionHasErrors('payment_method');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    private function fixtures(): array
+    {
+        $session = PickupSession::create([
+            'name' => 'Sesi Pagi',
+            'slug' => 'pagi',
+            'start_time' => '09:00:00',
+            'end_time' => '11:30:00',
+            'is_active' => true,
+        ]);
+
+        $type = PaperType::create([
+            'name' => 'Paket A',
+            'code' => 'PKT-A01',
+            'course' => 'Semua Praktikum',
+            'specification' => '50 lbr Graf',
+            'price' => 50000,
+            'unit' => 'paket',
+            'is_active' => true,
+        ]);
+
+        return [$session, $type];
+    }
+
+    private function payload(PickupSession $session, PaperType $type, array $overrides = []): array
+    {
+        return array_merge([
+            'name' => 'Muhammad Raditya',
+            'student_id' => '2110512034',
+            'contact' => '081289123456',
+            'class_name' => 'IF-4A',
+            'pickup_date' => now()->toDateString(),
+            'pickup_session_id' => $session->id,
+            'payment_method' => 'cash',
+            'notes' => 'Titip teman',
+            'items' => [
+                ['paper_type_id' => $type->id, 'quantity' => 1],
+            ],
+        ], $overrides);
+    }
+}

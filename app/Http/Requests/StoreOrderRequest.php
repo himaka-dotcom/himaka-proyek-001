@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,13 @@ class StoreOrderRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'student_id' => ['required', 'string', 'max:30'],
             'contact' => ['nullable', 'string', 'max:30'],
+            'class_name' => ['nullable', 'string', 'max:50'],
             'pickup_date' => ['required', 'date', 'after_or_equal:today'],
+            'pickup_session_id' => [
+                'required', 'integer',
+                Rule::exists('pickup_sessions', 'id')->where('is_active', true),
+            ],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.paper_type_id' => [

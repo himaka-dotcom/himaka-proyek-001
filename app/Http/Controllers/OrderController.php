@@ -17,7 +17,9 @@ class OrderController extends Controller
 {
     public function store(StoreOrderRequest $request, CreateOrder $orders): RedirectResponse
     {
-        $order = $orders->handle($request->validated());
+        $order = $orders->handle(array_merge($request->validated(), [
+            'user_id' => $request->user()?->id,
+        ]));
 
         return redirect()
             ->route('orders.lookup', [

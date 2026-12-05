@@ -35,4 +35,14 @@ class DetailProdukViewTest extends TestCase
             ->assertSee('Rp 60.000')
             ->assertDontSee('Rp 50.000');
     }
+
+    public function test_tombol_pesan_tetap_menuju_checkout_tanpa_javascript(): void
+    {
+        $this->withoutVite();
+        $this->seed(PaperTypeSeeder::class);
+
+        $this->get('/detail-produk')
+            ->assertOk()
+            ->assertSee('href="'.route('checkout').'"', false);
+    }
 }

@@ -9,7 +9,7 @@
             <div class="flex flex-col gap-space-xs">
                 <div class="flex items-center gap-space-xs text-text-tertiary">
                     <span class="material-symbols-outlined text-[16px]">calendar_today</span>
-                    <span class="font-label-sm text-label-sm tracking-wide uppercase">Jumat, 24 Mei 2025</span>
+                    <span class="font-label-sm text-label-sm tracking-wide uppercase">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</span>
                     <span class="w-1 h-1 rounded-full bg-text-tertiary"></span>
                 </div>
                 <h1 class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Dashboard Utama</h1>
@@ -31,11 +31,13 @@
                 <div class="flex flex-col gap-0.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="font-headline-md text-headline-md text-text-primary tracking-tight font-semibold">Selamat
-                            Datang, Jevan Manuel 👋</h2>
+                            Datang, {{ $user->name }} 👋</h2>
 
                     </div>
                     <p class="font-body-sm text-body-sm text-text-secondary">
-                        Admin Koordinator Divisi Lab &amp; Logistik • Memulai shift piket di Sekretariat D.507
+                        {{ $user->profile?->position ?? $user->role->label() }}
+                        @if ($user->profile?->division) • {{ $user->profile->division }} @endif
+                        @if ($user->profile?->shift) • Shift {{ $user->profile->shift }} @endif
                     </p>
                 </div>
             </div>
@@ -57,20 +59,20 @@
                     <span
                         class="inline-flex items-center gap-1 font-label-xs text-label-xs text-status-success bg-status-success/10 px-2.5 py-1 rounded-full">
                         <span class="material-symbols-outlined text-[14px]">trending_up</span>
-                        +8% vs kemarin
+                        Hari ini
                     </span>
                 </div>
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Total Pesanan
                         Aktif</span>
                     <div class="flex items-baseline gap-space-xs">
-                        <span class="font-display-kpi text-display-kpi text-text-primary">48</span>
+                        <span class="font-display-kpi text-display-kpi text-text-primary">{{ $counts['active'] }}</span>
                         <span class="font-headline-sm text-headline-sm text-text-secondary">Pesanan</span>
                     </div>
                 </div>
                 <div class="pt-space-xs">
                     <p class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1">
-                        <span class="font-semibold text-text-primary">+12 pesanan baru</span> masuk sesi hari ini
+                        <span class="font-semibold text-text-primary">{{ $counts['createdToday'] }} pesanan baru</span> masuk sesi hari ini
                     </p>
                 </div>
             </div>
@@ -90,7 +92,7 @@
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Perlu
                         Diproses</span>
                     <div class="flex items-baseline gap-space-xs">
-                        <span class="font-display-kpi text-display-kpi text-text-primary">18</span>
+                        <span class="font-display-kpi text-display-kpi text-text-primary">{{ $counts['queue'] }}</span>
                         <span class="font-headline-sm text-headline-sm text-text-secondary">Pesanan</span>
                     </div>
                 </div>
@@ -109,14 +111,14 @@
                     </div>
                     <span
                         class="inline-flex items-center font-label-xs text-label-xs text-text-primary bg-surface-container px-2.5 py-1 rounded-full">
-                        12 diambil hari ini
+                        {{ $counts['pickedUpToday'] }} diambil hari ini
                     </span>
                 </div>
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Siap
                         Diambil</span>
                     <div class="flex items-baseline gap-space-xs">
-                        <span class="font-display-kpi text-display-kpi text-text-primary">24</span>
+                        <span class="font-display-kpi text-display-kpi text-text-primary">{{ $counts['ready'] }}</span>
                         <span class="font-headline-sm text-headline-sm text-text-secondary">Pesanan</span>
                     </div>
                 </div>
@@ -139,17 +141,17 @@
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Ringkasan Kas
                         COD</span>
-                    <span class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Rp 2.400.000</span>
+                    <span class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Rp {{ number_format($cash['total'], 0, ',', '.') }}</span>
                 </div>
                 <div class="flex flex-col gap-space-xs pt-space-xs">
                     <!-- Progress bar kas -->
                     <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden flex">
-                        <div class="bg-status-success h-full transition-all duration-500" style="width: 62.5%;"></div>
-                        <div class="bg-status-warning h-full transition-all duration-500" style="width: 37.5%;"></div>
+                        <div class="bg-status-success h-full transition-all duration-500" style="width: {{ $cash['receivedPct'] }}%;"></div>
+                        <div class="bg-status-warning h-full transition-all duration-500" style="width: {{ $cash['pendingPct'] }}%;"></div>
                     </div>
                     <div class="flex items-center justify-between font-label-xs text-label-xs">
-                        <span class="text-status-success font-semibold">Rp 1,5 Jt (30 Masuk)</span>
-                        <span class="text-text-secondary">Rp 900 Rb (18 COD)</span>
+                        <span class="text-status-success font-semibold">Rp {{ number_format($cash['received'], 0, ',', '.') }} ({{ $cash['receivedCount'] }} Masuk)</span>
+                        <span class="text-text-secondary">Rp {{ number_format($cash['pending'], 0, ',', '.') }} ({{ $cash['pendingCount'] }} COD)</span>
                     </div>
                 </div>
             </div>
@@ -168,60 +170,39 @@
                         <div>
                             <h2 class="font-headline-sm text-headline-sm text-text-primary tracking-tight font-semibold">
                                 Peringatan Stok di Bawah Batas Minimum</h2>
-                            <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Kebutuhan cetak sesi praktikum
-                                minggu ke-4 memerlukan pasokan fisik segera.</p>
+                            <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">{{ $lowStock->count() }} jenis kertas di bawah batas minimum.</p>
                         </div>
-                    </div><button
+                    </div><a
                         class="inline-flex items-center gap-space-xs px-space-lg py-space-xs h-10 rounded-full bg-text-primary text-surface font-label-sm text-label-sm hover:bg-ink-hover transition-colors shadow-sm self-start sm:self-auto flex-shrink-0"
-                        type="button"><span>Tambah Stok Fisik</span><span
-                            class="material-symbols-outlined text-[16px]">arrow_outward</span></button>
+                        href="{{ route('stok') }}"><span>Tambah Stok Fisik</span><span
+                            class="material-symbols-outlined text-[16px]">arrow_outward</span></a>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md w-full pt-space-xs">
-                    <div
-                        class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
-                        <div class="flex items-start justify-between gap-space-xs"><span
-                                class="font-label-md text-label-md text-text-primary font-semibold leading-snug">Kertas Graf
-                                A4 Presisi</span><span
-                                class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs font-semibold whitespace-nowrap">Kritis
-                                (-4 Rim)</span></div>
-                        <div class="flex items-baseline justify-between pt-space-xs"><span
-                                class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
-                                    class="text-text-primary font-headline-sm">3</strong> rim</span><span
-                                class="font-label-xs text-label-xs text-text-tertiary">Butuh: 7 rim</span></div>
-                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-status-danger h-full w-[30%]"></div>
+                    @forelse ($lowStock->take(3) as $type)
+                        @php
+                            $min = (int) $type->min_stock;
+                            $stock = (int) $type->stock;
+                            $pct = $min > 0 ? min(100, (int) round($stock / $min * 100)) : 0;
+                            $deficit = max(0, $min - $stock);
+                        @endphp
+                        <div
+                            class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
+                            <div class="flex items-start justify-between gap-space-xs"><span
+                                    class="font-label-md text-label-md text-text-primary font-semibold leading-snug">{{ $type->name }}</span><span
+                                    class="px-2 py-0.5 rounded-full {{ $pct <= 50 ? 'bg-error-container text-on-error-container' : 'bg-accent-cream text-status-warning' }} font-label-xs text-label-xs font-semibold whitespace-nowrap">{{ $pct <= 50 ? 'Kritis' : 'Menipis' }}@if ($deficit > 0) (-{{ $deficit }} {{ $type->unit }})@endif</span>
+                            </div>
+                            <div class="flex items-baseline justify-between pt-space-xs"><span
+                                    class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
+                                        class="text-text-primary font-headline-sm">{{ $stock }} {{ $type->unit }}</strong></span><span
+                                    class="font-label-xs text-label-xs text-text-tertiary">Minimum: {{ $min }} {{ $type->unit }}</span></div>
+                            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+                                <div class="{{ $pct <= 50 ? 'bg-status-danger' : 'bg-status-warning' }} h-full"
+                                    style="width: {{ $pct }}%;"></div>
+                            </div>
                         </div>
-                    </div>
-                    <div
-                        class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
-                        <div class="flex items-start justify-between gap-space-xs"><span
-                                class="font-label-md text-label-md text-text-primary font-semibold leading-snug">Kertas Kop
-                                Himpunan A4</span><span
-                                class="px-2 py-0.5 rounded-full bg-accent-cream text-status-warning font-label-xs text-label-xs font-semibold whitespace-nowrap">Menipis</span>
-                        </div>
-                        <div class="flex items-baseline justify-between pt-space-xs"><span
-                                class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
-                                    class="text-text-primary font-headline-sm">4</strong> rim</span><span
-                                class="font-label-xs text-label-xs text-text-tertiary">Butuh: 5 rim</span></div>
-                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-status-warning h-full w-[55%]"></div>
-                        </div>
-                    </div>
-                    <div
-                        class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
-                        <div class="flex items-start justify-between gap-space-xs"><span
-                                class="font-label-md text-label-md text-text-primary font-semibold leading-snug">Map Berkas
-                                Lab Eksklusif</span><span
-                                class="px-2 py-0.5 rounded-full bg-surface-container text-text-secondary font-label-xs text-label-xs font-semibold whitespace-nowrap">Perhatian</span>
-                        </div>
-                        <div class="flex items-baseline justify-between pt-space-xs"><span
-                                class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
-                                    class="text-text-primary font-headline-sm">80</strong> pcs</span><span
-                                class="font-label-xs text-label-xs text-text-tertiary">Aman: 200 pcs</span></div>
-                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-tertiary h-full w-[40%]"></div>
-                        </div>
-                    </div>
+                    @empty
+                        <p class="md:col-span-3 font-body-sm text-body-sm text-text-secondary">Semua stok di atas batas minimum.</p>
+                    @endforelse
                 </div>
             </div>
             <!-- Pintasan Aksi Cepat (4 Cols) -->
@@ -235,7 +216,7 @@
                 <div class="flex flex-col gap-space-sm">
                     <!-- Aksi 1 -->
                     <a class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                        href="#">
+                        href="{{ route('pesanan') }}">
                         <div class="flex items-center gap-space-md">
                             <div
                                 class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-primary shadow-xs">
@@ -244,7 +225,7 @@
                             <div class="flex flex-col">
                                 <span class="font-label-md text-label-md text-text-primary font-semibold">Pesanan Perlu
                                     Cetak</span>
-                                <span class="font-body-sm text-body-sm text-text-secondary">18 berkas dalam antrean</span>
+                                <span class="font-body-sm text-body-sm text-text-secondary">{{ $counts['queue'] }} berkas dalam antrean</span>
                             </div>
                         </div>
                         <span
@@ -254,7 +235,7 @@
                     </a>
                     <!-- Aksi 2 -->
                     <a class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                        href="#">
+                        href="{{ route('orders.export') }}">
                         <div class="flex items-center gap-space-md">
                             <div
                                 class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-primary shadow-xs">
@@ -274,7 +255,7 @@
                     </a>
                     <!-- Aksi 3 -->
                     <a class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                        href="#">
+                        href="{{ route('stok') }}">
                         <div class="flex items-center gap-space-md">
                             <div
                                 class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-primary shadow-xs">
@@ -311,17 +292,17 @@
                         <button
                             class="tab-btn px-space-md py-1 rounded-full bg-surface text-text-primary font-label-sm text-label-sm shadow-xs transition-all duration-150"
                             data-filter="all" type="button">
-                            Semua (48)
+                            Semua ({{ $orderTotal }})
                         </button>
                         <button
                             class="tab-btn px-space-md py-1 rounded-full text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-all duration-150"
                             data-filter="ordered" type="button">
-                            Perlu Diproses (18)
+                            Perlu Diproses ({{ $counts['queue'] }})
                         </button>
                         <button
                             class="tab-btn px-space-md py-1 rounded-full text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-all duration-150"
                             data-filter="ready" type="button">
-                            Siap Diambil (24)
+                            Siap Diambil ({{ $counts['ready'] }})
                         </button>
                     </div>
                     <div class="relative">
@@ -347,286 +328,92 @@
                             <th class="px-space-xl py-space-xs font-semibold text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-border-subtle">
-                        <!-- Row 1 -->
-                        <tr class="h-16 hover:bg-surface-container-low/50 transition-colors">
-                            <td class="px-space-xl py-space-md">
-                                <span
-                                    class="font-label-md text-label-md font-semibold text-text-primary font-mono tracking-tight">HMK-2025-0842</span>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md text-text-primary font-semibold">Muhammad
-                                        Raditya</span>
-                                    <span class="font-body-sm text-body-sm text-text-secondary">NIM: 2110512034</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div
-                                    class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-surface-container-low font-label-xs text-label-xs text-text-primary">
-                                    <span class="font-semibold">Paket A</span>
-                                    <span class="text-text-secondary">• 1x Map</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md font-semibold text-text-primary">Rp
-                                        50.000</span>
-                                    <span class="font-label-xs text-label-xs text-status-warning font-medium">COD (Belum
-                                        Bayar)</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex items-center gap-space-xs text-text-primary">
-                                    <span class="material-symbols-outlined text-[16px] text-text-secondary">schedule</span>
-                                    <span class="font-body-sm text-body-sm font-medium">Jumat, 09:00 - 11:30</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-sky text-text-primary font-label-xs text-label-xs font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                                    Ready (Siap Diambil)
-                                </span>
-                            </td>
-                            <td class="px-space-xl py-space-md text-right">
-                                <div class="inline-flex items-center gap-space-xs justify-end">
-                                    <button
-                                        class="px-3 py-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container font-label-sm text-label-sm transition-colors"
-                                        type="button">
-                                        Detail
-                                    </button>
-                                    <button
-                                        class="px-3 py-1.5 rounded-full bg-text-primary text-surface hover:bg-ink-hover font-label-sm text-label-sm transition-colors shadow-xs"
-                                        type="button">
-                                        Tandai Diambil
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        <!-- Row 2 -->
-                        <tr class="h-16 hover:bg-surface-container-low/50 transition-colors">
-                            <td class="px-space-xl py-space-md">
-                                <span
-                                    class="font-label-md text-label-md font-semibold text-text-primary font-mono tracking-tight">HMK-2025-0841</span>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md text-text-primary font-semibold">Siti
-                                        Nurhaliza</span>
-                                    <span class="font-body-sm text-body-sm text-text-secondary">NIM: 2110512019</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div
-                                    class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-surface-container-low font-label-xs text-label-xs text-text-primary">
-                                    <span class="font-semibold">Paket A</span>
-                                    <span class="text-text-secondary">• 2x Bundel</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md font-semibold text-text-primary">Rp
-                                        100.000</span>
-                                    <span class="font-label-xs text-label-xs text-status-warning font-medium">COD (Belum
-                                        Bayar)</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex items-center gap-space-xs text-text-primary">
-                                    <span class="material-symbols-outlined text-[16px] text-text-secondary">schedule</span>
-                                    <span class="font-body-sm text-body-sm font-medium">Jumat, 09:00 - 11:30</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cream text-status-warning font-label-xs text-label-xs font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span>
-                                    Ordered (Perlu Cetak)
-                                </span>
-                            </td>
-                            <td class="px-space-xl py-space-md text-right">
-                                <div class="inline-flex items-center gap-space-xs justify-end">
-                                    <button
-                                        class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary hover:bg-brand-accent font-label-sm text-label-sm transition-colors shadow-xs flex items-center gap-1"
-                                        type="button">
-                                        <span class="material-symbols-outlined text-[16px]">print</span>
-                                        Cetak Berkas
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        <!-- Row 3 -->
-                        <tr class="h-16 hover:bg-surface-container-low/50 transition-colors">
-                            <td class="px-space-xl py-space-md">
-                                <span
-                                    class="font-label-md text-label-md font-semibold text-text-primary font-mono tracking-tight">HMK-2025-0840</span>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md text-text-primary font-semibold">Dimas
-                                        Arya</span>
-                                    <span class="font-body-sm text-body-sm text-text-secondary">NIM: 2110512055</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div
-                                    class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-surface-container-low font-label-xs text-label-xs text-text-primary">
-                                    <span class="font-semibold">Paket A</span>
-                                    <span class="text-text-secondary">• 1x Map</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md font-semibold text-text-primary">Rp
-                                        50.000</span>
-                                    <span class="font-label-xs text-label-xs text-status-success font-medium">Lunas
-                                        (QRIS)</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex items-center gap-space-xs text-text-primary">
-                                    <span class="material-symbols-outlined text-[16px] text-text-secondary">schedule</span>
-                                    <span class="font-body-sm text-body-sm font-medium">Jumat, 10:00 - 12:00</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
-                                    Selesai (Sudah Diambil)
-                                </span>
-                            </td>
-                            <td class="px-space-xl py-space-md text-right">
-                                <button
-                                    class="px-3 py-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container font-label-sm text-label-sm transition-colors"
-                                    type="button">
-                                    Rincian
-                                </button>
-                            </td>
-                        </tr>
-                        <!-- Row 4 -->
-                        <tr class="h-16 hover:bg-surface-container-low/50 transition-colors">
-                            <td class="px-space-xl py-space-md">
-                                <span
-                                    class="font-label-md text-label-md font-semibold text-text-primary font-mono tracking-tight">HMK-2025-0839</span>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md text-text-primary font-semibold">Anisa
-                                        Rahmawati</span>
-                                    <span class="font-body-sm text-body-sm text-text-secondary">NIM: 2110512078</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div
-                                    class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-surface-container-low font-label-xs text-label-xs text-text-primary">
-                                    <span class="font-semibold">Paket A</span>
-                                    <span class="text-text-secondary">• 1x Map</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md font-semibold text-text-primary">Rp
-                                        50.000</span>
-                                    <span class="font-label-xs text-label-xs text-status-warning font-medium">COD (Belum
-                                        Bayar)</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex items-center gap-space-xs text-text-primary">
-                                    <span class="material-symbols-outlined text-[16px] text-text-secondary">schedule</span>
-                                    <span class="font-body-sm text-body-sm font-medium">Jumat, 13:00 - 15:00</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cream text-status-warning font-label-xs text-label-xs font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span>
-                                    Ordered (Perlu Cetak)
-                                </span>
-                            </td>
-                            <td class="px-space-xl py-space-md text-right">
-                                <button
-                                    class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary hover:bg-brand-accent font-label-sm text-label-sm transition-colors shadow-xs flex items-center gap-1 justify-end ml-auto"
-                                    type="button">
-                                    <span class="material-symbols-outlined text-[16px]">print</span>
-                                    Cetak Berkas
-                                </button>
-                            </td>
-                        </tr>
-                        <!-- Row 5 -->
-                        <tr class="h-16 hover:bg-surface-container-low/50 transition-colors">
-                            <td class="px-space-xl py-space-md">
-                                <span
-                                    class="font-label-md text-label-md font-semibold text-text-primary font-mono tracking-tight">HMK-2025-0838</span>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md text-text-primary font-semibold">Kevin
-                                        Pratama</span>
-                                    <span class="font-body-sm text-body-sm text-text-secondary">NIM: 2110512090</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div
-                                    class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-surface-container-low font-label-xs text-label-xs text-text-primary">
-                                    <span class="font-semibold">Paket A</span>
-                                    <span class="text-text-secondary">• 1x Map</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex flex-col">
-                                    <span class="font-label-md text-label-md font-semibold text-text-primary">Rp
-                                        50.000</span>
-                                    <span class="font-label-xs text-label-xs text-status-warning font-medium">COD (Belum
-                                        Bayar)</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <div class="flex items-center gap-space-xs text-text-primary">
-                                    <span class="material-symbols-outlined text-[16px] text-text-secondary">schedule</span>
-                                    <span class="font-body-sm text-body-sm font-medium">Jumat, 13:00 - 15:00</span>
-                                </div>
-                            </td>
-                            <td class="px-space-lg py-space-md">
-                                <span
-                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-sky text-text-primary font-label-xs text-label-xs font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                                    Ready (Siap Diambil)
-                                </span>
-                            </td>
-                            <td class="px-space-xl py-space-md text-right">
-                                <div class="inline-flex items-center gap-space-xs justify-end">
-                                    <button
-                                        class="px-3 py-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container font-label-sm text-label-sm transition-colors"
-                                        type="button">
-                                        Detail
-                                    </button>
-                                    <button
-                                        class="px-3 py-1.5 rounded-full bg-text-primary text-surface hover:bg-ink-hover font-label-sm text-label-sm transition-colors shadow-xs"
-                                        type="button">
-                                        Tandai Diambil
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                                        <tbody class="divide-y divide-border-subtle">
+                        @forelse ($orders as $order)
+                            @php
+                                [$statusClass, $dotClass] = match ($order->status) {
+                                    \App\Enums\OrderStatus::Ordered => ['bg-status-warning/15 text-status-warning', 'bg-status-warning'],
+                                    \App\Enums\OrderStatus::Printed => ['bg-accent-lavender text-brand-accent', 'bg-brand-accent'],
+                                    \App\Enums\OrderStatus::Ready => ['bg-status-success/10 text-status-success', 'bg-status-success'],
+                                    \App\Enums\OrderStatus::PickedUp => ['bg-surface-container-high text-text-secondary', 'bg-text-secondary'],
+                                    \App\Enums\OrderStatus::Cancelled => ['bg-status-danger/10 text-status-danger', 'bg-status-danger'],
+                                };
+                                $firstItem = $order->items->first();
+                            @endphp
+                            <tr class="h-16 hover:bg-surface-container-low/50 transition-colors">
+                                <td class="px-space-xl py-space-md">
+                                    <span
+                                        class="font-label-md text-label-md font-semibold text-text-primary font-mono tracking-tight">{{ $order->code }}</span>
+                                </td>
+                                <td class="px-space-lg py-space-md">
+                                    <div class="flex flex-col">
+                                        <span class="font-label-md text-label-md text-text-primary font-semibold">{{ $order->name }}</span>
+                                        <span class="font-body-sm text-body-sm text-text-secondary">NIM: {{ $order->student_id }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-space-lg py-space-md">
+                                    @if ($firstItem)
+                                        <div
+                                            class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-md bg-surface-container-low font-label-xs text-label-xs text-text-primary">
+                                            <span class="font-semibold">{{ $firstItem->paper_name ?: 'Tanpa nama' }}</span>
+                                            <span class="text-text-secondary">• {{ $firstItem->quantity }}x {{ $firstItem->unit ?: 'unit' }}</span>
+                                            @if ($order->items->count() > 1)
+                                                <span class="text-text-secondary">+{{ $order->items->count() - 1 }} item</span>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <span class="font-label-xs text-label-xs text-text-tertiary">Tanpa item</span>
+                                    @endif
+                                </td>
+                                <td class="px-space-lg py-space-md">
+                                    <div class="flex flex-col">
+                                        <span class="font-label-md text-label-md font-semibold text-text-primary">Rp {{ number_format((float) $order->total_amount, 0, ',', '.') }}</span>
+                                        @if ($order->payment_status === \App\Enums\PaymentStatus::Paid)
+                                            <span class="font-label-xs text-label-xs text-status-success font-medium">Lunas ({{ $order->payment_method?->label() ?? 'Lainnya' }})</span>
+                                        @else
+                                            <span class="font-label-xs text-label-xs text-status-warning font-medium">COD (Belum Bayar)</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="px-space-lg py-space-md">
+                                    <div class="flex items-center gap-space-xs text-text-primary">
+                                        <span class="material-symbols-outlined text-[16px] text-text-secondary">schedule</span>
+                                        <span class="font-body-sm text-body-sm font-medium">
+                                            {{ $order->pickup_date?->format('d M Y') ?? '-' }} • {{ $order->pickupSession?->time_range ?? strtoupper($order->pickup_session ?? '-') }}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="px-space-lg py-space-md">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full {{ $statusClass }} font-label-xs text-label-xs font-semibold">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
+                                        {{ $order->status->label() }}
+                                    </span>
+                                </td>
+                                <td class="px-space-xl py-space-md text-right">
+                                    <a class="inline-flex px-3 py-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container font-label-sm text-label-sm transition-colors"
+                                        href="{{ route('pesanan', ['detail' => $order->id]) }}">Detail</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td class="px-space-xl py-space-lg text-center text-text-secondary" colspan="7">Belum ada pesanan.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
             <!-- Table Footer -->
             <div class="p-space-lg bg-surface-container-low/40 flex items-center justify-between">
-                <span class="font-body-sm text-body-sm text-text-secondary">Menampilkan 5 pesanan terkini dari total 48
-                    transaksi hari ini</span>
+                <span class="font-body-sm text-body-sm text-text-secondary">Menampilkan {{ $orders->count() }} pesanan terkini dari total {{ $orderTotal }} pesanan</span>
                 <a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-text-primary hover:text-primary transition-colors font-semibold group"
-                    data-path="pesanan" href="#">
-                    <span>Lihat Semua 48 Pesanan di Menu Pesanan</span>
+                    href="{{ route('pesanan') }}">
+                    <span>Lihat Semua {{ $orderTotal }} Pesanan di Menu Pesanan</span>
                     <span
                         class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
                 </a>
             </div>
         </div>
-    </div>
     </div>
 
 @endsection

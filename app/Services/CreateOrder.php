@@ -17,7 +17,7 @@ class CreateOrder
     private const MAX_CODE_ATTEMPTS = 5;
 
     /**
-     * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
+         * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, created_by?:?int, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
      */
     public function handle(array $data): Order
     {
@@ -59,6 +59,8 @@ class CreateOrder
                         'payment_status' => PaymentStatus::Unpaid, // <-- D2
                         'notes' => $data['notes'] ?? null,
                         'total_amount' => 0,
+                        'created_by' => $data['created_by'] ?? null,
+                        'created_by' => $data['created_by'] ?? null,
                     ]);
 
                     $total = 0.0;
@@ -88,7 +90,7 @@ class CreateOrder
                     return $order->refresh()->load('items.paperType');
                 });
 
-                app(OrderAdmin::class)->updateStatus($order, OrderStatus::Printed); // tidak fatal lagi
+                
             } catch (UniqueConstraintViolationException $e) {
                 // balapan dua submit identik: yang kalah mengambil order pemenang.
                 // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.

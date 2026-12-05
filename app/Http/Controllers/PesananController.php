@@ -3,9 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SearchOrderRequest;
+use App\Http\Requests\StoreManualOrderRequest;
 use App\Models\Order;
+use App\Models\PaperType;
+use App\Models\PickupSession;
+use App\Services\CreateOrder;
 use App\Services\OrderAdmin;
 use App\Services\OrderReport;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -29,6 +34,53 @@ class PesananController extends Controller
             'filters' => $request->validated(),
             'detail' => $detail,
         ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.pesanan.create', [
+            'paperTypes' => PaperType::query()
+                ->active()
+                ->orderBy('name')
+                ->get(),
+            'pickupSessions' => PickupSession::query()
+                ->active()
+                ->ordered()
+                ->get(),
+        ]);
+    }
+
+    public function storeManual(StoreManualOrderRequest $request, CreateOrder $orders): RedirectResponse
+    {
+        $data = $request->validated();
+
+        // Implementasi saat ini: hanya satu paket yang dijual.
+        $paperType = PaperType::query()->active()->firstOrFail();
+
+        $session = PickupSession::query()
+            ->active()
+            ->findOrFail($data['pickup_session_id']);
+
+        $order = $orders->handle([
+            'name' => $data['name'],
+            'student_id' => $data['student_id'],
+            'contact' => $data['contact'] ?? null,
+            'pickup_date' => $data['pickup_date'],
+            'pickup_session' => $session->slug,
+            'pickup_session_id' => $session->id,
+            'notes' => $data['notes'] ?? null,
+            'created_by' => $request->user()?->getKey(),
+            'items' => [
+                [
+                    'paper_type_id' => $paperType->id,
+                    'quantity' => $data['quantity'],
+                ],
+            ],
+        ]);
+
+        return redirect()
+            ->route('pesanan')
+            ->with('status', "Pesanan manual {$order->code} berhasil dibuat.");
     }
 
     public function export(OrderReport $report): StreamedResponse

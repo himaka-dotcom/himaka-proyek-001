@@ -10,118 +10,30 @@ class PaperTypeSeeder extends Seeder
 {
     public function run(): void
     {
-        $categories = PaperCategory::query()->pluck('id', 'slug');
-
-        $items = [
+        // Kesepakatan: hanya satu paket yang dijual.
+        PaperType::updateOrCreate(
+            ['code' => 'PKT-A01'],
             [
-                'code' => 'PKT-A01',
-                'category' => 'kertas-praktikum',
-                'name' => 'Paket A — Bundel Lengkap Laporan',
-                'course' => 'Semua Praktikum',
-                'specification' => '50 lbr Graf, 1 Rim Kop A4, 10 lbr Buffalo',
+                'paper_category_id' => PaperCategory::query()
+                    ->where('slug', 'paket-bundel')
+                    ->value('id'),
+                'name' => 'Paket A - Bundel Lengkap Kertas Laporan Praktikum',
+                'course' => 'Bundel Praktikum',
+                'specification' => 'Kertas Graf/Logaritmik Presisi A4, Kertas Kop Resmi HIMAKA, '
+                    .'Kartu Kendali & Lembar Asistensi Lab, Bonus Map Berkas Lab',
                 'price' => 50000,
                 'unit' => 'paket',
                 'sheets_per_unit' => null,
                 'stock' => 100,
-                'min_stock' => 10,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'KGT-GRAF-A4',
-                'category' => 'kertas-praktikum',
-                'name' => 'Kertas Graf A4 Presisi',
-                'course' => 'Praktikum Fisika Dasar (Fisdas)',
-                'specification' => 'HVS 80gsm Grid Milimeter Hijau (50 lbr/bdl)',
-                'price' => 500,
-                'unit' => 'lembar',
-                'sheets_per_unit' => 50,
-                'stock' => 200,
-                'min_stock' => 300,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'KGT-KOP-A4',
-                'category' => 'kertas-praktikum',
-                'name' => 'Kertas Kop Himpunan A4',
-                'course' => 'Semua Praktikum / Modul',
-                'specification' => 'HVS 80gsm Logo HIMAKA Presisi Full Color',
-                'price' => 300,
-                'unit' => 'lembar',
-                'sheets_per_unit' => 1,
-                'stock' => 800,
-                'min_stock' => 200,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'KRT-KENDALI',
-                'category' => 'perlengkapan-lab',
-                'name' => 'Kartu Kendali & Lembar Asistensi',
-                'course' => 'Praktikum Kimia Dasar',
-                'specification' => 'Karton Buffalo Kuning 160gsm Lipat Dua',
-                'price' => 1000,
-                'unit' => 'lembar',
-                'sheets_per_unit' => 1,
-                'stock' => 100,
-                'min_stock' => 120,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'MAP-KANCING-BIRU',
-                'category' => 'perlengkapan-lab',
-                'name' => 'Map Kancing Plastik Lab (Biru)',
-                'course' => 'Perlengkapan Wajib Lab',
-                'specification' => 'Folio F4 Waterproof Emboss Logo Lab',
-                'price' => 5000,
-                'unit' => 'pcs',
-                'sheets_per_unit' => null,
-                'stock' => 80,
-                'min_stock' => 50,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'KGT-KALKIR-A3',
-                'category' => 'kertas-gambar',
-                'name' => 'Kertas Kalkir Presisi A3',
-                'course' => 'Gambar Teknik Mesin',
-                'specification' => 'Transparan 90gsm Drawing Roll Sheet',
-                'price' => 2500,
-                'unit' => 'lembar',
-                'sheets_per_unit' => 1,
-                'stock' => 150,
-                'min_stock' => 50,
-                'is_active' => false,
-            ],
-            [
-                'code' => 'JLD-SPIRAL',
-                'category' => 'jasa-finishing',
-                'name' => 'Jilid Spiral Kawat & Mika Bening',
-                'course' => 'Bundel Akhir Jarkom',
-                'specification' => 'Ring Kawat 1/2 inch + Mika 0.15 Cover Depan Belakang',
-                'price' => 10000,
-                'unit' => 'set',
-                'sheets_per_unit' => null,
-                'stock' => 45,
                 'min_stock' => 20,
                 'is_active' => true,
-            ],
-        ];
+            ]
+        );
 
-        foreach ($items as $item) {
-            PaperType::updateOrCreate(
-                ['code' => $item['code']],
-                [
-                    'paper_category_id' => $categories[$item['category']] ?? null,
-                    'name' => $item['name'],
-                    'course' => $item['course'],
-                    'specification' => $item['specification'],
-                    'price' => $item['price'],
-                    'unit' => $item['unit'],
-                    'sheets_per_unit' => $item['sheets_per_unit'],
-                    'stock' => $item['stock'],
-                    'min_stock' => $item['min_stock'],
-                    'is_active' => $item['is_active'],
-                ]
-            );
-        }
+        // Jangan hapus baris lama: order_items memakai restrictOnDelete.
+        // Nonaktifkan saja agar tidak muncul sebagai produk yang dijual.
+        PaperType::query()
+            ->where('code', '!=', 'PKT-A01')
+            ->update(['is_active' => false]);
     }
 }

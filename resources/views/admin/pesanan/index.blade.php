@@ -23,12 +23,11 @@
                         <span class="material-symbols-outlined text-[18px] text-text-secondary">file_download</span>
                         <span>Ekspor CSV/Excel</span>
                     </a>
-                    <button
-                        class="inline-flex items-center gap-space-xs h-10 px-space-lg rounded-full bg-text-primary text-surface font-label-md text-label-md shadow-sm hover:bg-ink-hover transition-all"
-                        type="button">
+                        <a class="inline-flex items-center gap-space-xs h-10 px-space-lg rounded-full bg-text-primary text-surface font-label-md text-label-md shadow-sm hover:bg-ink-hover transition-all"
+                        href="{{ route('pesanan.manual') }}">
                         <span class="material-symbols-outlined text-[18px]">add</span>
                         <span>Buat Pesanan Manual</span>
-                    </button>
+                    </a>
                 </div>
             </div>
             <!-- Notifikasi hasil aksi -->

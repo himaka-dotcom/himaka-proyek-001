@@ -23,6 +23,10 @@ Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')
 Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
+
+    Route::get('/pesanan/manual', [PesananController::class, 'create'])->name('pesanan.manual');
+    Route::post('/pesanan/manual', [PesananController::class, 'storeManual'])->name('orders.manual.store');
+
     Route::get('/pesanan/export', [PesananController::class, 'export'])->name('orders.export');
     Route::get('/stok', [StokController::class, 'index'])->name('stok');
     Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');

@@ -16,7 +16,7 @@ class CreateOrder
     private const MAX_CODE_ATTEMPTS = 5;
 
     /**
-     * @param  array{name:string, student_id:string, contact?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, notes?:?string, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
+     * @param  array{name:string, student_id:string, contact?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, notes?:?string, created_by?:?int, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
      */
     public function handle(array $data): Order
     {
@@ -39,6 +39,7 @@ class CreateOrder
                         'payment_status' => PaymentStatus::Unpaid, // <-- D2
                         'notes' => $data['notes'] ?? null,
                         'total_amount' => 0,
+                        'created_by' => $data['created_by'] ?? null,
                     ]);
 
                     $total = 0.0;
@@ -68,7 +69,7 @@ class CreateOrder
                     return $order->refresh()->load('items.paperType');
                 });
 
-                app(OrderAdmin::class)->updateStatus($order, OrderStatus::Printed); // tidak fatal lagi
+                // tidak fatal lagi
             } catch (UniqueConstraintViolationException $e) {
                 // hanya ulang kalau yang bentrok adalah kode pesanan
                 if (! str_contains($e->getMessage(), 'orders_code_unique')) {

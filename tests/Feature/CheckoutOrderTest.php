@@ -124,6 +124,19 @@ class CheckoutOrderTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_menolak_kuantitas_di_atas_batas_detail_produk(): void
+    {
+        [$session, $type] = $this->fixtures();
+
+        $this->post(route('orders.store'), $this->payload($session, $type, [
+            'items' => [
+                ['paper_type_id' => $type->id, 'quantity' => 11],
+            ],
+        ]))->assertSessionHasErrors('items.0.quantity');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     private function fixtures(): array
     {
         $session = PickupSession::create([

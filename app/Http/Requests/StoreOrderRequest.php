@@ -33,7 +33,7 @@ class StoreOrderRequest extends FormRequest
                 'required', 'integer', 'distinct',
                 Rule::exists('paper_types', 'id')->where('is_active', true),
             ],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:50'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
         ];
     }
 }

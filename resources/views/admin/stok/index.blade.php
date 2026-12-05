@@ -20,25 +20,32 @@
                 <!-- Action Buttons -->
                 <div class="flex items-center gap-space-sm flex-wrap shrink-0">
                     <button
-                        class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-surface text-text-primary font-label-md text-label-md hover:bg-surface-container-low transition-all duration-150 shadow-sm shadow-text-primary/5"
-                        type="button">
+                        class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-surface text-text-primary font-label-md text-label-md transition-all duration-150 shadow-sm shadow-text-primary/5 cursor-not-allowed opacity-60"
+                        disabled type="button">
                         <span class="material-symbols-outlined text-[18px] text-text-secondary">file_download</span>
                         <span>Ekspor Laporan Stok (XLS)</span>
                     </button>
                     <button
-                        class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-surface-container-highest text-text-primary font-label-md text-label-md hover:bg-surface-dim transition-all duration-150"
-                        onclick="openStockModal('Kertas Graf A4 Presisi', 200, 650)" type="button">
-                        <span class="material-symbols-outlined text-[18px]">tune</span>
-                        <span>Sesuaikan Stok Fisik</span>
-                    </button>
-                    <button
-                        class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-ink-hover transition-all duration-150 shadow-sm shadow-text-primary/20"
-                        type="button">
+                        class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md transition-all duration-150 shadow-sm shadow-text-primary/20 cursor-not-allowed opacity-60"
+                        disabled type="button">
                         <span class="material-symbols-outlined text-[18px]">add</span>
                         <span>Tambah Jenis Kertas</span>
                     </button>
                 </div>
             </header>
+            <!-- Notifikasi hasil aksi -->
+            @if (session('status'))
+                <div
+                    class="px-space-lg py-space-md rounded-2xl bg-status-success/10 text-status-success font-label-md text-label-md">
+                    {{ session('status') }}
+                </div>
+            @endif
+            @if ($errors->any())
+                <div
+                    class="px-space-lg py-space-md rounded-2xl bg-status-danger/10 text-status-danger font-label-md text-label-md">
+                    {{ $errors->first() }}
+                </div>
+            @endif
             <!-- Top KPI Bento Row -->
             <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg">
                 <!-- KPI 1: Kebutuhan Cetak (Pastel Cream) -->
@@ -54,17 +61,16 @@
                     <div class="my-space-md">
                         <div class="flex items-baseline gap-space-xs">
                             <span
-                                class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">850</span>
-                            <span class="font-label-md text-label-md text-text-secondary">Lembar</span>
+                                class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">{{ number_format($kpi['needed'], 0, ',', '.') }}</span>
+                            <span class="font-label-md text-label-md text-text-secondary">unit</span>
                         </div>
-                        <span class="font-body-sm text-body-sm text-text-secondary">Dari 48 pesanan aktif
-                            praktikum</span>
+                        <span class="font-body-sm text-body-sm text-text-secondary">Dari {{ $kpi['activeOrders'] }} pesanan aktif praktikum</span>
                     </div>
                     <div>
                         <span
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-warning/15 text-text-primary font-label-xs text-label-xs font-semibold">
                             <span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span>
-                            18 Antrean Belum Cetak
+                            {{ $kpi['queueOrders'] }} Antrean Belum Cetak
                         </span>
                     </div>
                 </div>
@@ -81,11 +87,10 @@
                     <div class="my-space-md">
                         <div class="flex items-baseline gap-space-xs">
                             <span
-                                class="font-display-kpi text-display-kpi text-status-danger tabular-nums tracking-tight">-450</span>
-                            <span class="font-label-md text-label-md text-status-danger">Lembar</span>
+                                class="font-display-kpi text-display-kpi text-status-danger tabular-nums tracking-tight">-{{ number_format($kpi['deficit'], 0, ',', '.') }}</span>
+                            <span class="font-label-md text-label-md text-status-danger">unit</span>
                         </div>
-                        <span class="font-body-sm text-body-sm text-text-secondary">Berdampak pada 2 jenis
-                            kertas</span>
+                        <span class="font-body-sm text-body-sm text-text-secondary">Berdampak pada {{ $kpi['deficitTypes'] }} jenis kertas</span>
                     </div>
                     <div>
                         <span
@@ -108,11 +113,10 @@
                     <div class="my-space-md">
                         <div class="flex items-baseline gap-space-xs">
                             <span
-                                class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">6</span>
+                                class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">{{ $kpi['totalTypes'] }}</span>
                             <span class="font-label-md text-label-md text-text-secondary">Katalog Kertas</span>
                         </div>
-                        <span class="font-body-sm text-body-sm text-text-secondary">5 Aktif di formulir online
-                            mahasiswa</span>
+                        <span class="font-body-sm text-body-sm text-text-secondary">{{ $kpi['activeTypes'] }} Aktif di formulir online mahasiswa</span>
                     </div>
                     <div>
                         <span
@@ -135,53 +139,20 @@
                     </div>
                     <div class="my-space-md">
                         <div class="flex items-baseline gap-space-xs">
-                            <span class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">Rp
-                                1,84 M</span>
+                            <span class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">Rp {{ number_format($kpi['inventoryValue'], 0, ',', '.') }}</span>
                         </div>
-                        <span class="font-body-sm text-body-sm text-text-secondary">Estimasi modal kertas &amp;
-                            map aktif</span>
+                        <span class="font-body-sm text-body-sm text-text-secondary">Estimasi modal kertas &amp; map aktif</span>
                     </div>
                     <div>
                         <span
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-text-secondary font-label-xs text-label-xs font-medium">
                             <span class="material-symbols-outlined text-[14px]">history</span>
-                            Audit: Kemarin 17:30 WIB
+                            Audit: {{ $kpi['lastAudit'] }}
                         </span>
                     </div>
                 </div>
             </section>
-            <!-- Section 1: Rekap Kebutuhan Cetak Hari Ini (Print Queue vs Inventory) -->
-            <section class="flex flex-col gap-space-lg">
-                <!-- Section Header & Filter Controls -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-                    <div class="flex items-center gap-space-sm">
-                        <div class="w-2.5 h-6 rounded-full bg-brand-accent"></div>
-                        <div>
-                            <h2 class="font-headline-md text-headline-md text-text-primary tracking-tight">Rekap
-                                Kebutuhan Cetak Hari Ini</h2>
-                            <p class="font-body-sm text-body-sm text-text-secondary">Komparasi langsung antara
-                                antrean cetak mahasiswa vs ketersediaan fisik lemari</p>
-                        </div>
-                    </div>
-                    <!-- Segmented Filter Pills -->
-                    <div
-                        class="inline-flex p-1 bg-surface-container-high rounded-full self-start sm:self-auto shadow-inner">
-                        <button
-                            class="px-space-md py-1.5 rounded-full font-label-sm text-label-sm bg-surface text-text-primary shadow-sm transition-all duration-150"
-                            type="button">
-                            Ordered Saja (Prioritas Segera)
-                        </button>
-                        <button
-                            class="px-space-md py-1.5 rounded-full font-label-sm text-label-sm text-text-secondary hover:text-text-primary transition-all duration-150"
-                            type="button">
-                            Ordered + Printed (Total Beban)
-                        </button>
-                    </div>
-                </div>
-                <!-- Live Inventory Balance Bento Cards (3 Columns) -->
-
-            </section>
-            <!-- Section 2: Tabel Manajemen Master Jenis Kertas & Stok -->
+            <!-- Tabel Manajemen Master Jenis Kertas & Stok -->
             <section
                 class="bg-surface rounded-2xl shadow-[0_1px_2px_rgba(17,24,39,0.04),0_2px_8px_rgba(17,24,39,0.04)] overflow-hidden flex flex-col">
                 <!-- Table Header Bar / Filter Strip -->
@@ -196,41 +167,6 @@
                                 Kertas</h3>
                             <p class="font-body-sm text-body-sm text-text-secondary">Konfigurasi tarif
                                 mahasiswa, pantauan stok opname, dan visibilitas formulir</p>
-                        </div>
-                    </div>
-                    <!-- Filter Controls -->
-                    <div class="flex flex-wrap items-center gap-space-sm">
-                        <!-- Search Input -->
-                        <div class="relative min-w-[260px] flex-1 sm:flex-initial">
-                            <span
-                                class="material-symbols-outlined text-[18px] text-text-tertiary absolute left-3 top-1/2 -translate-y-1/2">search</span>
-                            <input
-                                class="w-full h-10 pl-9 pr-4 rounded-full bg-surface-container-low font-body-md text-body-md text-text-primary placeholder:text-text-tertiary focus:outline-none focus:bg-surface shadow-inner"
-                                placeholder="Cari jenis kertas, modul, atau matkul..." type="text">
-                        </div>
-                        <!-- Kategori Dropdown -->
-                        <div class="relative">
-                            <select
-                                class="appearance-none h-10 pl-4 pr-9 rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-primary focus:outline-none cursor-pointer">
-                                <option value="all">Semua Praktikum</option>
-                                <option value="fisika">Fisika Dasar</option>
-                                <option value="kimia">Kimia Dasar</option>
-                                <option value="mesin">Gambar Teknik Mesin</option>
-                                <option value="jarkom">Jaringan Komputer</option>
-                            </select>
-                            <span
-                                class="material-symbols-outlined text-[16px] text-text-tertiary absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
-                        </div>
-                        <!-- Status Dropdown -->
-                        <div class="relative">
-                            <select
-                                class="appearance-none h-10 pl-4 pr-9 rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-primary focus:outline-none cursor-pointer">
-                                <option value="all">Semua Status Form</option>
-                                <option value="active">Aktif di Form</option>
-                                <option value="inactive">Non-aktif (Disembunyikan)</option>
-                            </select>
-                            <span
-                                class="material-symbols-outlined text-[16px] text-text-tertiary absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
                         </div>
                     </div>
                 </div>
@@ -260,437 +196,73 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-border-subtle font-body-lg text-body-lg">
-                            <!-- Row 1: Kertas Graf -->
-                            <tr class="hover:bg-surface-container-low/40 transition-colors">
-                                <td class="px-space-md text-center">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent"
-                                        type="checkbox">
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <div class="flex items-center gap-space-md">
-                                        <div
-                                            class="w-10 h-10 rounded-xl bg-accent-cream flex items-center justify-center text-text-primary shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]">grid_4x4</span>
+                            @forelse ($paperTypes as $paperType)
+                                <tr class="hover:bg-surface-container-low/40 transition-colors {{ $paperType->is_active ? '' : 'opacity-75' }}">
+                                    <td class="px-space-md text-center">
+                                        <input class="w-4 h-4 rounded accent-brand-accent" type="checkbox" disabled>
+                                    </td>
+                                    <td class="px-space-md py-space-md">
+                                        <div class="flex items-center gap-space-md">
+                                            <div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-text-primary shrink-0">
+                                                <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+                                            </div>
+                                            <div class="flex flex-col min-w-0">
+                                                <span class="font-headline-sm text-headline-sm text-text-primary leading-snug">{{ $paperType->name }}</span>
+                                                <span class="font-body-sm text-body-sm text-text-tertiary">{{ $paperType->specification ?? $paperType->code }}</span>
+                                            </div>
                                         </div>
-                                        <div class="flex flex-col min-w-0">
-                                            <span
-                                                class="font-headline-sm text-headline-sm text-text-primary leading-snug">Kertas
-                                                Graf A4 Presisi</span>
-                                            <span class="font-body-sm text-body-sm text-text-tertiary">HVS 80gsm
-                                                Grid Milimeter Hijau (50 lbr/bdl)</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-primary font-label-xs text-label-xs">
-                                        Praktikum Fisika Dasar (Fisdas)
-                                    </span>
-                                </td>
-                                <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
-                                    Rp 500 <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                        lbr</span>
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-danger/10 text-status-danger font-label-xs text-label-xs font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-status-danger"></span>
-                                        200 lbr (Kritis)
-                                    </span>
-                                </td>
-                                <td
-                                    class="px-space-md py-space-md text-center font-semibold text-text-primary tabular-nums">
-                                    650 lbr
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input checked="" class="sr-only peer" type="checkbox">
-                                        <div
-                                            class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-primary">
-                                        </div>
-                                        <span
-                                            class="ml-2 font-label-xs text-label-xs text-text-primary hidden sm:inline">Aktif</span>
-                                    </label>
-                                </td>
-                                <td class="px-space-lg py-space-md text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            onclick="openStockModal('Kertas Graf A4 Presisi', 200, 650)"
+                                    </td>
+                                    <td class="px-space-md py-space-md">
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-primary font-label-xs text-label-xs">{{ $paperType->course }}</span>
+                                    </td>
+                                    <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
+                                        Rp {{ number_format((float) $paperType->price, 0, ',', '.') }}
+                                        <span class="font-label-xs text-label-xs text-text-tertiary">/ {{ $paperType->unit }}</span>
+                                    </td>
+                                    <td class="px-space-md py-space-md text-center">
+                                        @if ($paperType->is_low_stock)
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-danger/10 text-status-danger font-label-xs text-label-xs font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-status-danger"></span>
+                                                {{ $paperType->stock }} {{ $paperType->unit }} (Menipis)
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                                                {{ $paperType->stock }} {{ $paperType->unit }} (Aman)
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-space-md py-space-md text-center font-semibold text-text-primary tabular-nums">
+                                        {{ (int) $paperType->needed }} {{ $paperType->unit }}
+                                    </td>
+                                    <td class="px-space-md py-space-md text-center">
+                                        @if ($paperType->is_active)
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold">Aktif</span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-text-secondary font-label-xs text-label-xs font-semibold">Non-aktif</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-space-lg py-space-md text-right">
+                                        <button class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
+                                            data-stock-action data-id="{{ $paperType->id }}" data-name="{{ $paperType->name }}"
+                                            data-stock="{{ $paperType->stock }}" data-needed="{{ (int) $paperType->needed }}"
                                             title="Sesuaikan Stok" type="button">
                                             <span class="material-symbols-outlined text-[18px]">tune</span>
                                         </button>
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            title="Edit Master" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <!-- Row 2: Kertas Kop -->
-                            <tr class="hover:bg-surface-container-low/40 transition-colors">
-                                <td class="px-space-md text-center">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent"
-                                        type="checkbox">
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <div class="flex items-center gap-space-md">
-                                        <div
-                                            class="w-10 h-10 rounded-xl bg-accent-sky flex items-center justify-center text-text-primary shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]">description</span>
-                                        </div>
-                                        <div class="flex flex-col min-w-0">
-                                            <span
-                                                class="font-headline-sm text-headline-sm text-text-primary leading-snug">Kertas
-                                                Kop Himpunan A4</span>
-                                            <span class="font-body-sm text-body-sm text-text-tertiary">HVS 80gsm
-                                                Logo HIMAKA Presisi Full Color</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-primary font-label-xs text-label-xs">
-                                        Semua Praktikum / Modul
-                                    </span>
-                                </td>
-                                <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
-                                    Rp 300 <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                        lbr</span>
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
-                                        800 lbr (Aman)
-                                    </span>
-                                </td>
-                                <td
-                                    class="px-space-md py-space-md text-center font-semibold text-text-primary tabular-nums">
-                                    480 lbr
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input checked="" class="sr-only peer" type="checkbox">
-                                        <div
-                                            class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-primary">
-                                        </div>
-                                        <span
-                                            class="ml-2 font-label-xs text-label-xs text-text-primary hidden sm:inline">Aktif</span>
-                                    </label>
-                                </td>
-                                <td class="px-space-lg py-space-md text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            onclick="openStockModal('Kertas Kop Himpunan A4', 800, 480)"
-                                            title="Sesuaikan Stok" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">tune</span>
-                                        </button>
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            title="Edit Master" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <!-- Row 3: Kartu Kendali -->
-                            <tr class="hover:bg-surface-container-low/40 transition-colors">
-                                <td class="px-space-md text-center">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent"
-                                        type="checkbox">
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <div class="flex items-center gap-space-md">
-                                        <div
-                                            class="w-10 h-10 rounded-xl bg-accent-lavender flex items-center justify-center text-brand-accent shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]">badge</span>
-                                        </div>
-                                        <div class="flex flex-col min-w-0">
-                                            <span
-                                                class="font-headline-sm text-headline-sm text-text-primary leading-snug">Kartu
-                                                Kendali &amp; Lembar Asistensi</span>
-                                            <span class="font-body-sm text-body-sm text-text-tertiary">Karton
-                                                Buffalo Kuning 160gsm Lipat Dua</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-primary font-label-xs text-label-xs">
-                                        Praktikum Kimia Dasar
-                                    </span>
-                                </td>
-                                <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
-                                    Rp 1.000 <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                        lbr</span>
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-warning/20 text-status-warning font-label-xs text-label-xs font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span>
-                                        100 lbr (Menipis)
-                                    </span>
-                                </td>
-                                <td
-                                    class="px-space-md py-space-md text-center font-semibold text-text-primary tabular-nums">
-                                    120 lbr
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input checked="" class="sr-only peer" type="checkbox">
-                                        <div
-                                            class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-primary">
-                                        </div>
-                                        <span
-                                            class="ml-2 font-label-xs text-label-xs text-text-primary hidden sm:inline">Aktif</span>
-                                    </label>
-                                </td>
-                                <td class="px-space-lg py-space-md text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            onclick="openStockModal('Kartu Kendali &amp; Lembar Asistensi', 100, 120)"
-                                            title="Sesuaikan Stok" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">tune</span>
-                                        </button>
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            title="Edit Master" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <!-- Row 4: Map Kancing Lab -->
-                            <tr class="hover:bg-surface-container-low/40 transition-colors">
-                                <td class="px-space-md text-center">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent"
-                                        type="checkbox">
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <div class="flex items-center gap-space-md">
-                                        <div
-                                            class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-text-secondary shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]">folder</span>
-                                        </div>
-                                        <div class="flex flex-col min-w-0">
-                                            <span
-                                                class="font-headline-sm text-headline-sm text-text-primary leading-snug">Map
-                                                Kancing Plastik Lab (Biru)</span>
-                                            <span class="font-body-sm text-body-sm text-text-tertiary">Folio F4
-                                                Waterproof Emboss Logo Lab</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-primary font-label-xs text-label-xs">
-                                        Perlengkapan Wajib Lab
-                                    </span>
-                                </td>
-                                <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
-                                    Rp 5.000 <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                        pcs</span>
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-text-secondary font-label-xs text-label-xs font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-text-secondary"></span>
-                                        80 pcs (Perhatian)
-                                    </span>
-                                </td>
-                                <td
-                                    class="px-space-md py-space-md text-center font-semibold text-text-primary tabular-nums">
-                                    48 pcs
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input checked="" class="sr-only peer" type="checkbox">
-                                        <div
-                                            class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-primary">
-                                        </div>
-                                        <span
-                                            class="ml-2 font-label-xs text-label-xs text-text-primary hidden sm:inline">Aktif</span>
-                                    </label>
-                                </td>
-                                <td class="px-space-lg py-space-md text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            onclick="openStockModal('Map Kancing Plastik Lab (Biru)', 80, 48)"
-                                            title="Sesuaikan Stok" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">tune</span>
-                                        </button>
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            title="Edit Master" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <!-- Row 5: Kertas Kalkir A3 (Non-aktif di form) -->
-                            <tr class="hover:bg-surface-container-low/40 transition-colors opacity-75">
-                                <td class="px-space-md text-center">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent"
-                                        type="checkbox">
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <div class="flex items-center gap-space-md">
-                                        <div
-                                            class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-text-tertiary shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]">layers</span>
-                                        </div>
-                                        <div class="flex flex-col min-w-0">
-                                            <span
-                                                class="font-headline-sm text-headline-sm text-text-primary leading-snug">Kertas
-                                                Kalkir Presisi A3</span>
-                                            <span class="font-body-sm text-body-sm text-text-tertiary">Transparan
-                                                90gsm Drawing Roll Sheet</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-secondary font-label-xs text-label-xs">
-                                        Gambar Teknik Mesin
-                                    </span>
-                                </td>
-                                <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
-                                    Rp 2.500 <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                        lbr</span>
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
-                                        150 lbr (Aman)
-                                    </span>
-                                </td>
-                                <td
-                                    class="px-space-md py-space-md text-center font-semibold text-text-tertiary tabular-nums">
-                                    0 lbr
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input class="sr-only peer" type="checkbox">
-                                        <div
-                                            class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-primary">
-                                        </div>
-                                        <span
-                                            class="ml-2 font-label-xs text-label-xs text-text-tertiary hidden sm:inline">Non-aktif</span>
-                                    </label>
-                                </td>
-                                <td class="px-space-lg py-space-md text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            onclick="openStockModal('Kertas Kalkir Presisi A3', 150, 0)"
-                                            title="Sesuaikan Stok" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">tune</span>
-                                        </button>
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            title="Edit Master" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <!-- Row 6: Jilid Spiral -->
-                            <tr class="hover:bg-surface-container-low/40 transition-colors">
-                                <td class="px-space-md text-center">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent"
-                                        type="checkbox">
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <div class="flex items-center gap-space-md">
-                                        <div
-                                            class="w-10 h-10 rounded-xl bg-accent-cream flex items-center justify-center text-text-primary shrink-0">
-                                            <span class="material-symbols-outlined text-[20px]">auto_stories</span>
-                                        </div>
-                                        <div class="flex flex-col min-w-0">
-                                            <span
-                                                class="font-headline-sm text-headline-sm text-text-primary leading-snug">Jilid
-                                                Spiral Kawat &amp; Mika Bening</span>
-                                            <span class="font-body-sm text-body-sm text-text-tertiary">Ring
-                                                Kawat 1/2 inch + Mika 0.15 Cover Depan Belakang</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-space-md py-space-md">
-                                    <span
-                                        class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-text-primary font-label-xs text-label-xs">
-                                        Bundel Akhir Jarkom
-                                    </span>
-                                </td>
-                                <td class="px-space-md py-space-md text-right font-medium text-text-primary tabular-nums">
-                                    Rp 10.000 <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                        bdl</span>
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
-                                        45 set (Aman)
-                                    </span>
-                                </td>
-                                <td
-                                    class="px-space-md py-space-md text-center font-semibold text-text-primary tabular-nums">
-                                    18 set
-                                </td>
-                                <td class="px-space-md py-space-md text-center">
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input checked="" class="sr-only peer" type="checkbox">
-                                        <div
-                                            class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-primary">
-                                        </div>
-                                        <span
-                                            class="ml-2 font-label-xs text-label-xs text-text-primary hidden sm:inline">Aktif</span>
-                                    </label>
-                                </td>
-                                <td class="px-space-lg py-space-md text-right">
-                                    <div class="inline-flex items-center gap-1">
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            onclick="openStockModal('Jilid Spiral Kawat &amp; Mika Bening', 45, 18)"
-                                            title="Sesuaikan Stok" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">tune</span>
-                                        </button>
-                                        <button
-                                            class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            title="Edit Master" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td class="px-space-lg py-space-lg text-center text-text-secondary" colspan="8">Belum ada jenis kertas.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
-                <!-- Table Pagination / Footer Summary -->
+                <!-- Table Footer Summary -->
                 <div
                     class="px-space-lg py-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-text-secondary">
-                    <div class="flex items-center gap-space-xs">
-                        <span>Menampilkan <strong class="text-text-primary">6</strong> dari <strong
-                                class="text-text-primary">6</strong> master kertas praktikum</span>
-                    </div>
-                    <div class="flex items-center gap-space-xs">
-                        <button class="px-3 py-1.5 rounded-full bg-surface text-text-tertiary cursor-not-allowed"
-                            disabled="" type="button">Sebelumnya</button>
-                        <span class="px-3 py-1.5 rounded-full bg-text-primary text-surface font-semibold">1</span>
-                        <button class="px-3 py-1.5 rounded-full bg-surface text-text-tertiary cursor-not-allowed"
-                            disabled="" type="button">Selanjutnya</button>
-                    </div>
+                    <span>Menampilkan {{ $paperTypes->count() }} dari {{ $kpi['totalTypes'] }} master kertas praktikum</span>
                 </div>
             </section>
         </div>
@@ -701,7 +273,10 @@
             <div class="fixed inset-0 bg-text-primary/40 backdrop-blur-sm transition-opacity" onclick="closeStockModal()">
             </div>
             <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-                <div class="w-screen max-w-md bg-surface shadow-2xl flex flex-col justify-between">
+                <form class="w-screen max-w-md bg-surface shadow-2xl flex flex-col justify-between" id="stockAdjustForm"
+                    method="POST" action="{{ route('stok.adjust') }}">
+                    @csrf
+                    <input id="modalPaperTypeId" name="paper_type_id" type="hidden" value="{{ old('paper_type_id') }}">
                     <!-- Modal Top Bar -->
                     <div class="px-space-xl py-space-lg bg-surface-container-low flex items-center justify-between">
                         <div class="flex items-center gap-space-sm">
@@ -728,13 +303,12 @@
                         <div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-space-xs">
                             <span class="font-label-xs text-label-xs text-text-tertiary uppercase">Item
                                 Terpilih</span>
-                            <span class="font-headline-sm text-headline-sm text-text-primary" id="modalItemName">Kertas
-                                Graf A4 Presisi</span>
+                            <span class="font-headline-sm text-headline-sm text-text-primary" id="modalItemName">Pilih item dari tabel</span>
                             <div class="flex items-center gap-space-lg mt-space-xs font-body-sm text-body-sm">
                                 <span>Stok Saat Ini: <strong class="text-text-primary font-semibold tabular-nums"
-                                        id="modalCurrentStock">200</strong> lbr</span>
+                                        id="modalCurrentStock">0</strong> unit</span>
                                 <span>Beban Cetak: <strong class="text-status-danger font-semibold tabular-nums"
-                                        id="modalNeededStock">650</strong> lbr</span>
+                                        id="modalNeededStock">0</strong> unit</span>
                             </div>
                         </div>
                         <!-- Radio Tipe Perubahan -->
@@ -744,10 +318,9 @@
                             <div class="grid grid-cols-1 gap-space-sm">
                                 <label
                                     class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
-                                    <input checked=""
+                                    <input @checked(old('type', 'restock') === 'restock')
                                         class="mt-0.5 text-brand-accent focus:ring-0 accent-text-primary"
-                                        name="adjustment_type" onchange="calculatePreview()" type="radio"
-                                        value="restock">
+                                        name="type" value="restock" onchange="calculatePreview()" type="radio">
                                     <div class="flex flex-col">
                                         <span class="font-label-md text-label-md text-text-primary font-semibold">Tambah
                                             Stok Masuk (Restok Baru)</span>
@@ -757,9 +330,9 @@
                                 </label>
                                 <label
                                     class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
-                                    <input class="mt-0.5 text-brand-accent focus:ring-0 accent-text-primary"
-                                        name="adjustment_type" onchange="calculatePreview()" type="radio"
-                                        value="opname">
+                                    <input @checked(old('type') === 'opname')
+                                        class="mt-0.5 text-brand-accent focus:ring-0 accent-text-primary"
+                                        name="type" value="opname" onchange="calculatePreview()" type="radio">
                                     <div class="flex flex-col">
                                         <span class="font-label-md text-label-md text-text-primary font-semibold">Koreksi
                                             Stok Opname (Hitung Ulang)</span>
@@ -776,11 +349,10 @@
                             <div class="relative">
                                 <input
                                     class="w-full h-11 px-space-md rounded-xl bg-surface-container-low font-headline-sm text-headline-sm text-text-primary tabular-nums focus:outline-none focus:bg-surface shadow-inner"
-                                    id="adjustmentAmount" oninput="calculatePreview()" placeholder="0" type="number"
-                                    value="500">
+                                    id="adjustmentAmount" min="0" name="amount" oninput="calculatePreview()"
+                                    placeholder="0" type="number" value="{{ old('amount') }}">
                                 <span
-                                    class="absolute right-4 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-tertiary">Lembar
-                                    (+1 Rim)</span>
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-tertiary">unit</span>
                             </div>
                         </div>
                         <!-- Keterangan / Sumber Restok -->
@@ -789,8 +361,8 @@
                                 for="adjustmentNotes">Keterangan / Sumber Dokumen</label>
                             <textarea
                                 class="w-full p-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary placeholder:text-text-tertiary focus:outline-none focus:bg-surface shadow-inner"
-                                id="adjustmentNotes" placeholder="Contoh: Pembelian baru dari percetakan kampus D.102 (Nota #7781)"
-                                rows="3"></textarea>
+                                id="adjustmentNotes" maxlength="255" name="note" placeholder="Contoh: Pembelian baru dari percetakan kampus D.102 (Nota #7781)"
+                                rows="3">{{ old('note') }}</textarea>
                         </div>
                         <!-- Real-Time Calculation Preview Card -->
                         <div class="p-space-lg rounded-2xl bg-accent-lavender/60 flex flex-col gap-space-sm">
@@ -804,7 +376,7 @@
                                     <span class="font-label-xs text-label-xs text-text-secondary">Stok
                                         Sebelum</span>
                                     <span class="font-headline-sm text-headline-sm text-text-primary tabular-nums"
-                                        id="previewBefore">200 lbr</span>
+                                        id="previewBefore">0 unit</span>
                                 </div>
                                 <span class="material-symbols-outlined text-[20px] text-brand-accent">arrow_forward</span>
                                 <div class="flex flex-col text-right">
@@ -812,14 +384,14 @@
                                         Sesudah</span>
                                     <span
                                         class="font-headline-sm text-headline-sm text-status-success font-bold tabular-nums"
-                                        id="previewAfter">700 lbr</span>
+                                        id="previewAfter">0 unit</span>
                                 </div>
                             </div>
                             <div class="mt-space-xs pt-space-xs">
                                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold"
                                     id="previewStatus">
                                     <span class="material-symbols-outlined text-[14px]">check_circle</span>
-                                    Kebutuhan cetak 650 lbr terpenuhi (Surplus +50 lbr)
+                                    Menunggu perhitungan
                                 </div>
                             </div>
                         </div>
@@ -834,78 +406,78 @@
                         </button>
                         <button
                             class="inline-flex items-center gap-space-xs px-space-xl h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-ink-hover transition-colors shadow-sm shadow-text-primary/20"
-                            onclick="saveStockAdjustment()" type="button">
+                            type="submit">
                             <span class="material-symbols-outlined text-[18px]">save</span>
                             <span>Simpan Perubahan Stok</span>
                         </button>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     @endsection
 
     @push('scripts')
         <script>
-            let activeCurrentStock = 200;
-            let activeNeededStock = 650;
+            const stockModal = document.getElementById('stockModal');
+            const amountInput = document.getElementById('adjustmentAmount');
+            let activeCurrentStock = 0;
+            let activeNeededStock = 0;
 
-            function openStockModal(itemName, currentStock, neededStock) {
-                activeCurrentStock = currentStock;
-                activeNeededStock = neededStock;
+            function openStockModal(data) {
+                activeCurrentStock = Number(data.stock) || 0;
+                activeNeededStock = Number(data.needed) || 0;
 
-                document.getElementById('modalItemName').innerText = itemName;
-                document.getElementById('modalCurrentStock').innerText = currentStock;
-                document.getElementById('modalNeededStock').innerText = neededStock;
-                document.getElementById('previewBefore').innerText = currentStock + ' lbr';
+                document.getElementById('modalPaperTypeId').value = data.id;
+                document.getElementById('modalItemName').innerText = data.name;
+                document.getElementById('modalCurrentStock').innerText = activeCurrentStock;
+                document.getElementById('modalNeededStock').innerText = activeNeededStock;
+                document.getElementById('previewBefore').innerText = activeCurrentStock + ' unit';
 
+                amountInput.value = '';
                 calculatePreview();
-
-                const modal = document.getElementById('stockModal');
-                modal.classList.remove('hidden');
+                stockModal.classList.remove('hidden');
             }
 
             function closeStockModal() {
-                const modal = document.getElementById('stockModal');
-                modal.classList.add('hidden');
+                stockModal.classList.add('hidden');
             }
 
             function calculatePreview() {
-                const typeElem = document.querySelector('input[name="adjustment_type"]:checked');
-                const type = typeElem ? typeElem.value : 'restock';
-                const amount = parseInt(document.getElementById('adjustmentAmount').value) || 0;
-
-                let afterStock = activeCurrentStock;
-                if (type === 'restock') {
-                    afterStock = activeCurrentStock + amount;
-                } else {
-                    afterStock = amount; // Opname exact count
-                }
-
-                document.getElementById('previewAfter').innerText = afterStock + ' lbr';
-
-                const statusBox = document.getElementById('previewStatus');
+                const type = document.querySelector('input[name="type"]:checked')?.value ?? 'restock';
+                const amount = parseInt(amountInput.value, 10) || 0;
+                const afterStock = type === 'restock' ? activeCurrentStock + amount : amount;
                 const diff = afterStock - activeNeededStock;
 
+                document.getElementById('previewAfter').innerText = afterStock + ' unit';
+
+                const statusBox = document.getElementById('previewStatus');
+
                 if (diff >= 0) {
-                    statusBox.className =
-                        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold';
+                    statusBox.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold';
                     statusBox.innerHTML = '<span class="material-symbols-outlined text-[14px]">check_circle</span> Kebutuhan ' +
-                        activeNeededStock + ' lbr terpenuhi (Surplus +' + diff + ' lbr)';
+                        activeNeededStock + ' unit terpenuhi (Surplus +' + diff + ' unit)';
                 } else {
-                    statusBox.className =
-                        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-danger/15 text-status-danger font-label-xs text-label-xs font-semibold';
+                    statusBox.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-danger/15 text-status-danger font-label-xs text-label-xs font-semibold';
                     statusBox.innerHTML = '<span class="material-symbols-outlined text-[14px]">warning</span> Masih defisit ' +
-                        Math.abs(diff) + ' lbr terhadap antrean cetak';
+                        Math.abs(diff) + ' unit terhadap antrean cetak';
                 }
             }
 
-            function saveStockAdjustment() {
-                const notes = document.getElementById('adjustmentNotes').value;
-                const amount = document.getElementById('adjustmentAmount').value;
+            document.querySelectorAll('[data-stock-action]').forEach((button) => {
+                button.addEventListener('click', () => openStockModal(button.dataset));
+            });
 
-                // Feedback toast simulation
-                alert('Berhasil menyimpan penyesuaian stok (' + amount + ' lbr). Data mutasi gudang diperbarui.');
-                closeStockModal();
-            }
+            @if ($errors->any() && old('paper_type_id'))
+                @php($oldPaper = $paperTypes->firstWhere('id', (int) old('paper_type_id')))
+                openStockModal({
+                    id: @js((string) old('paper_type_id')),
+                    name: @js($oldPaper?->name ?? ''),
+                    stock: @js((string) ($oldPaper?->stock ?? 0)),
+                    needed: @js((string) ($oldPaper?->needed ?? 0)),
+                });
+                amountInput.value = @js(old('amount', ''));
+                document.getElementById('adjustmentNotes').value = @js(old('note', ''));
+                calculatePreview();
+            @endif
         </script>
     @endpush

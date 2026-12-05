@@ -24,6 +24,7 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
     Route::get('/stok', [StokController::class, 'index'])->name('stok');
+    Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
     Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
     Route::get('/user', [UserController::class, 'index'])->name('user');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');

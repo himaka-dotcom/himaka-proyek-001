@@ -47,6 +47,8 @@
                 <input name="pickup_date" type="hidden" value="{{ old('pickup_date', now()->toDateString()) }}">
                 <input name="items[0][paper_type_id]" type="hidden" value="{{ $package->id }}">
                 <input name="items[0][quantity]" type="hidden" value="1">
+                <input name="idempotency_key" type="hidden"
+                    value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
                 @if ($errors->any())
                     <div
                         class="lg:col-span-12 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">

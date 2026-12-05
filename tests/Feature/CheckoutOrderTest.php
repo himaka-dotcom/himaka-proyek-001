@@ -51,6 +51,20 @@ class CheckoutOrderTest extends TestCase
         $this->assertSame($user->id, Order::query()->firstOrFail()->user_id);
     }
 
+    public function test_submit_ulang_dengan_idempotency_key_sama_tidak_menggandakan_order(): void
+    {
+        [$session, $type] = $this->fixtures();
+        $payload = $this->payload($session, $type, [
+            'idempotency_key' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+        ]);
+
+        $this->post(route('orders.store'), $payload);
+        $this->post(route('orders.store'), $payload);
+
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('order_items', 1);
+    }
+
     public function test_menolak_sesi_yang_tidak_aktif(): void
     {
         [$session, $type] = $this->fixtures();

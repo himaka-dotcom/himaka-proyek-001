@@ -21,6 +21,16 @@ class CreateOrder
      */
     public function handle(array $data): Order
     {
+        if (! empty($data['idempotency_key'])) {
+            $existing = Order::query()
+                ->where('idempotency_key', $data['idempotency_key'])
+                ->first();
+
+            if ($existing) {
+                return $existing->load('items.paperType');
+            }
+        }
+
         // shortcut: kapasitas sesi belum dicek, tambahkan saat antrean loket mulai penuh.
         $session = isset($data['pickup_session_id'])
             ? PickupSession::query()->find($data['pickup_session_id'])
@@ -44,6 +54,7 @@ class CreateOrder
                         'pickup_session' => $session?->slug ?? $data['pickup_session'] ?? null,
                         'pickup_session_id' => $session?->id,
                         'payment_method' => $data['payment_method'] ?? null,
+                        'idempotency_key' => $data['idempotency_key'] ?? null,
                         'status' => OrderStatus::Ordered,          // <-- D2
                         'payment_status' => PaymentStatus::Unpaid, // <-- D2
                         'notes' => $data['notes'] ?? null,
@@ -79,6 +90,14 @@ class CreateOrder
 
                 app(OrderAdmin::class)->updateStatus($order, OrderStatus::Printed); // tidak fatal lagi
             } catch (UniqueConstraintViolationException $e) {
+                // balapan dua submit identik: yang kalah mengambil order pemenang
+                if (str_contains($e->getMessage(), 'orders_idempotency_key_unique')) {
+                    return Order::query()
+                        ->where('idempotency_key', $data['idempotency_key'])
+                        ->firstOrFail()
+                        ->load('items.paperType');
+                }
+
                 // hanya ulang kalau yang bentrok adalah kode pesanan
                 if (! str_contains($e->getMessage(), 'orders_code_unique')) {
                     throw $e;

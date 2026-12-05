@@ -26,6 +26,7 @@ class StoreOrderRequest extends FormRequest
                 Rule::exists('pickup_sessions', 'id')->where('is_active', true),
             ],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'idempotency_key' => ['nullable', 'uuid', 'max:64'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.paper_type_id' => [

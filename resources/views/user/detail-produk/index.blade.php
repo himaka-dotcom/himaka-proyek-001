@@ -123,28 +123,19 @@
                             3. Pilih Waktu Pengambilan <span class="text-red-500">*</span>
                         </label>
                         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            <label
-                                class="session-label flex cursor-pointer items-center justify-between rounded-xl border border-border-subtle bg-white p-3 has-[:checked]:border-2 has-[:checked]:border-text-primary">
-                                <div class="flex items-center gap-2.5">
-                                    <input checked class="h-4 w-4 text-text-primary focus:ring-0" name="pickup_session"
-                                        type="radio">
-                                    <div>
-                                        <p class="text-xs font-bold text-text-primary">Pagi</p>
-                                        <p class="text-[11px] text-text-muted">09:00 — 11:30 WIB</p>
+                            @foreach ($sessions as $session)
+                                <label
+                                    class="session-label flex cursor-pointer items-center justify-between rounded-xl border border-border-subtle bg-white p-3 hover:border-zinc-400 has-[:checked]:border-2 has-[:checked]:border-text-primary">
+                                    <div class="flex items-center gap-2.5">
+                                        <input @checked($loop->first) class="h-4 w-4 text-text-primary focus:ring-0"
+                                            name="pickup_session" type="radio" value="{{ $session->id }}">
+                                        <div>
+                                            <p class="text-xs font-bold text-text-primary">{{ $session->name }}</p>
+                                            <p class="text-[11px] text-text-muted">{{ $session->time_range }}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            </label>
-                            <label
-                                class="session-label flex cursor-pointer items-center justify-between rounded-xl border border-border-subtle bg-white p-3 hover:border-zinc-400 has-[:checked]:border-2 has-[:checked]:border-text-primary">
-                                <div class="flex items-center gap-2.5">
-                                    <input class="h-4 w-4 text-text-primary focus:ring-0" name="pickup_session"
-                                        type="radio">
-                                    <div>
-                                        <p class="text-xs font-bold text-text-primary">Siang</p>
-                                        <p class="text-[11px] text-text-muted">13:00 — 15:00 WIB</p>
-                                    </div>
-                                </div>
-                            </label>
+                                </label>
+                            @endforeach
                         </div>
                     </div>
 

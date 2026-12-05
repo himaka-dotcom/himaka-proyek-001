@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\PaperType;
+use App\Models\PickupSession;
 use Database\Seeders\PaperTypeSeeder;
+use Database\Seeders\PickupSessionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,5 +46,18 @@ class DetailProdukViewTest extends TestCase
         $this->get('/detail-produk')
             ->assertOk()
             ->assertSee('href="'.route('checkout').'"', false);
+    }
+
+    public function test_sesi_pengambilan_diambil_dari_database(): void
+    {
+        $this->withoutVite();
+        $this->seed([PaperTypeSeeder::class, PickupSessionSeeder::class]);
+        $pagi = PickupSession::query()->where('slug', 'pagi')->firstOrFail();
+
+        $this->get('/detail-produk')
+            ->assertOk()
+            ->assertSee('name="pickup_session" type="radio" value="'.$pagi->id.'"', false)
+            ->assertSee($pagi->time_range)
+            ->assertSee('Sesi Pagi');
     }
 }

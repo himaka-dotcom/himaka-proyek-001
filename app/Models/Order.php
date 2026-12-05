@@ -29,6 +29,7 @@ class Order extends Model
         'name',
         'student_id',
         'contact',
+        'class_name',
         'pickup_date',
         'pickup_session',
         'pickup_session_id',

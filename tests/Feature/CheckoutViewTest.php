@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\PaperTypeSeeder;
 use Database\Seeders\PickupSessionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class CheckoutViewTest extends TestCase
@@ -31,6 +32,17 @@ class CheckoutViewTest extends TestCase
         $response->assertSee('name="items[0][paper_type_id]"', false);
         $response->assertSee('name="pickup_date"', false);
         $response->assertSee('id="btn-submit-order"', false);
+    }
+
+    public function test_pickup_date_memakai_tanggal_jakarta(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+        $this->travelTo(Carbon::parse('2026-12-05 18:00:00', 'UTC')); // 2026-12-06 01:00 WIB
+
+        $this->get('/checkout')
+            ->assertOk()
+            ->assertSee('name="pickup_date" type="hidden" value="2026-12-06"', false);
     }
 
     public function test_checkout_mengisi_identitas_dari_profil_user_login(): void

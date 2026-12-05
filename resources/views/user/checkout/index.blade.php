@@ -44,7 +44,7 @@
             <form class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start" id="checkout-form" method="POST"
                 action="{{ route('orders.store') }}">
                 @csrf
-                <input name="pickup_date" type="hidden" value="{{ old('pickup_date', now()->toDateString()) }}">
+                <input name="pickup_date" type="hidden" value="{{ now('Asia/Jakarta')->toDateString() }}">
                 <input name="items[0][paper_type_id]" type="hidden" value="{{ $package->id }}">
                 <input name="items[0][quantity]" type="hidden" value="1">
                 <input name="idempotency_key" type="hidden"

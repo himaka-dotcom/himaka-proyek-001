@@ -36,7 +36,7 @@ class OrderController extends Controller
         if ($request->filled('code') && $request->filled('student_id')) {
             $order = Order::query()
                 ->lookup((string) $request->input('code'), (string) $request->input('student_id'))
-                ->with('items.paperType')
+                ->with(['items.paperType', 'pickupSession'])
                 ->first();
 
             abort_if($order === null, 404, 'Pesanan tidak ditemukan. Periksa kode dan NIM.');

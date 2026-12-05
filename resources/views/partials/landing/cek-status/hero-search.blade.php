@@ -40,6 +40,12 @@
                             loket, dan unduh e-tiket pembayaran langsung tanpa
                             perlu login akun.
                         </p>
+                        @if (session('status'))
+                            <div
+                                class="w-full max-w-2xl mb-4 rounded-xl bg-status-success-bg px-4 py-3 text-left font-body-sm text-status-success">
+                                {{ session('status') }}
+                            </div>
+                        @endif
                         <!-- Search Card Form -->
                         <div
                             class="w-full max-w-2xl bg-surface-card rounded-2xl p-4 md:p-6 shadow-xl relative"
@@ -47,10 +53,8 @@
                             <form
                                 class="space-y-4"
                                 id="tracking-form"
-                                onsubmit="
-                                    event.preventDefault();
-                                    simulateSearch();
-                                "
+                                method="GET"
+                                action="{{ route('orders.lookup') }}"
                             >
                                 <div
                                     class="grid grid-cols-1 md:grid-cols-12 gap-3 text-left"
@@ -66,7 +70,7 @@
                                             <span>Kode Booking / Tiket</span>
                                             <span
                                                 class="text-text-muted font-normal"
-                                                >Contoh: #PRK-2024-0039</span
+                                                >Contoh: HMK-A2B3C4</span
                                             >
                                         </label>
                                         <div class="relative flex items-center">
@@ -77,9 +81,10 @@
                                             <input
                                                 class="w-full pl-10 pr-4 py-3 bg-surface rounded-xl font-code-num text-code-num text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                                                 id="bookingCode"
+                                                name="code"
                                                 placeholder="Ketik kode pemesanan..."
                                                 type="text"
-                                                value="#PRK-2024-0039"
+                                                value="{{ request('code') }}"
                                             />
                                         </div>
                                     </div>
@@ -91,7 +96,7 @@
                                             class="font-label-md text-label-md text-text-secondary"
                                             for="nimCode"
                                         >
-                                            Atau Cari Berdasarkan NIM
+                                            NIM Pemesan
                                         </label>
                                         <div class="relative flex items-center">
                                             <span
@@ -101,8 +106,10 @@
                                             <input
                                                 class="w-full pl-10 pr-4 py-3 bg-surface rounded-xl font-code-num text-code-num text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                                                 id="nimCode"
+                                                name="student_id"
                                                 placeholder="22081010..."
                                                 type="text"
+                                                value="{{ request('student_id') }}"
                                             />
                                         </div>
                                     </div>
@@ -121,12 +128,12 @@
                                         <p
                                             class="font-body-sm text-body-sm text-text-secondary"
                                         >
-                                            Lupa kode booking? Cukup masukkan
+                                            Masukkan
                                             <span
                                                 class="font-semibold text-text-primary"
-                                                >NIM</span
+                                                >kode pesanan</span
                                             >
-                                            Anda untuk melihat tiket aktif.
+                                            dan NIM yang dipakai saat checkout.
                                         </p>
                                     </div>
                                     <button

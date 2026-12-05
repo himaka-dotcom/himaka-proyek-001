@@ -1,4 +1,84 @@
-                <!-- Interactive Result Card Section (Live Simulation) -->
+                @if ($order)
+                    <!-- Real Order Ticket -->
+                    <section class="w-full py-10 px-6 lg:px-12 max-w-6xl mx-auto -mt-6 z-20" id="result-section">
+                        <div class="bg-surface-card rounded-2xl p-6 md:p-10 shadow-xl space-y-6">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div class="flex items-start gap-4">
+                                    <div
+                                        class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+                                        <span class="material-symbols-outlined text-[26px]">inventory</span>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2.5">
+                                            <span
+                                                class="font-code-num text-headline-md text-text-primary tracking-tight">{{ $order->code }}</span>
+                                            <span
+                                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md">
+                                                <span class="w-2 h-2 rounded-full bg-status-success"></span>
+                                                {{ $order->status->label() }}
+                                            </span>
+                                        </div>
+                                        <p class="font-body-md text-body-md text-text-secondary">
+                                            Pemesan:
+                                            <strong class="text-text-primary font-semibold">{{ $order->name }}</strong>
+                                            • NIM: <span class="font-code-num">{{ $order->student_id }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <span class="font-label-md text-label-md text-text-muted">
+                                    Dibuat: {{ $order->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB
+                                </span>
+                            </div>
+
+                            <div class="rounded-xl bg-surface-container-low p-4 divide-y divide-border-subtle">
+                                @foreach ($order->items as $item)
+                                    <div class="flex items-start justify-between gap-4 py-2">
+                                        <div>
+                                            <p class="font-headline-sm text-text-primary font-bold">{{ $item->paper_name }}
+                                            </p>
+                                            <p class="font-body-sm text-text-secondary">
+                                                {{ $item->paper_specification ?? $item->course }}</p>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <p class="font-label-md text-text-primary font-semibold">{{ $item->quantity }}x
+                                                Rp {{ number_format((float) $item->unit_price, 0, ',', '.') }}</p>
+                                            <p class="font-body-sm text-text-secondary">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</p>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="rounded-xl bg-surface-container-low p-4">
+                                    <span
+                                        class="font-label-md text-label-md text-text-muted uppercase tracking-wider">Jadwal
+                                        Ambil</span>
+                                    <p class="font-headline-sm text-text-primary font-bold mt-1">
+                                        {{ $order->pickup_date->format('d M Y') }}</p>
+                                    <p class="font-body-sm text-text-secondary">
+                                        {{ $order->pickupSession?->time_range ?? strtoupper($order->pickup_session ?? '-') }}
+                                    </p>
+                                </div>
+                                <div class="rounded-xl bg-surface-container-low p-4">
+                                    <span class="font-label-md text-label-md text-text-muted uppercase tracking-wider">Total
+                                        Tagihan (COD)</span>
+                                    <p class="font-headline-sm text-text-primary font-bold mt-1">Rp {{ number_format($order->total, 0, ',', '.') }}</p>
+                                    <p class="font-body-sm text-text-secondary">{{ $order->payment_status->label() }}</p>
+                                </div>
+                                <div class="rounded-xl bg-surface-container-low p-4">
+                                    <span class="font-label-md text-label-md text-text-muted uppercase tracking-wider">Lokasi
+                                        Ambil</span>
+                                    <p class="font-headline-sm text-text-primary font-bold mt-1">Sekretariat HIMAKA</p>
+                                    <p class="font-body-sm text-text-secondary">Gedung F Lt. 5, D.507</p>
+                                </div>
+                            </div>
+
+                            <p class="font-body-sm text-text-secondary">Tunjukkan halaman ini atau sebutkan kode pesanan
+                                &amp; NIM ke petugas loket.</p>
+                        </div>
+                    </section>
+                @else
+                    <!-- Interactive Result Card Section (Live Simulation) -->
                 <section
                     class="w-full py-10 px-6 lg:px-12 max-w-6xl mx-auto -mt-6 z-20"
                     id="result-section"
@@ -428,3 +508,4 @@
                         </div>
                     </div>
                 </section>
+                @endif

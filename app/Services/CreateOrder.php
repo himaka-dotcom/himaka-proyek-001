@@ -90,12 +90,16 @@ class CreateOrder
 
                 app(OrderAdmin::class)->updateStatus($order, OrderStatus::Printed); // tidak fatal lagi
             } catch (UniqueConstraintViolationException $e) {
-                // balapan dua submit identik: yang kalah mengambil order pemenang
-                if (str_contains($e->getMessage(), 'orders_idempotency_key_unique')) {
-                    return Order::query()
+                // balapan dua submit identik: yang kalah mengambil order pemenang.
+                // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.
+                if (! empty($data['idempotency_key'])) {
+                    $winner = Order::query()
                         ->where('idempotency_key', $data['idempotency_key'])
-                        ->firstOrFail()
-                        ->load('items.paperType');
+                        ->first();
+
+                    if ($winner) {
+                        return $winner->load('items.paperType');
+                    }
                 }
 
                 // hanya ulang kalau yang bentrok adalah kode pesanan

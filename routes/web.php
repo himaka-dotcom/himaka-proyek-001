@@ -17,7 +17,7 @@ Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login.attempt')->middleware('throttle:5,1');
 
 // Publik
-Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store');
+Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')->middleware('throttle:10,1');
 
 // Admin
 Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group(function () {

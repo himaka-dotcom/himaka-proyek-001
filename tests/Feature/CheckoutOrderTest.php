@@ -41,6 +41,34 @@ class CheckoutOrderTest extends TestCase
         ]);
     }
 
+    public function test_halaman_tiket_menampilkan_order_asli(): void
+    {
+        [$session, $type] = $this->fixtures();
+        $this->post(route('orders.store'), $this->payload($session, $type));
+        $order = Order::query()->firstOrFail();
+
+        $this->withoutVite();
+        $this->get(route('orders.lookup', [
+            'code' => $order->code,
+            'student_id' => $order->student_id,
+        ]))
+            ->assertOk()
+            ->assertSee($order->code)
+            ->assertSee('Muhammad Raditya')
+            ->assertSee('Rp 50.000')
+            ->assertDontSee('Faris Rizky Ramadhan');
+    }
+
+    public function test_form_lookup_mengirim_kode_dan_nim(): void
+    {
+        $this->withoutVite();
+        $this->get(route('orders.lookup'))
+            ->assertOk()
+            ->assertSee('action="'.route('orders.lookup').'"', false)
+            ->assertSee('name="code"', false)
+            ->assertSee('name="student_id"', false);
+    }
+
     public function test_user_login_tercatat_sebagai_pemilik_order(): void
     {
         [$session, $type] = $this->fixtures();
@@ -63,6 +91,15 @@ class CheckoutOrderTest extends TestCase
 
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('order_items', 1);
+    }
+
+    public function test_endpoint_order_dibatasi_rate_limit(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post(route('orders.store'), []);
+        }
+
+        $this->post(route('orders.store'), [])->assertStatus(429);
     }
 
     public function test_menolak_sesi_yang_tidak_aktif(): void

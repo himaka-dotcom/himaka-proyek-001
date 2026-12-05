@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/auth.css', 'resources/js/auth.js', 'resources/css/portal.css', 'resources/js/portal.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/auth.css', 'resources/js/auth.js', 'resources/css/portal.css', 'resources/js/portal.js', 'resources/js/user/detail-produk.js'],
             refresh: true,
             fonts: [
                 bunny('Plus Jakarta Sans', {

@@ -94,7 +94,7 @@
                     </p>
                     <div class="flex items-baseline gap-3 pt-3">
                         <span class="text-3xl font-black tracking-tight text-text-primary sm:text-4xl"
-                            data-base-price="50000" id="unitPriceDisplay">Rp 10.000</span>
+                            data-base-price="{{ (float) $package->price }}" id="unitPriceDisplay">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -168,19 +168,20 @@
                         </div>
                         <div class="text-right">
                             <p class="text-[11px] text-text-muted">Total Pembayaran (Loket)</p>
-                            <p class="text-xl font-extrabold text-text-primary" id="subtotalDisplay">Rp 50.000</p>
+                            <p class="text-xl font-extrabold text-text-primary" aria-live="polite" id="subtotalDisplay">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</p>
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-3 pt-2 sm:flex-row">
-                        <button type="button" onclick="window.location.href='{{ route('checkout') }}'" class="flex flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-6 py-4 text-sm font-bold text-surface shadow-lg shadow-zinc-900/10 transition-all hover:scale-[1.01] hover:bg-zinc-800 active:scale-[0.99]">
+                        <a class="flex flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-6 py-4 text-sm font-bold text-surface shadow-lg shadow-zinc-900/10 transition-all hover:scale-[1.01] hover:bg-zinc-800 active:scale-[0.99]"
+                            data-checkout-url="{{ route('checkout') }}" href="{{ route('checkout') }}" id="btnOrder">
                             <span>Pesan Sekarang</span>
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 aria-hidden="true">
                                 <path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"
                                     stroke-width="2.5"></path>
                             </svg>
-                        </button>
+                        </a>
                         <button
                             class="flex items-center justify-center rounded-full border border-border-subtle bg-white p-4 text-text-primary transition-colors hover:bg-zinc-50"
                             title="Simpan ke Daftar Kebutuhan" type="button">
@@ -216,3 +217,7 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/user/detail-produk.js')
+@endpush

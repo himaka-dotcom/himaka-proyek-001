@@ -2,10 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PaperType;
+use App\Models\PickupSession;
+use Illuminate\Http\Request;
+
 class CheckoutController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('user.checkout.index');
+        $quantity = max(1, min(10, $request->integer('qty', 1)));
+        $user = auth()->user();
+
+        return view('user.checkout.index', [
+            'user' => $user,
+            'profile' => $user?->profile,
+            'package' => PaperType::active()->where('code', 'PKT-A01')->firstOrFail(),
+            'sessions' => PickupSession::active()->ordered()->get(),
+            'quantity' => $quantity,
+        ]);
     }
 }

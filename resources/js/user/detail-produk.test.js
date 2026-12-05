@@ -1,0 +1,22 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { clampQuantity, formatRupiah, lineTotal } from './detail-produk.js';
+
+test('clampQuantity menjepit 1..10 dan menangani input bukan angka', () => {
+    assert.equal(clampQuantity('3'), 3);
+    assert.equal(clampQuantity(0), 1);
+    assert.equal(clampQuantity('99'), 10);
+    assert.equal(clampQuantity('abc'), 1);
+    assert.equal(clampQuantity(''), 1);
+});
+
+test('lineTotal mengalikan harga satuan dengan kuantitas terjepit', () => {
+    assert.equal(lineTotal(50000, 1), 50000);
+    assert.equal(lineTotal(50000, 3), 150000);
+    assert.equal(lineTotal(50000, 99), 500000);
+});
+
+test('formatRupiah memakai pemisah ribuan dan tanpa desimal', () => {
+    assert.equal(formatRupiah(150000), 'Rp 150.000');
+    assert.equal(formatRupiah(50000.5), 'Rp 50.001');
+});

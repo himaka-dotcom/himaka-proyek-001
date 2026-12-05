@@ -43,6 +43,7 @@ class SchemaCompletenessTest extends TestCase
     {
         $this->assertTrue(Schema::hasColumns('orders', [
             'user_id',
+            'class_name',
             'pickup_session',
             'pickup_session_id',
             'rack_number',

@@ -2,12 +2,17 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\PaperTypeSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class UserLayoutTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_user_page_uses_separate_user_header_and_footer(): void
     {
+        $this->seed(PaperTypeSeeder::class);
         $response = $this->get('/detail-produk');
 
         $response->assertOk();
@@ -25,6 +30,7 @@ class UserLayoutTest extends TestCase
 
     public function test_user_detail_product_page_renders_template_content(): void
     {
+        $this->seed(PaperTypeSeeder::class);
         $response = $this->get('/detail-produk');
 
         $response->assertOk();

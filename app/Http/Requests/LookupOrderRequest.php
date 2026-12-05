@@ -8,7 +8,7 @@ class LookupOrderRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // halaman publik
+        return true;
     }
 
     public function rules(): array

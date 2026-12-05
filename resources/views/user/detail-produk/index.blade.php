@@ -94,7 +94,7 @@
                     </p>
                     <div class="flex items-baseline gap-3 pt-3">
                         <span class="text-3xl font-black tracking-tight text-text-primary sm:text-4xl"
-                            data-base-price="50000" id="unitPriceDisplay">Rp 10.000</span>
+                            data-base-price="{{ (float) $package->price }}" id="unitPriceDisplay">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -168,7 +168,7 @@
                         </div>
                         <div class="text-right">
                             <p class="text-[11px] text-text-muted">Total Pembayaran (Loket)</p>
-                            <p class="text-xl font-extrabold text-text-primary" id="subtotalDisplay">Rp 50.000</p>
+                            <p class="text-xl font-extrabold text-text-primary" id="subtotalDisplay">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</p>
                         </div>
                     </div>
 

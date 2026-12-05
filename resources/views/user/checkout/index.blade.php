@@ -46,7 +46,7 @@
                 @csrf
                 <input name="pickup_date" type="hidden" value="{{ now('Asia/Jakarta')->toDateString() }}">
                 <input name="items[0][paper_type_id]" type="hidden" value="{{ $package->id }}">
-                <input name="items[0][quantity]" type="hidden" value="1">
+                <input name="items[0][quantity]" type="hidden" value="{{ $quantity }}">
                 <input name="idempotency_key" type="hidden"
                     value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
                 @if ($errors->any())
@@ -259,7 +259,7 @@
                                 <img class="w-full h-full object-cover" alt="{{ $package->name }}"
                                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRxL-mTLfHACv-YGWkrlN95K1kQP1B4cm8NrU4WJvVdJ0LNSc_P0r3rbGbAzWTlWQh11tj2Jt8NyRcYHlf-Jif3s0hFW4p7UUbDzDV6G2iQhcoDrAksrE6kvh392wg2g2ZTY3Qhigy48dAy_1Mfl5_Zmi7-P4aWjfoBcucN3Eu-IG6y8h1me06ozDLputq1IkG1jJnOitGPwTdvQ9i1Qs6WTR69vJc5v8ZgLO19qwt">
                                 <span
-                                    class="absolute bottom-1 right-1 text-xs font-medium px-1.5 py-0.5 rounded bg-text-primary/80 text-on-primary font-mono text-[10px]">1x</span>
+                                    class="absolute bottom-1 right-1 text-xs font-medium px-1.5 py-0.5 rounded bg-text-primary/80 text-on-primary font-mono text-[10px]">{{ $quantity }}x</span>
                             </div>
                             <div class="flex flex-col justify-between min-w-0 py-0.5">
                                 <div>
@@ -270,19 +270,19 @@
                                 </div>
                                 <div class="flex items-baseline justify-between mt-1">
                                     <span class="font-headline-sm text-text-primary font-bold">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span><span
-                                        class="text-xs font-medium text-text-muted">Qty: 1</span>
+                                        class="text-xs font-medium text-text-muted">Qty: {{ $quantity }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="flex flex-col gap-2 pt-space-sm border-t border-border-subtle mb-space-lg">
                             <div class="flex justify-between font-body-md text-text-secondary">
-                                <span>Subtotal Produk</span><span class="text-text-primary font-medium">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
+                                <span>Subtotal Produk</span><span class="text-text-primary font-medium">Rp {{ number_format((float) $package->price * $quantity, 0, ',', '.') }}</span>
                             </div>
                             <div
                                 class="flex items-baseline justify-between pt-space-sm border-t border-dashed border-border-subtle mt-1">
                                 <span class="font-headline-sm text-text-primary font-bold">Total Pembayaran</span>
                                 <div class="text-right">
-                                    <span class="text-3xl text-text-primary tracking-tight font-bold block">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
+                                    <span class="text-3xl text-text-primary tracking-tight font-bold block">Rp {{ number_format((float) $package->price * $quantity, 0, ',', '.') }}</span>
                                 </div>
                             </div>
                         </div>

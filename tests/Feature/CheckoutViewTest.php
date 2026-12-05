@@ -65,4 +65,36 @@ class CheckoutViewTest extends TestCase
             ->assertSee('081200000001')
             ->assertSee('SI-2B');
     }
+
+    public function test_checkout_memakai_kuantitas_dari_query(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+
+        $this->get('/checkout?qty=3')
+            ->assertOk()
+            ->assertSee('name="items[0][quantity]" type="hidden" value="3"', false)
+            ->assertSee('Qty: 3')
+            ->assertSee('Rp 150.000');
+    }
+
+    public function test_kuantitas_checkout_dijepit_ke_rentang_1_sampai_10(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+
+        $this->get('/checkout?qty=999')
+            ->assertOk()
+            ->assertSee('name="items[0][quantity]" type="hidden" value="10"', false)
+            ->assertSee('Rp 500.000');
+
+        $this->get('/checkout?qty=0')
+            ->assertOk()
+            ->assertSee('name="items[0][quantity]" type="hidden" value="1"', false)
+            ->assertSee('Rp 50.000');
+
+        $this->get('/checkout?qty=abc')
+            ->assertOk()
+            ->assertSee('name="items[0][quantity]" type="hidden" value="1"', false);
+    }
 }

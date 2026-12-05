@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Models\PaperType;
+use Illuminate\Database\Eloquent\Collection;
 
 class DashboardSummary
 {
@@ -29,5 +32,50 @@ class DashboardSummary
             'createdToday' => Order::query()->whereDate('created_at', today())->count(),
             'cancelled' => $get(OrderStatus::Cancelled),
         ];
+    }
+
+    public function cash(): array
+    {
+        $receivedQuery = Order::query()
+            ->where('status', '!=', OrderStatus::Cancelled->value)
+            ->where('payment_status', PaymentStatus::Paid->value)
+            ->whereDate('paid_at', today());
+
+        $received = (float) (clone $receivedQuery)->sum('total_amount');
+        $receivedCount = (clone $receivedQuery)->count();
+
+        $pendingQuery = Order::query()
+            ->where('payment_status', PaymentStatus::Unpaid->value)
+            ->whereIn('status', [
+                OrderStatus::Ordered->value,
+                OrderStatus::Printed->value,
+                OrderStatus::Ready->value,
+            ]);
+
+        $pending = (float) (clone $pendingQuery)->sum('total_amount');
+        $pendingCount = (clone $pendingQuery)->count();
+        $total = $received + $pending;
+
+        return [
+            'received' => $received,
+            'pending' => $pending,
+            'total' => $total,
+            'receivedCount' => $receivedCount,
+            'pendingCount' => $pendingCount,
+            'receivedPct' => $total > 0 ? (int) round($received / $total * 100) : 0,
+            'pendingPct' => $total > 0 ? (int) round($pending / $total * 100) : 0,
+        ];
+    }
+
+    public function lowStock(): Collection
+    {
+        return PaperType::query()
+            ->active()
+            ->lowStock()
+            ->get()
+            ->sortBy(fn (PaperType $type) => (int) $type->min_stock > 0
+                ? (int) $type->stock / (int) $type->min_stock
+                : 0)
+            ->values();
     }
 }

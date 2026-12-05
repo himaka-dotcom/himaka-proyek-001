@@ -13,6 +13,8 @@ class DashboardController extends Controller
         return view('admin.dashboard.index', [
             'user' => $request->user()->loadMissing('profile'),
             'counts' => $summary->counts(),
+            'cash' => $summary->cash(),
+            'lowStock' => $summary->lowStock(),
         ]);
     }
 }

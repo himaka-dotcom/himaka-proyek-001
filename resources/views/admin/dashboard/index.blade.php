@@ -141,17 +141,17 @@
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Ringkasan Kas
                         COD</span>
-                    <span class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Rp 2.400.000</span>
+                    <span class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Rp {{ number_format($cash['total'], 0, ',', '.') }}</span>
                 </div>
                 <div class="flex flex-col gap-space-xs pt-space-xs">
                     <!-- Progress bar kas -->
                     <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden flex">
-                        <div class="bg-status-success h-full transition-all duration-500" style="width: 62.5%;"></div>
-                        <div class="bg-status-warning h-full transition-all duration-500" style="width: 37.5%;"></div>
+                        <div class="bg-status-success h-full transition-all duration-500" style="width: {{ $cash['receivedPct'] }}%;"></div>
+                        <div class="bg-status-warning h-full transition-all duration-500" style="width: {{ $cash['pendingPct'] }}%;"></div>
                     </div>
                     <div class="flex items-center justify-between font-label-xs text-label-xs">
-                        <span class="text-status-success font-semibold">Rp 1,5 Jt (30 Masuk)</span>
-                        <span class="text-text-secondary">Rp 900 Rb (18 COD)</span>
+                        <span class="text-status-success font-semibold">Rp {{ number_format($cash['received'], 0, ',', '.') }} ({{ $cash['receivedCount'] }} Masuk)</span>
+                        <span class="text-text-secondary">Rp {{ number_format($cash['pending'], 0, ',', '.') }} ({{ $cash['pendingCount'] }} COD)</span>
                     </div>
                 </div>
             </div>
@@ -170,60 +170,39 @@
                         <div>
                             <h2 class="font-headline-sm text-headline-sm text-text-primary tracking-tight font-semibold">
                                 Peringatan Stok di Bawah Batas Minimum</h2>
-                            <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Kebutuhan cetak sesi praktikum
-                                minggu ke-4 memerlukan pasokan fisik segera.</p>
+                            <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">{{ $lowStock->count() }} jenis kertas di bawah batas minimum.</p>
                         </div>
-                    </div><button
+                    </div><a
                         class="inline-flex items-center gap-space-xs px-space-lg py-space-xs h-10 rounded-full bg-text-primary text-surface font-label-sm text-label-sm hover:bg-ink-hover transition-colors shadow-sm self-start sm:self-auto flex-shrink-0"
-                        type="button"><span>Tambah Stok Fisik</span><span
-                            class="material-symbols-outlined text-[16px]">arrow_outward</span></button>
+                        href="{{ route('stok') }}"><span>Tambah Stok Fisik</span><span
+                            class="material-symbols-outlined text-[16px]">arrow_outward</span></a>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md w-full pt-space-xs">
-                    <div
-                        class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
-                        <div class="flex items-start justify-between gap-space-xs"><span
-                                class="font-label-md text-label-md text-text-primary font-semibold leading-snug">Kertas Graf
-                                A4 Presisi</span><span
-                                class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-xs text-label-xs font-semibold whitespace-nowrap">Kritis
-                                (-4 Rim)</span></div>
-                        <div class="flex items-baseline justify-between pt-space-xs"><span
-                                class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
-                                    class="text-text-primary font-headline-sm">3</strong> rim</span><span
-                                class="font-label-xs text-label-xs text-text-tertiary">Butuh: 7 rim</span></div>
-                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-status-danger h-full w-[30%]"></div>
+                    @forelse ($lowStock->take(3) as $type)
+                        @php
+                            $min = (int) $type->min_stock;
+                            $stock = (int) $type->stock;
+                            $pct = $min > 0 ? min(100, (int) round($stock / $min * 100)) : 0;
+                            $deficit = max(0, $min - $stock);
+                        @endphp
+                        <div
+                            class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
+                            <div class="flex items-start justify-between gap-space-xs"><span
+                                    class="font-label-md text-label-md text-text-primary font-semibold leading-snug">{{ $type->name }}</span><span
+                                    class="px-2 py-0.5 rounded-full {{ $pct <= 50 ? 'bg-error-container text-on-error-container' : 'bg-accent-cream text-status-warning' }} font-label-xs text-label-xs font-semibold whitespace-nowrap">{{ $pct <= 50 ? 'Kritis' : 'Menipis' }}@if ($deficit > 0) (-{{ $deficit }} {{ $type->unit }})@endif</span>
+                            </div>
+                            <div class="flex items-baseline justify-between pt-space-xs"><span
+                                    class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
+                                        class="text-text-primary font-headline-sm">{{ $stock }} {{ $type->unit }}</strong></span><span
+                                    class="font-label-xs text-label-xs text-text-tertiary">Minimum: {{ $min }} {{ $type->unit }}</span></div>
+                            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+                                <div class="{{ $pct <= 50 ? 'bg-status-danger' : 'bg-status-warning' }} h-full"
+                                    style="width: {{ $pct }}%;"></div>
+                            </div>
                         </div>
-                    </div>
-                    <div
-                        class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
-                        <div class="flex items-start justify-between gap-space-xs"><span
-                                class="font-label-md text-label-md text-text-primary font-semibold leading-snug">Kertas Kop
-                                Himpunan A4</span><span
-                                class="px-2 py-0.5 rounded-full bg-accent-cream text-status-warning font-label-xs text-label-xs font-semibold whitespace-nowrap">Menipis</span>
-                        </div>
-                        <div class="flex items-baseline justify-between pt-space-xs"><span
-                                class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
-                                    class="text-text-primary font-headline-sm">4</strong> rim</span><span
-                                class="font-label-xs text-label-xs text-text-tertiary">Butuh: 5 rim</span></div>
-                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-status-warning h-full w-[55%]"></div>
-                        </div>
-                    </div>
-                    <div
-                        class="p-space-md rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col justify-between gap-space-md shadow-xs">
-                        <div class="flex items-start justify-between gap-space-xs"><span
-                                class="font-label-md text-label-md text-text-primary font-semibold leading-snug">Map Berkas
-                                Lab Eksklusif</span><span
-                                class="px-2 py-0.5 rounded-full bg-surface-container text-text-secondary font-label-xs text-label-xs font-semibold whitespace-nowrap">Perhatian</span>
-                        </div>
-                        <div class="flex items-baseline justify-between pt-space-xs"><span
-                                class="font-body-sm text-body-sm text-text-secondary">Sisa: <strong
-                                    class="text-text-primary font-headline-sm">80</strong> pcs</span><span
-                                class="font-label-xs text-label-xs text-text-tertiary">Aman: 200 pcs</span></div>
-                        <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-tertiary h-full w-[40%]"></div>
-                        </div>
-                    </div>
+                    @empty
+                        <p class="md:col-span-3 font-body-sm text-body-sm text-text-secondary">Semua stok di atas batas minimum.</p>
+                    @endforelse
                 </div>
             </div>
             <!-- Pintasan Aksi Cepat (4 Cols) -->
@@ -237,7 +216,7 @@
                 <div class="flex flex-col gap-space-sm">
                     <!-- Aksi 1 -->
                     <a class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                        href="#">
+                        href="{{ route('pesanan') }}">
                         <div class="flex items-center gap-space-md">
                             <div
                                 class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-primary shadow-xs">
@@ -246,7 +225,7 @@
                             <div class="flex flex-col">
                                 <span class="font-label-md text-label-md text-text-primary font-semibold">Pesanan Perlu
                                     Cetak</span>
-                                <span class="font-body-sm text-body-sm text-text-secondary">18 berkas dalam antrean</span>
+                                <span class="font-body-sm text-body-sm text-text-secondary">{{ $counts['queue'] }} berkas dalam antrean</span>
                             </div>
                         </div>
                         <span
@@ -256,7 +235,7 @@
                     </a>
                     <!-- Aksi 2 -->
                     <a class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                        href="#">
+                        href="{{ route('orders.export') }}">
                         <div class="flex items-center gap-space-md">
                             <div
                                 class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-primary shadow-xs">
@@ -276,7 +255,7 @@
                     </a>
                     <!-- Aksi 3 -->
                     <a class="p-space-md rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                        href="#">
+                        href="{{ route('stok') }}">
                         <div class="flex items-center gap-space-md">
                             <div
                                 class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-primary shadow-xs">

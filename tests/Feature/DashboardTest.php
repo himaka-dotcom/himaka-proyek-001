@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Models\PaperType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -69,5 +72,74 @@ class DashboardTest extends TestCase
             'createdToday' => 0,
             'cancelled' => 0,
         ], $response->viewData('counts'));
+    }
+
+    public function test_kas_dan_stok_menipis_mengikuti_database(): void
+    {
+        Order::factory()->create([
+            'status' => OrderStatus::Ordered,
+            'payment_status' => PaymentStatus::Unpaid,
+            'total_amount' => 2000,
+        ]);
+        Order::factory()->pickedUp()->create([
+            'total_amount' => 3000,
+            'payment_method' => PaymentMethod::Cash,
+            'paid_at' => now(),
+        ]);
+        Order::factory()->cancelled()->create([
+            'payment_status' => PaymentStatus::Paid,
+            'paid_at' => now(),
+            'total_amount' => 9999,
+        ]);
+
+        PaperType::create(['name' => 'Kertas Rendah', 'course' => 'Praktikum Uji', 'stock' => 3, 'min_stock' => 7, 'unit' => 'rim', 'price' => 1000, 'is_active' => true]);
+        PaperType::create(['name' => 'Kertas Aman', 'course' => 'Praktikum Uji', 'stock' => 10, 'min_stock' => 2, 'unit' => 'lembar', 'price' => 1000, 'is_active' => true]);
+        PaperType::create(['name' => 'Kertas Nonaktif', 'course' => 'Praktikum Uji', 'stock' => 1, 'min_stock' => 5, 'unit' => 'pcs', 'price' => 1000, 'is_active' => false]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/dashboard')->assertOk();
+
+        $this->assertSame([
+            'received' => 3000.0,
+            'pending' => 2000.0,
+            'total' => 5000.0,
+            'receivedCount' => 1,
+            'pendingCount' => 1,
+            'receivedPct' => 60,
+            'pendingPct' => 40,
+        ], $response->viewData('cash'));
+
+        $response
+            ->assertSee('Rp 5.000')
+            ->assertSee('Rp 3.000 (1 Masuk)')
+            ->assertSee('Rp 2.000 (1 COD)')
+            ->assertSee('width: 60%', false)
+            ->assertSee('width: 40%', false)
+            ->assertSee('Kertas Rendah')
+            ->assertSee('Kritis (-4 rim)')
+            ->assertSee('3 rim')
+            ->assertSee('Minimum: 7 rim')
+            ->assertSee('width: 43%', false)
+            ->assertDontSee('Kertas Aman')
+            ->assertDontSee('Kertas Nonaktif');
+    }
+
+    public function test_kas_dan_stok_kosong_tanpa_error(): void
+    {
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/dashboard')->assertOk();
+
+        $this->assertSame([
+            'received' => 0.0,
+            'pending' => 0.0,
+            'total' => 0.0,
+            'receivedCount' => 0,
+            'pendingCount' => 0,
+            'receivedPct' => 0,
+            'pendingPct' => 0,
+        ], $response->viewData('cash'));
+
+        $response
+            ->assertSee('Rp 0 (0 Masuk)')
+            ->assertSee('Rp 0 (0 COD)')
+            ->assertSee('Semua stok di atas batas minimum');
     }
 }

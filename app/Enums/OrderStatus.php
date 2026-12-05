@@ -11,13 +11,13 @@ enum OrderStatus: string
     case Cancelled = 'cancelled';
 
     public function label(): string
-{
-    return match ($this) {
-        self::Ordered => 'Dalam Antrean Cetak',
-        self::Printed => 'Sedang Dicetak & Dijilid',
-        self::Ready => 'Siap Diambil di Loket',
-        self::PickedUp => 'Sudah Diambil',
-        self::Cancelled => 'Dibatalkan',
-    };
-}
+    {
+        return match ($this) {
+            self::Ordered => 'Dalam Antrean Cetak',
+            self::Printed => 'Sedang Dicetak & Dijilid',
+            self::Ready => 'Siap Diambil di Loket',
+            self::PickedUp => 'Sudah Diambil',
+            self::Cancelled => 'Dibatalkan',
+        };
+    }
 }

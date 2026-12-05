@@ -24,6 +24,7 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             $user = $request->user();
+            $user?->profile()->updateOrCreate([], ['last_login_at' => now()]);
 
             return redirect()->intended(
                 $user?->canAccessAdmin() ? route('dashboard') : route('home')

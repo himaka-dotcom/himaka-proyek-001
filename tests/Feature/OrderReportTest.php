@@ -80,6 +80,34 @@ class OrderReportTest extends TestCase
         $this->assertStringContainsString("'=cmd|calc", $csv);
     }
 
+    public function test_export_orders_kolom_sesuai_header_dan_desimal_utuh(): void
+    {
+        $type = $this->paperType('Kertas A', 'Praktikum A', 5000.75);
+        $order = $this->order(OrderStatus::Ordered, PaymentStatus::Unpaid);
+        $this->item($order, $type, 2);
+
+        $response = app(OrderReport::class)->exportOrders();
+
+        ob_start();
+        $response->sendContent();
+        $csv = (string) ob_get_clean();
+
+        $lines = array_values(array_filter(explode("\n", trim($csv))));
+        $header = str_getcsv(ltrim($lines[0], "\xEF\xBB\xBF"));
+        $row = str_getcsv($lines[1]);
+
+        // Setiap baris harus sejajar dengan header.
+        $this->assertSame(count($header), count($row));
+        $this->assertSame($order->code, $row[0]);
+        $this->assertSame($order->student_id, $row[2]);
+        $this->assertSame($order->pickup_date->format('Y-m-d'), $row[4]);
+        $this->assertSame(OrderStatus::Ordered->label(), $row[5]);
+        $this->assertSame(PaymentStatus::Unpaid->label(), $row[6]);
+        $this->assertSame('Kertas A x2', $row[7]);
+        // 2 x 5000.75 = 10001.50, tidak boleh terpotong jadi 10001.
+        $this->assertEqualsWithDelta(10001.50, (float) $row[8], 0.001);
+    }
+
     private function paperType(string $name, string $course, float $price): PaperType
     {
         return PaperType::create([

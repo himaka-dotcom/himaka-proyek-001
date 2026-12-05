@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             PaperCategorySeeder::class,
             PickupSessionSeeder::class,
             PaperTypeSeeder::class,
+            OrderSeeder::class,
         ]);
     }
 }

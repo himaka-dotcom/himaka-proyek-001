@@ -73,8 +73,10 @@ class OrderAdmin
             })
             ->when($status, fn ($query) => $query->where('status', $status->value))
             ->when($pay, fn ($query) => $query->where('payment_status', $pay->value))
-            // where() bukan whereDate(): date(pickup_date) mematikan index.
-            ->when($date, fn ($query) => $query->where('pickup_date', $date))
+            // Rentang sehari, bukan whereDate(): date(pickup_date) mematikan index.
+            // Kolom date di sqlite menyimpan "Y-m-d H:i:s", jadi perbandingan
+            // persis dengan "Y-m-d" tidak pernah cocok di test.
+            ->when($date, fn ($query) => $query->whereBetween('pickup_date', [$date.' 00:00:00', $date.' 23:59:59']))
             ->latest('id')
             ->paginate($perPage)
             ->withQueryString();

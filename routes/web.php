@@ -23,10 +23,14 @@ Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')
 Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
+    Route::get('/pesanan/export', [PesananController::class, 'export'])->name('orders.export');
     Route::get('/stok', [StokController::class, 'index'])->name('stok');
     Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
     Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
     Route::get('/user', [UserController::class, 'index'])->name('user');
+    Route::post('/user', [UserController::class, 'store'])->name('user.store');
+    Route::patch('/user/{user}', [UserController::class, 'update'])->name('user.update');
+    Route::delete('/user/{user}', [UserController::class, 'destroy'])->name('user.destroy');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
     Route::patch('/pesanan/{order}/payment', [OrderController::class, 'markPaid'])->name('orders.payment');
     Route::post('/pesanan/{order}/handover', [OrderController::class, 'handover'])->name('orders.handover');

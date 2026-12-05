@@ -28,13 +28,13 @@ return new class extends Migration
                 'printed',
                 'ready',
                 'picked_up',
-                'cancelled'
+                'cancelled',
             ])->default('ordered');
 
             // Status pembayaran
             $table->enum('payment_status', [
                 'unpaid',
-                'paid'
+                'paid',
             ])->default('unpaid');
 
             // Catatan tambahan

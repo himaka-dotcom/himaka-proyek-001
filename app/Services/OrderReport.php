@@ -73,12 +73,11 @@ class OrderReport
                         $this->safe($o->name),
                         $this->safe($o->student_id),
                         $this->safe($o->contact),
-                        round((float) $rows->sum(fn ($r) => $r->quantity * $r->unit_price), 2),
                         substr((string) $o->pickup_date, 0, 10),
                         OrderStatus::from($o->status)->label(),
                         PaymentStatus::from($o->payment_status)->label(),
                         $rows->map(fn ($r) => "{$r->name} x{$r->quantity}")->implode('; '),
-                        (int) $rows->sum(fn ($r) => $r->quantity * $r->unit_price),
+                        round((float) $rows->sum(fn ($r) => $r->quantity * $r->unit_price), 2),
                         $this->safe($o->notes),
                     ]);
                 }

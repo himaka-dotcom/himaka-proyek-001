@@ -11,7 +11,6 @@ class CheckoutViewTest extends TestCase
         $this->withoutVite();
 
         $html = view('user.checkout.index')->render();
-
         $this->assertStringContainsString('Penyelesaian Berkas Praktikum', $html);
         $this->assertStringContainsString('Identitas Praktikan', $html);
         $this->assertStringContainsString('Muhammad Raditya', $html);

@@ -95,22 +95,28 @@ class OrderSeeder extends Seeder
             $hasProgress = in_array($status, [OrderStatus::Printed, OrderStatus::Ready, OrderStatus::PickedUp], true);
 
             // Item dihitung dulu supaya total_amount bisa langsung disimpan.
+            // Digabung per paper_type_id karena ada unique (order_id, paper_type_id).
             $itemRows = [];
             $total = 0.0;
 
             for ($n = 0; $n < 1 + ($i % 3); $n++) {
                 $type = $types[($i + $n) % $types->count()];
                 $quantity = 1 + (($i + $n) % 4);
+                $typeId = $type->id;
 
-                $itemRows[] = [
-                    'paper_type_id' => $type->id,
-                    'paper_name' => $type->name,
-                    'course' => $type->course,
-                    'paper_specification' => $type->specification,
-                    'quantity' => $quantity,
-                    'unit' => $type->unit,
-                    'unit_price' => $type->price,
-                ];
+                if (isset($itemRows[$typeId])) {
+                    $itemRows[$typeId]['quantity'] += $quantity;
+                } else {
+                    $itemRows[$typeId] = [
+                        'paper_type_id' => $typeId,
+                        'paper_name' => $type->name,
+                        'course' => $type->course,
+                        'paper_specification' => $type->specification,
+                        'quantity' => $quantity,
+                        'unit' => $type->unit,
+                        'unit_price' => $type->price,
+                    ];
+                }
 
                 $total += $quantity * (float) $type->price;
             }

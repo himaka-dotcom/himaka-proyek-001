@@ -78,4 +78,18 @@ class DashboardSummary
                 : 0)
             ->values();
     }
+
+    public function latestOrders(int $limit = 5): Collection
+    {
+        return Order::query()
+            ->with(['items', 'pickupSession'])
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function total(): int
+    {
+        return Order::query()->count();
+    }
 }

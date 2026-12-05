@@ -6,7 +6,9 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\PaperType;
+use App\Models\PickupSession;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -141,5 +143,65 @@ class DashboardTest extends TestCase
             ->assertSee('Rp 0 (0 Masuk)')
             ->assertSee('Rp 0 (0 COD)')
             ->assertSee('Semua stok di atas batas minimum');
+    }
+
+    public function test_tabel_menampilkan_lima_pesanan_terbaru_dari_database(): void
+    {
+        $paper = PaperType::create([
+            'name' => 'Kertas Tabel', 'course' => 'Praktikum Uji',
+            'stock' => 100, 'min_stock' => 1,
+            'unit' => 'lembar', 'price' => 50000, 'is_active' => true,
+        ]);
+        $session = PickupSession::create([
+            'name' => 'Sesi Pagi', 'slug' => 'pagi',
+            'start_time' => '09:00:00', 'end_time' => '11:30:00',
+        ]);
+
+        foreach (range(1, 6) as $i) {
+            $order = Order::factory()->create([
+                'code' => 'HMK-UJI-0'.$i,
+                'name' => 'Mahasiswa '.$i,
+                'student_id' => '21105120'.$i.'0',
+                'total_amount' => 50000,
+                'status' => OrderStatus::Ready,
+                'payment_status' => PaymentStatus::Paid,
+                'payment_method' => PaymentMethod::Qris,
+                'pickup_date' => now(),
+                'pickup_session' => 'pagi',
+                'pickup_session_id' => $session->id,
+            ]);
+            OrderItem::factory()->create([
+                'order_id' => $order->id,
+                'paper_type_id' => $paper->id,
+                'paper_name' => $paper->name,
+                'unit' => $paper->unit,
+                'quantity' => 1,
+            ]);
+        }
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/dashboard')->assertOk();
+
+        $response
+            ->assertSee('HMK-UJI-06')
+            ->assertDontSee('HMK-UJI-01')
+            ->assertSee('Mahasiswa 6')
+            ->assertSee('Siap Diambil di Loket')
+            ->assertSee('Lunas (QRIS)')
+            ->assertSee('09:00 – 11:30 WIB')
+            ->assertSee('Semua (6)')
+            ->assertSee('Perlu Diproses (0)')
+            ->assertSee('Siap Diambil (6)')
+            ->assertSee('dari total 6 pesanan');
+
+        $this->assertCount(5, $response->viewData('orders'));
+        $this->assertSame(6, $response->viewData('orderTotal'));
+    }
+
+    public function test_tabel_pesanan_kosong_menampilkan_empty_state(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Belum ada pesanan');
     }
 }

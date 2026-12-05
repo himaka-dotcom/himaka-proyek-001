@@ -15,6 +15,8 @@ class DashboardController extends Controller
             'counts' => $summary->counts(),
             'cash' => $summary->cash(),
             'lowStock' => $summary->lowStock(),
+            'orders' => $summary->latestOrders(),
+            'orderTotal' => $summary->total(),
         ]);
     }
 }

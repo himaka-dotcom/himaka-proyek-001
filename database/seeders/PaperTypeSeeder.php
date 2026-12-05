@@ -14,6 +14,19 @@ class PaperTypeSeeder extends Seeder
 
         $items = [
             [
+                'code' => 'PKT-A01',
+                'category' => 'kertas-praktikum',
+                'name' => 'Paket A — Bundel Lengkap Laporan',
+                'course' => 'Semua Praktikum',
+                'specification' => '50 lbr Graf, 1 Rim Kop A4, 10 lbr Buffalo',
+                'price' => 50000,
+                'unit' => 'paket',
+                'sheets_per_unit' => null,
+                'stock' => 100,
+                'min_stock' => 10,
+                'is_active' => true,
+            ],
+            [
                 'code' => 'KGT-GRAF-A4',
                 'category' => 'kertas-praktikum',
                 'name' => 'Kertas Graf A4 Presisi',

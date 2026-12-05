@@ -2,10 +2,27 @@
 
 namespace Tests\Feature;
 
+use App\Models\PaperType;
+use Database\Seeders\PaperCategorySeeder;
+use Database\Seeders\PaperTypeSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CheckoutViewTest extends TestCase
 {
+    use RefreshDatabase;
+
+    public function test_seeder_menyediakan_paket_a(): void
+    {
+        $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+
+        $package = PaperType::query()->where('code', 'PKT-A01')->first();
+
+        $this->assertNotNull($package);
+        $this->assertEqualsWithDelta(50000, (float) $package->price, 0.001);
+        $this->assertTrue($package->is_active);
+    }
+
     public function test_checkout_renders_template_content(): void
     {
         $this->withoutVite();

@@ -3,10 +3,14 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\StockMovementType;
 use App\Models\Order;
 use App\Models\PaperType;
 use App\Models\StockMovement;
+use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class StockAdmin
 {
@@ -46,5 +50,35 @@ class StockAdmin
         ];
 
         return ['paperTypes' => $paperTypes, 'kpi' => $kpi];
+    }
+
+    public function adjust(
+        PaperType $paperType,
+        StockMovementType $type,
+        int $amount,
+        ?string $note,
+        ?User $by,
+    ): StockMovement {
+        return DB::transaction(function () use ($paperType, $type, $amount, $note, $by) {
+            $fresh = PaperType::query()->lockForUpdate()->findOrFail($paperType->getKey());
+            $before = (int) $fresh->stock;
+
+            [$after, $quantity] = match ($type) {
+                StockMovementType::In => [$before + $amount, $amount],
+                StockMovementType::Adjustment => [$amount, $amount - $before],
+                StockMovementType::Out => throw new RuntimeException('Mutasi stok keluar belum didukung.'),
+            };
+
+            $fresh->update(['stock' => $after]);
+
+            return $fresh->stockMovements()->create([
+                'type' => $type,
+                'quantity' => $quantity,
+                'stock_before' => $before,
+                'stock_after' => $after,
+                'note' => $note,
+                'created_by' => $by?->getKey(),
+            ]);
+        });
     }
 }

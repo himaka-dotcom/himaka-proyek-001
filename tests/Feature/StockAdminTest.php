@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaperType;
 use App\Models\StockMovement;
+use App\Models\User;
 use App\Services\StockAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,6 +65,41 @@ class StockAdminTest extends TestCase
         ]);
 
         $this->assertNotSame('Belum ada audit', app(StockAdmin::class)->overview()['kpi']['lastAudit']);
+    }
+
+    public function test_restock_menambah_stok_dan_mencatat_mutasi(): void
+    {
+        $user = User::factory()->admin()->create();
+        $paper = $this->paper(['stock' => 10]);
+
+        $movement = app(StockAdmin::class)->adjust($paper, StockMovementType::In, 5, 'Nota #1', $user);
+
+        $this->assertSame(15, $paper->fresh()->stock);
+        $this->assertSame(StockMovementType::In, $movement->type);
+        $this->assertSame(5, $movement->quantity);
+        $this->assertSame(10, $movement->stock_before);
+        $this->assertSame(15, $movement->stock_after);
+        $this->assertSame('Nota #1', $movement->note);
+        $this->assertSame($user->id, $movement->created_by);
+    }
+
+    public function test_opname_menimpa_stok_dan_mencatat_selisih_bertanda(): void
+    {
+        $paper = $this->paper(['stock' => 10]);
+
+        $movement = app(StockAdmin::class)->adjust($paper, StockMovementType::Adjustment, 7, null, null);
+
+        $this->assertSame(7, $paper->fresh()->stock);
+        $this->assertSame(-3, $movement->quantity);
+        $this->assertSame(10, $movement->stock_before);
+        $this->assertSame(7, $movement->stock_after);
+    }
+
+    public function test_tipe_mutasi_out_belum_didukung(): void
+    {
+        $this->expectException(\RuntimeException::class);
+
+        app(StockAdmin::class)->adjust($this->paper(), StockMovementType::Out, 1, null, null);
     }
 
     private function paper(array $attributes = []): PaperType

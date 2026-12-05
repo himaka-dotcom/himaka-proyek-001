@@ -9,7 +9,7 @@
             <div class="flex flex-col gap-space-xs">
                 <div class="flex items-center gap-space-xs text-text-tertiary">
                     <span class="material-symbols-outlined text-[16px]">calendar_today</span>
-                    <span class="font-label-sm text-label-sm tracking-wide uppercase">Jumat, 24 Mei 2025</span>
+                    <span class="font-label-sm text-label-sm tracking-wide uppercase">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</span>
                     <span class="w-1 h-1 rounded-full bg-text-tertiary"></span>
                 </div>
                 <h1 class="font-headline-xl text-headline-xl text-text-primary tracking-tight">Dashboard Utama</h1>
@@ -31,11 +31,13 @@
                 <div class="flex flex-col gap-0.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <h2 class="font-headline-md text-headline-md text-text-primary tracking-tight font-semibold">Selamat
-                            Datang, Jevan Manuel 👋</h2>
+                            Datang, {{ $user->name }} 👋</h2>
 
                     </div>
                     <p class="font-body-sm text-body-sm text-text-secondary">
-                        Admin Koordinator Divisi Lab &amp; Logistik • Memulai shift piket di Sekretariat D.507
+                        {{ $user->profile?->position ?? $user->role->label() }}
+                        @if ($user->profile?->division) • {{ $user->profile->division }} @endif
+                        @if ($user->profile?->shift) • Shift {{ $user->profile->shift }} @endif
                     </p>
                 </div>
             </div>
@@ -57,20 +59,20 @@
                     <span
                         class="inline-flex items-center gap-1 font-label-xs text-label-xs text-status-success bg-status-success/10 px-2.5 py-1 rounded-full">
                         <span class="material-symbols-outlined text-[14px]">trending_up</span>
-                        +8% vs kemarin
+                        Hari ini
                     </span>
                 </div>
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Total Pesanan
                         Aktif</span>
                     <div class="flex items-baseline gap-space-xs">
-                        <span class="font-display-kpi text-display-kpi text-text-primary">48</span>
+                        <span class="font-display-kpi text-display-kpi text-text-primary">{{ $counts['active'] }}</span>
                         <span class="font-headline-sm text-headline-sm text-text-secondary">Pesanan</span>
                     </div>
                 </div>
                 <div class="pt-space-xs">
                     <p class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1">
-                        <span class="font-semibold text-text-primary">+12 pesanan baru</span> masuk sesi hari ini
+                        <span class="font-semibold text-text-primary">{{ $counts['createdToday'] }} pesanan baru</span> masuk sesi hari ini
                     </p>
                 </div>
             </div>
@@ -90,7 +92,7 @@
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Perlu
                         Diproses</span>
                     <div class="flex items-baseline gap-space-xs">
-                        <span class="font-display-kpi text-display-kpi text-text-primary">18</span>
+                        <span class="font-display-kpi text-display-kpi text-text-primary">{{ $counts['queue'] }}</span>
                         <span class="font-headline-sm text-headline-sm text-text-secondary">Pesanan</span>
                     </div>
                 </div>
@@ -109,14 +111,14 @@
                     </div>
                     <span
                         class="inline-flex items-center font-label-xs text-label-xs text-text-primary bg-surface-container px-2.5 py-1 rounded-full">
-                        12 diambil hari ini
+                        {{ $counts['pickedUpToday'] }} diambil hari ini
                     </span>
                 </div>
                 <div class="flex flex-col gap-space-xs">
                     <span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Siap
                         Diambil</span>
                     <div class="flex items-baseline gap-space-xs">
-                        <span class="font-display-kpi text-display-kpi text-text-primary">24</span>
+                        <span class="font-display-kpi text-display-kpi text-text-primary">{{ $counts['ready'] }}</span>
                         <span class="font-headline-sm text-headline-sm text-text-secondary">Pesanan</span>
                     </div>
                 </div>

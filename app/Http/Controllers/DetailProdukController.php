@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaperType;
+use App\Models\PickupSession;
 
 class DetailProdukController extends Controller
 {
@@ -10,6 +11,7 @@ class DetailProdukController extends Controller
     {
         return view('user.detail-produk.index', [
             'package' => PaperType::active()->where('code', 'PKT-A01')->firstOrFail(),
+            'sessions' => PickupSession::active()->ordered()->get(),
         ]);
     }
 }

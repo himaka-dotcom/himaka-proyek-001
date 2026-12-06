@@ -35,6 +35,12 @@ class AdminSeeder extends Seeder
                 'password' => 'Bendahara123!',
                 'role' => 'treasurer',
             ],
+            [
+                'name' => 'Jevan Manuel',
+                'email' => 'jevan@himaka.com',
+                'password' => 'jevan123!',
+                'role' => 'student',
+            ],
         ];
 
         foreach ($users as $user) {

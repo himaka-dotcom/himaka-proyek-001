@@ -327,7 +327,7 @@
                                             </td>
                                             <td class="pr-space-lg pl-space-md py-3.5 text-right whitespace-nowrap">
                                                 <div class="inline-flex items-center gap-1">
-                                                    @if ($statusAction)
+                                                    @if ($statusAction && auth()->user()->role->canManageOperations())
                                                         <form method="POST"
                                                             action="{{ route('orders.status', $order) }}" class="inline-flex">
                                                             @csrf
@@ -338,7 +338,7 @@
                                                                 type="submit">{{ $statusAction['label'] }}</button>
                                                         </form>
                                                     @endif
-                                                    @if ($canHandover)
+                                                    @if ($canHandover && auth()->user()->role->canManageFinance())
                                                         <form method="POST"
                                                             action="{{ route('orders.handover', $order) }}" class="inline-flex">
                                                             @csrf
@@ -348,7 +348,7 @@
                                                                 type="submit">{{ $unpaid ? 'Serahkan & COD' : 'Serahkan' }}</button>
                                                         </form>
                                                     @endif
-                                                    @if ($canPay)
+                                                    @if ($canPay && auth()->user()->role->canManageFinance())
                                                         <form method="POST"
                                                             action="{{ route('orders.payment', $order) }}" class="inline-flex">
                                                             @csrf
@@ -358,7 +358,7 @@
                                                                 type="submit">Lunasi</button>
                                                         </form>
                                                     @endif
-                                                    @if ($canCancel)
+                                                    @if ($canCancel && auth()->user()->role->canManageOperations())
                                                         <form method="POST"
                                                             action="{{ route('orders.status', $order) }}" class="inline-flex"
                                                             onsubmit="return confirm('Batalkan pesanan ini?')">

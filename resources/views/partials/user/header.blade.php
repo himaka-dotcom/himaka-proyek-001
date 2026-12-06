@@ -28,7 +28,7 @@
                     class="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-text-primary text-[9px] font-bold text-surface">1</span>
             </button>
             <a class="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 text-xs font-bold text-text-primary shadow-sm transition-colors hover:bg-surface-container-low"
-                href="#" aria-label="Akun">
+                href="/profile" aria-label="Akun">
                 <svg class="h-3.5 w-3.5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                     aria-hidden="true">
                     <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round"

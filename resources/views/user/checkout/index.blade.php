@@ -76,16 +76,19 @@
                                 </div>
                             </div>
                         </div>
+                        @php($nameVerified = filled($user?->name))
+                        @php($nimVerified = filled($profile?->student_id))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                             <div class="flex flex-col gap-1.5">
                                 <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Nama
                                     Lengkap Mahasiswa</label>
                                 <div class="relative">
                                     <input
-                                        class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none select-all border border-border-subtle"
-                                        name="name" type="text" value="{{ old('name', $user?->name) }}">
-                                    <span
-                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success">verified</span>
+                                        class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none select-all border border-border-subtle"
+                                        data-expected="{{ $user?->name ?? '' }}" data-verified-input
+                                        name="name" type="text" value="{{ $user?->name }}" readonly>
+                                    <span aria-hidden="true" data-verified-badge
+                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nameVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -93,10 +96,11 @@
                                     (Nomor Induk Mahasiswa)</label>
                                 <div class="relative">
                                     <input
-                                        class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none font-mono border border-border-subtle"
-                                        name="student_id" type="text" value="{{ old('student_id', $profile?->student_id) }}">
-                                    <span
-                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success">check_circle</span>
+                                        class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none font-mono border border-border-subtle"
+                                        data-expected="{{ $profile?->student_id ?? '' }}" data-verified-input
+                                        name="student_id" type="text" value="{{ $profile?->student_id }}" readonly>
+                                    <span aria-hidden="true" data-verified-badge
+                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nimVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -106,6 +110,10 @@
                                     class="h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle flex items-center justify-between">
                                     <span
                                         class="font-body-md text-text-primary font-medium">{{ $profile?->major ?? 'Teknik Informatika (S1)' }}</span>
+                                    @if (filled($profile?->major))
+                                        <span aria-hidden="true"
+                                            class="material-symbols-outlined text-[17px] text-status-success">verified</span>
+                                    @endif
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -168,39 +176,64 @@
                             </div>
                         </div>
                         <div class="flex flex-col gap-space-sm mb-space-md">
-                            <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Pilih
-                                Sesi Jam Pengambilan (Hari Ini / Jumat)</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm" id="session-selector">
-                                @php($activeSessionId = old('pickup_session_id', $sessions->first()?->id))
-                                @foreach ($sessions as $session)
-                                    @php($isActive = $activeSessionId == $session->id)
-                                    <label
-                                        class="session-card relative flex flex-col p-space-md rounded-lg bg-surface-container-lowest cursor-pointer transition-all hover:bg-surface-bright {{ $isActive ? 'shadow-[0_0_0_2px_#18181B]' : 'shadow-[0_0_0_1px_rgba(229,231,235,1)]' }}">
-                                        <input @checked($isActive) class="peer sr-only" name="pickup_session_id"
-                                            type="radio" value="{{ $session->id }}">
-                                        <div class="flex items-center justify-between mb-1">
-                                            <span
-                                                class="font-headline-sm flex items-center gap-1.5 font-semibold {{ $isActive ? 'text-text-primary' : 'text-text-secondary' }}"><span
-                                                    class="w-2.5 h-2.5 rounded-full {{ $session->slug === 'pagi' ? 'bg-status-success' : 'bg-status-pending' }}"></span>{{ $session->name }}</span>
-                                            @if ($isActive)
-                                                <span
-                                                    class="w-5 h-5 rounded-full bg-text-primary text-on-primary flex items-center justify-center text-[10px]"><span
-                                                        class="material-symbols-outlined text-[13px]">done</span></span>
-                                            @else
-                                                <span
-                                                    class="w-5 h-5 rounded-full bg-surface-variant text-transparent flex items-center justify-center text-[10px]"></span>
-                                            @endif
-                                        </div>
-                                        <span
-                                            class="font-label-md {{ $isActive ? 'text-text-primary font-bold' : 'text-text-secondary font-medium' }}">{{ $session->time_range }}</span>
-                                        @if ($loop->first)
-                                            <div
-                                                class="flex items-center justify-between mt-2 pt-1.5 border-t border-border-subtle">
-                                            </div>
-                                        @endif
-                                    </label>
-                                @endforeach
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Sesi
+                                    Jam Pengambilan</label>
+                                @if ($selectedSession)
+                                    <a class="text-xs font-semibold text-primary transition-colors hover:text-text-primary"
+                                        href="{{ route('detail-produk') }}">Ubah</a>
+                                @endif
                             </div>
+
+                            @if ($selectedSession)
+                                <div
+                                    class="flex items-center justify-between rounded-lg border border-border-subtle bg-surface-container-lowest p-space-md">
+                                    <div class="flex items-center gap-space-sm">
+                                        <span class="material-symbols-outlined text-[20px] text-primary">schedule</span>
+                                        <div>
+                                            <p class="font-headline-sm font-semibold text-text-primary">
+                                                {{ $selectedSession->name }}</p>
+                                            <p class="font-label-md text-text-secondary">{{ $selectedSession->time_range }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="material-symbols-outlined text-[18px] text-status-success">check_circle</span>
+                                </div>
+                                <input name="pickup_session_id" type="hidden" value="{{ $selectedSession->id }}">
+                            @else
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm" id="session-selector">
+                                    @php($activeSessionId = old('pickup_session_id', $sessions->first()?->id))
+                                    @foreach ($sessions as $session)
+                                        @php($isActive = $activeSessionId == $session->id)
+                                        <label
+                                            class="session-card relative flex flex-col p-space-md rounded-lg bg-surface-container-lowest cursor-pointer transition-all hover:bg-surface-bright {{ $isActive ? 'shadow-[0_0_0_2px_#18181B]' : 'shadow-[0_0_0_1px_rgba(229,231,235,1)]' }}">
+                                            <input @checked($isActive) class="peer sr-only" name="pickup_session_id"
+                                                type="radio" value="{{ $session->id }}">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span
+                                                    class="font-headline-sm flex items-center gap-1.5 font-semibold {{ $isActive ? 'text-text-primary' : 'text-text-secondary' }}"><span
+                                                        class="w-2.5 h-2.5 rounded-full {{ $session->slug === 'pagi' ? 'bg-status-success' : 'bg-status-pending' }}"></span>{{ $session->name }}</span>
+                                                @if ($isActive)
+                                                    <span
+                                                        class="w-5 h-5 rounded-full bg-text-primary text-on-primary flex items-center justify-center text-[10px]"><span
+                                                            class="material-symbols-outlined text-[13px]">done</span></span>
+                                                @else
+                                                    <span
+                                                        class="w-5 h-5 rounded-full bg-surface-variant text-transparent flex items-center justify-center text-[10px]"></span>
+                                                @endif
+                                            </div>
+                                            <span
+                                                class="font-label-md {{ $isActive ? 'text-text-primary font-bold' : 'text-text-secondary font-medium' }}">{{ $session->time_range }}</span>
+                                            @if ($loop->first)
+                                                <div
+                                                    class="flex items-center justify-between mt-2 pt-1.5 border-t border-border-subtle">
+                                                </div>
+                                            @endif
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                         <div class="flex flex-col gap-1.5">
                             <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider"
@@ -362,6 +395,20 @@
                     activeDotWrapper.innerHTML = '<div class="w-2 h-2 rounded-full bg-on-primary"></div>';
                 }
             });
+        });
+
+        // Verified live-sync: badge hanya tampil saat nilai input sama persis dengan profil (data-expected).
+        document.querySelectorAll('[data-verified-input]').forEach(input => {
+            const badge = input.parentElement.querySelector('[data-verified-badge]');
+            if (!badge) return;
+            const expected = input.dataset.expected ?? '';
+            const syncVerified = () => {
+                // Inline style, bukan class `hidden`: utility Tailwind v4 (@layer) kalah dari
+                // .material-symbols-outlined Google Fonts (unlayered, display:inline-block).
+                badge.style.display = (expected.trim() !== '' && input.value === expected) ? '' : 'none';
+            };
+            input.addEventListener('input', syncVerified);
+            syncVerified();
         });
 
         // Submit Order

@@ -13,6 +13,12 @@ class StoreOrderRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // Checkout tidak punya pilihan tanggal; nilai dari halaman bisa basi jika form dibuka sebelum tengah malam.
+        $this->merge(['pickup_date' => now('Asia/Jakarta')->toDateString()]);
+    }
+
     public function rules(): array
     {
         return [
@@ -33,7 +39,7 @@ class StoreOrderRequest extends FormRequest
                 'required', 'integer', 'distinct',
                 Rule::exists('paper_types', 'id')->where('is_active', true),
             ],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:50'],
         ];
     }
 }

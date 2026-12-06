@@ -25,4 +25,24 @@ enum UserRole: string
     {
         return $this !== self::Student;
     }
+
+    public function canManageOperations(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::Admin, self::Secretary], true);
+    }
+
+    public function canManageFinance(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::Treasurer], true);
+    }
+
+    public function canViewFinance(): bool
+    {
+        return in_array($this, [self::SuperAdmin, self::Secretary, self::Treasurer], true);
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this === self::SuperAdmin;
+    }
 }

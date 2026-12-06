@@ -60,6 +60,13 @@ class AdminUserPageTest extends TestCase
             ->assertSee('name="q"', false);
     }
 
+    public function test_sekretaris_tidak_bisa_membuka_halaman_user(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => UserRole::Secretary]))
+            ->get('/user')
+            ->assertForbidden();
+    }
+
     public function test_mahasiswa_tidak_bisa_membuka_halaman_user(): void
     {
         $this->actingAs(User::factory()->create())

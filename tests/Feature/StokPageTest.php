@@ -27,6 +27,14 @@ class StokPageTest extends TestCase
         $this->actingAs($student)->post('/stok/adjust', [])->assertForbidden();
     }
 
+    public function test_bendahara_boleh_melihat_stok_tapi_tidak_boleh_mengubahnya(): void
+    {
+        $treasurer = User::factory()->treasurer()->create();
+
+        $this->actingAs($treasurer)->get('/stok')->assertOk();
+        $this->actingAs($treasurer)->post('/stok/adjust', [])->assertForbidden();
+    }
+
     public function test_admin_menyimpan_restock(): void
     {
         $user = User::factory()->admin()->create();

@@ -10,6 +10,7 @@ use App\Http\Controllers\PesananController;
 use App\Http\Controllers\RiwayatPesananController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Login Auth
@@ -18,33 +19,50 @@ Route::post('/login', [LoginController::class, 'authenticate'])->name('login.att
 
 // Publik
 Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')->middleware('throttle:10,1');
+Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
 
-// Admin
+// Admin: halaman operasional boleh dilihat semua staf
 Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
-
     Route::get('/pesanan/manual', [PesananController::class, 'create'])->name('pesanan.manual');
-    Route::post('/pesanan/manual', [PesananController::class, 'storeManual'])->name('orders.manual.store');
-
     Route::get('/pesanan/export', [PesananController::class, 'export'])->name('orders.export');
     Route::get('/stok', [StokController::class, 'index'])->name('stok');
-    Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
+});
+
+// Admin Sekertaris
+Route::middleware(['auth', 'role:super_admin,admin,secretary'])->group(function () {
     Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
+    Route::post('/pesanan/manual', [PesananController::class, 'storeManual'])->name('orders.manual.store');
+    Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
+    Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+});
+
+// Keuangan: sekretaris boleh melihat, bendahara mengelola
+Route::middleware(['auth', 'role:super_admin,secretary,treasurer'])->group(function () {
+    Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
+});
+
+Route::middleware(['auth', 'role:super_admin,treasurer'])->group(function () {
+    Route::patch('/pesanan/{order}/payment', [OrderController::class, 'markPaid'])->name('orders.payment');
+    Route::post('/pesanan/{order}/handover', [OrderController::class, 'handover'])->name('orders.handover');
+});
+
+// Manajemen user: hanya super admin
+Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/user', [UserController::class, 'index'])->name('user');
     Route::post('/user', [UserController::class, 'store'])->name('user.store');
     Route::patch('/user/{user}', [UserController::class, 'update'])->name('user.update');
     Route::delete('/user/{user}', [UserController::class, 'destroy'])->name('user.destroy');
-    Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
-    Route::patch('/pesanan/{order}/payment', [OrderController::class, 'markPaid'])->name('orders.payment');
-    Route::post('/pesanan/{order}/handover', [OrderController::class, 'handover'])->name('orders.handover');
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
 // User
+Route::middleware('auth')->group(function () {
+    Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+});
 Route::get('/detail-produk', [DetailProdukController::class, 'index'])->name('detail-produk');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
 
 // Landing Page
 Route::view('/', 'pages.beranda')->name('home');

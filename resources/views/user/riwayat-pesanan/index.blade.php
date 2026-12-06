@@ -1,5 +1,4 @@
 @extends('layouts.user')
-
 @section('title', 'Riwayat Pesanan')
 
 @section('description', 'Pantau status pesanan kertas praktikum, antrean loket pengambilan, dan verifikasi pembayaran di Sekretariat HIMAKA.')
@@ -176,4 +175,4 @@
             @endif
         </div>
     </div>
-@endsection
+

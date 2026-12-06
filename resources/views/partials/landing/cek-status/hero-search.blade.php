@@ -40,7 +40,7 @@
                             loket, dan unduh e-tiket pembayaran langsung tanpa
                             perlu login akun.
                         </p>
-                        @if (session('status'))
+                        @if (session('status') && ! session('order_created'))
                             <div
                                 class="w-full max-w-2xl mb-4 rounded-xl bg-status-success-bg px-4 py-3 text-left font-body-sm text-status-success">
                                 {{ session('status') }}

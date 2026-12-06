@@ -1,4 +1,4 @@
-export function clampQuantity(value, min = 1, max = 10) {
+export function clampQuantity(value, min = 1, max = 50) {
     const parsed = Number.parseInt(value, 10);
     if (Number.isNaN(parsed)) return min;
     return Math.min(max, Math.max(min, parsed));

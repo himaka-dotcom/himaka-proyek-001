@@ -7,6 +7,7 @@ use App\Models\PaperType;
 use App\Models\PickupSession;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class CheckoutOrderTest extends TestCase
@@ -39,6 +40,19 @@ class CheckoutOrderTest extends TestCase
             'quantity' => 1,
             'unit_price' => 50000,
         ]);
+    }
+
+    public function test_pickup_date_memakai_tanggal_jakarta_saat_submit_bukan_saat_render(): void
+    {
+        [$session, $type] = $this->fixtures();
+
+        $this->travelTo(Carbon::parse('2026-12-06 00:30:00', 'UTC')); // 07:30 WIB
+
+        $this->post(route('orders.store'), $this->payload($session, $type, [
+            'pickup_date' => '2026-12-05', // nilai basi dari form yang dibuka kemarin
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame('2026-12-06', Order::query()->firstOrFail()->pickup_date->toDateString());
     }
 
     public function test_halaman_tiket_menampilkan_order_asli(): void
@@ -124,13 +138,26 @@ class CheckoutOrderTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_menerima_kuantitas_sampai_batas_detail_produk(): void
+    {
+        [$session, $type] = $this->fixtures();
+
+        $this->post(route('orders.store'), $this->payload($session, $type, [
+            'items' => [
+                ['paper_type_id' => $type->id, 'quantity' => 50],
+            ],
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('order_items', ['quantity' => 50]);
+    }
+
     public function test_menolak_kuantitas_di_atas_batas_detail_produk(): void
     {
         [$session, $type] = $this->fixtures();
 
         $this->post(route('orders.store'), $this->payload($session, $type, [
             'items' => [
-                ['paper_type_id' => $type->id, 'quantity' => 11],
+                ['paper_type_id' => $type->id, 'quantity' => 51],
             ],
         ]))->assertSessionHasErrors('items.0.quantity');
 

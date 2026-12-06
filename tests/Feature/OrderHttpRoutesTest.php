@@ -65,7 +65,7 @@ class OrderHttpRoutesTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->patch(route('orders.payment', $order))
             ->assertRedirect();
 
@@ -79,13 +79,29 @@ class OrderHttpRoutesTest extends TestCase
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->post(route('orders.handover', $order), ['collect_cash' => 1])
             ->assertRedirect();
 
         $fresh = $order->fresh();
         $this->assertSame(OrderStatus::PickedUp, $fresh->status);
         $this->assertSame(PaymentStatus::Paid, $fresh->payment_status);
+    }
+
+    public function test_admin_tidak_boleh_menandai_lunas_atau_serah_terima(): void
+    {
+        $order = Order::factory()->create([
+            'status' => OrderStatus::Ready,
+            'payment_status' => PaymentStatus::Unpaid,
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->patch(route('orders.payment', $order))
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('orders.handover', $order), ['collect_cash' => 1])
+            ->assertForbidden();
     }
 
     public function test_mahasiswa_tidak_boleh_mengubah_status(): void

@@ -40,6 +40,16 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['role' => UserRole::Admin]);
     }
 
+    public function secretary(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Secretary]);
+    }
+
+    public function treasurer(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Treasurer]);
+    }
+
     public function superAdmin(): static
     {
         return $this->state(fn (array $attributes) => ['role' => UserRole::SuperAdmin]);

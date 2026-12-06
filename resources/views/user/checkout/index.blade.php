@@ -76,16 +76,19 @@
                                 </div>
                             </div>
                         </div>
+                        @php($nameVerified = filled($user?->name))
+                        @php($nimVerified = filled($profile?->student_id))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                             <div class="flex flex-col gap-1.5">
                                 <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Nama
                                     Lengkap Mahasiswa</label>
                                 <div class="relative">
                                     <input
-                                        class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none select-all border border-border-subtle"
-                                        name="name" type="text" value="{{ old('name', $user?->name) }}">
-                                    <span
-                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success">verified</span>
+                                        class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none select-all border border-border-subtle"
+                                        data-expected="{{ $user?->name ?? '' }}" data-verified-input
+                                        name="name" type="text" value="{{ $user?->name }}" readonly>
+                                    <span aria-hidden="true" data-verified-badge
+                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nameVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -93,10 +96,11 @@
                                     (Nomor Induk Mahasiswa)</label>
                                 <div class="relative">
                                     <input
-                                        class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none font-mono border border-border-subtle"
-                                        name="student_id" type="text" value="{{ old('student_id', $profile?->student_id) }}">
-                                    <span
-                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success">check_circle</span>
+                                        class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none font-mono border border-border-subtle"
+                                        data-expected="{{ $profile?->student_id ?? '' }}" data-verified-input
+                                        name="student_id" type="text" value="{{ $profile?->student_id }}" readonly>
+                                    <span aria-hidden="true" data-verified-badge
+                                        class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nimVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -106,6 +110,10 @@
                                     class="h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle flex items-center justify-between">
                                     <span
                                         class="font-body-md text-text-primary font-medium">{{ $profile?->major ?? 'Teknik Informatika (S1)' }}</span>
+                                    @if (filled($profile?->major))
+                                        <span aria-hidden="true"
+                                            class="material-symbols-outlined text-[17px] text-status-success">verified</span>
+                                    @endif
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1.5">
@@ -387,6 +395,20 @@
                     activeDotWrapper.innerHTML = '<div class="w-2 h-2 rounded-full bg-on-primary"></div>';
                 }
             });
+        });
+
+        // Verified live-sync: badge hanya tampil saat nilai input sama persis dengan profil (data-expected).
+        document.querySelectorAll('[data-verified-input]').forEach(input => {
+            const badge = input.parentElement.querySelector('[data-verified-badge]');
+            if (!badge) return;
+            const expected = input.dataset.expected ?? '';
+            const syncVerified = () => {
+                // Inline style, bukan class `hidden`: utility Tailwind v4 (@layer) kalah dari
+                // .material-symbols-outlined Google Fonts (unlayered, display:inline-block).
+                badge.style.display = (expected.trim() !== '' && input.value === expected) ? '' : 'none';
+            };
+            input.addEventListener('input', syncVerified);
+            syncVerified();
         });
 
         // Submit Order

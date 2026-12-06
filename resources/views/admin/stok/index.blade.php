@@ -243,12 +243,14 @@
                                         @endif
                                     </td>
                                     <td class="px-space-lg py-space-md text-right">
-                                        <button class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                            data-stock-action data-id="{{ $paperType->id }}" data-name="{{ $paperType->name }}"
-                                            data-stock="{{ $paperType->stock }}" data-needed="{{ (int) $paperType->needed }}"
-                                            title="Sesuaikan Stok" type="button">
-                                            <span class="material-symbols-outlined text-[18px]">tune</span>
-                                        </button>
+                                        @if (auth()->user()->role->canManageOperations())
+                                            <button class="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
+                                                data-stock-action data-id="{{ $paperType->id }}" data-name="{{ $paperType->name }}"
+                                                data-stock="{{ $paperType->stock }}" data-needed="{{ (int) $paperType->needed }}"
+                                                title="Sesuaikan Stok" type="button">
+                                                <span class="material-symbols-outlined text-[18px]">tune</span>
+                                            </button>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty

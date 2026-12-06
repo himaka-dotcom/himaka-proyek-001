@@ -27,6 +27,15 @@ class LogoutTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/login');
     }
 
+    public function test_mahasiswa_bisa_logout(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/logout')
+            ->assertRedirect('/login');
+
+        $this->assertGuest();
+    }
+
     public function test_sidebar_menampilkan_nama_dan_role_user(): void
     {
         $user = User::factory()->admin()->create(['name' => 'Budi Santoso']);

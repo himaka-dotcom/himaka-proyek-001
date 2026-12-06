@@ -150,7 +150,7 @@
                                     id="btnMinus" type="button">−</button>
                                 <input aria-label="Jumlah item"
                                     class="w-12 border-none p-0 text-center text-xs font-bold text-text-primary focus:ring-0"
-                                    id="qtyInput" max="10" min="1" readonly type="number"
+                                    id="qtyInput" max="50" min="1" readonly type="number"
                                     value="1">
                                 <button aria-label="Tambah kuantitas"
                                     class="flex h-8 w-8 items-center justify-center rounded-full text-base font-bold leading-none text-text-primary transition-colors hover:bg-zinc-100"

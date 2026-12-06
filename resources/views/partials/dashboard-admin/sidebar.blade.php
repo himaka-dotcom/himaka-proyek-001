@@ -17,8 +17,12 @@
             <x-sidebar route="dashboard" icon="grid_view">Dashboard</x-sidebar>
             <x-sidebar route="pesanan" pattern="pesanan*" icon="receipt_long">Pesanan</x-sidebar>
             <x-sidebar route="stok" pattern="stok*" icon="layers">Stok &amp; Jenis Kertas</x-sidebar>
-            <x-sidebar route="keuangan" pattern="keuangan*" icon="account_balance_wallet">Keuangan</x-sidebar>
-            <x-sidebar route="user" pattern="user*" icon="groups">Kelola User</x-sidebar>
+            @if (auth()->user()->role->canViewFinance())
+                <x-sidebar route="keuangan" pattern="keuangan*" icon="account_balance_wallet">Keuangan</x-sidebar>
+            @endif
+            @if (auth()->user()->role->canManageUsers())
+                <x-sidebar route="user" pattern="user*" icon="groups">Kelola User</x-sidebar>
+            @endif
         </nav>
     </div>
 

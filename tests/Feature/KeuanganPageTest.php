@@ -26,6 +26,26 @@ class KeuanganPageTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/keuangan')->assertForbidden();
     }
 
+    public function test_admin_tidak_boleh_mengakses_halaman_keuangan(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())->get('/keuangan')->assertForbidden();
+    }
+
+    public function test_sekretaris_boleh_melihat_keuangan_tapi_tidak_boleh_aksi_uang(): void
+    {
+        $secretary = User::factory()->secretary()->create();
+
+        $this->actingAs($secretary)->get('/keuangan')->assertOk();
+
+        $order = Order::factory()->create([
+            'status' => OrderStatus::Printed,
+            'payment_status' => PaymentStatus::Unpaid,
+        ]);
+
+        $this->actingAs($secretary)->patch(route('orders.payment', $order))->assertForbidden();
+        $this->actingAs($secretary)->post(route('orders.handover', $order), ['collect_cash' => 1])->assertForbidden();
+    }
+
     public function test_halaman_menampilkan_agregat_dan_mengecualikan_cancelled(): void
     {
         $paper = $this->paper();
@@ -46,7 +66,7 @@ class KeuanganPageTest extends TestCase
         $cancelled = Order::factory()->cancelled()->create(['total_amount' => 9999]);
         $this->item($cancelled, $paper, quantity: 9);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->get('/keuangan')
             ->assertOk()
             ->assertSee('Kertas Uji Unik')
@@ -65,7 +85,7 @@ class KeuanganPageTest extends TestCase
 
     public function test_halaman_kosong_menampilkan_nol_tanpa_error(): void
     {
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->get('/keuangan')
             ->assertOk()
             ->assertSee('Rp 0')
@@ -77,7 +97,7 @@ class KeuanganPageTest extends TestCase
     {
         Order::factory()->pickedUp()->create(['total_amount' => 900, 'payment_method' => null]);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->get('/keuangan')
             ->assertSee('Lainnya: Rp 900');
     }
@@ -97,7 +117,7 @@ class KeuanganPageTest extends TestCase
             'unit_price' => 1000,
         ]);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->get('/keuangan')
             ->assertOk()
             ->assertSee('Tanpa nama');

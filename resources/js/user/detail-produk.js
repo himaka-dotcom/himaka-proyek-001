@@ -12,6 +12,14 @@ export function lineTotal(unitPrice, quantity) {
     return unitPrice * clampQuantity(quantity);
 }
 
+export function checkoutUrl(base, quantity, sessionId) {
+    const url = new URL(base, 'http://localhost');
+    url.searchParams.delete('session');
+    url.searchParams.set('qty', String(clampQuantity(quantity)));
+    if (sessionId) url.searchParams.set('session', String(sessionId));
+    return url.toString();
+}
+
 export function initDetailProduk(root = document) {
     const qtyInput = root.querySelector('#qtyInput');
     const btnPlus = root.querySelector('#btnPlus');
@@ -19,6 +27,7 @@ export function initDetailProduk(root = document) {
     const unitPriceEl = root.querySelector('#unitPriceDisplay');
     const subtotalEl = root.querySelector('#subtotalDisplay');
     const orderLink = root.querySelector('#btnOrder');
+    const sessionInputs = root.querySelectorAll('input[name="pickup_session"]');
 
     if (!qtyInput || !btnPlus || !btnMinus || !unitPriceEl || !subtotalEl) return;
 
@@ -30,9 +39,8 @@ export function initDetailProduk(root = document) {
         subtotalEl.textContent = formatRupiah(lineTotal(unitPrice, quantity));
 
         if (orderLink) {
-            const url = new URL(orderLink.dataset.checkoutUrl, window.location.origin);
-            url.searchParams.set('qty', String(quantity));
-            orderLink.href = url.toString();
+            const sessionId = root.querySelector('input[name="pickup_session"]:checked')?.value ?? null;
+            orderLink.href = checkoutUrl(orderLink.dataset.checkoutUrl, quantity, sessionId);
         }
     }
 
@@ -45,6 +53,8 @@ export function initDetailProduk(root = document) {
         qtyInput.value = String(clampQuantity(Number(qtyInput.value) - 1));
         render();
     });
+
+    sessionInputs.forEach((input) => input.addEventListener('change', render));
 
     render();
 }

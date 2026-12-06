@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Database\Seeders\PaperTypeSeeder;
+use Database\Seeders\PickupSessionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,7 +31,7 @@ class UserLayoutTest extends TestCase
 
     public function test_user_detail_product_page_renders_template_content(): void
     {
-        $this->seed(PaperTypeSeeder::class);
+        $this->seed([PaperTypeSeeder::class, PickupSessionSeeder::class]);
         $response = $this->get('/detail-produk');
 
         $response->assertOk();

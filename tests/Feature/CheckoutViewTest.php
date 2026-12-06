@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PickupSession;
 use App\Models\User;
 use Database\Seeders\PaperTypeSeeder;
 use Database\Seeders\PickupSessionSeeder;
@@ -96,5 +97,51 @@ class CheckoutViewTest extends TestCase
         $this->get('/checkout?qty=abc')
             ->assertOk()
             ->assertSee('name="items[0][quantity]" type="hidden" value="1"', false);
+    }
+
+    public function test_checkout_menampilkan_sesi_terpilih_sebagai_read_only(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+        $pagi = PickupSession::query()->where('slug', 'pagi')->firstOrFail();
+
+        $this->get('/checkout?session='.$pagi->id)
+            ->assertOk()
+            ->assertSee('name="pickup_session_id" type="hidden" value="'.$pagi->id.'"', false)
+            ->assertSee($pagi->time_range)
+            ->assertSee('Ubah')
+            ->assertDontSee('id="session-selector"', false);
+    }
+
+    public function test_checkout_langsung_tetap_menampilkan_selector_sesi(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+
+        $this->get('/checkout')
+            ->assertOk()
+            ->assertSee('id="session-selector"', false)
+            ->assertSee('Sesi Pagi')
+            ->assertSee('Sesi Siang')
+            ->assertDontSee('name="pickup_session_id" type="hidden"', false);
+    }
+
+    public function test_checkout_mengabaikan_sesi_tidak_valid_atau_nonaktif(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+        $pagi = PickupSession::query()->where('slug', 'pagi')->firstOrFail();
+
+        $this->get('/checkout?session=999999')
+            ->assertOk()
+            ->assertSee('id="session-selector"', false)
+            ->assertDontSee('name="pickup_session_id" type="hidden"', false);
+
+        $pagi->update(['is_active' => false]);
+
+        $this->get('/checkout?session='.$pagi->id)
+            ->assertOk()
+            ->assertSee('id="session-selector"', false)
+            ->assertDontSee('name="pickup_session_id" type="hidden"', false);
     }
 }

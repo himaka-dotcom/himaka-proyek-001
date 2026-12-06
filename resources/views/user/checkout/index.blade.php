@@ -168,39 +168,64 @@
                             </div>
                         </div>
                         <div class="flex flex-col gap-space-sm mb-space-md">
-                            <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Pilih
-                                Sesi Jam Pengambilan (Hari Ini / Jumat)</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm" id="session-selector">
-                                @php($activeSessionId = old('pickup_session_id', $sessions->first()?->id))
-                                @foreach ($sessions as $session)
-                                    @php($isActive = $activeSessionId == $session->id)
-                                    <label
-                                        class="session-card relative flex flex-col p-space-md rounded-lg bg-surface-container-lowest cursor-pointer transition-all hover:bg-surface-bright {{ $isActive ? 'shadow-[0_0_0_2px_#18181B]' : 'shadow-[0_0_0_1px_rgba(229,231,235,1)]' }}">
-                                        <input @checked($isActive) class="peer sr-only" name="pickup_session_id"
-                                            type="radio" value="{{ $session->id }}">
-                                        <div class="flex items-center justify-between mb-1">
-                                            <span
-                                                class="font-headline-sm flex items-center gap-1.5 font-semibold {{ $isActive ? 'text-text-primary' : 'text-text-secondary' }}"><span
-                                                    class="w-2.5 h-2.5 rounded-full {{ $session->slug === 'pagi' ? 'bg-status-success' : 'bg-status-pending' }}"></span>{{ $session->name }}</span>
-                                            @if ($isActive)
-                                                <span
-                                                    class="w-5 h-5 rounded-full bg-text-primary text-on-primary flex items-center justify-center text-[10px]"><span
-                                                        class="material-symbols-outlined text-[13px]">done</span></span>
-                                            @else
-                                                <span
-                                                    class="w-5 h-5 rounded-full bg-surface-variant text-transparent flex items-center justify-center text-[10px]"></span>
-                                            @endif
-                                        </div>
-                                        <span
-                                            class="font-label-md {{ $isActive ? 'text-text-primary font-bold' : 'text-text-secondary font-medium' }}">{{ $session->time_range }}</span>
-                                        @if ($loop->first)
-                                            <div
-                                                class="flex items-center justify-between mt-2 pt-1.5 border-t border-border-subtle">
-                                            </div>
-                                        @endif
-                                    </label>
-                                @endforeach
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Sesi
+                                    Jam Pengambilan</label>
+                                @if ($selectedSession)
+                                    <a class="text-xs font-semibold text-primary transition-colors hover:text-text-primary"
+                                        href="{{ route('detail-produk') }}">Ubah</a>
+                                @endif
                             </div>
+
+                            @if ($selectedSession)
+                                <div
+                                    class="flex items-center justify-between rounded-lg border border-border-subtle bg-surface-container-lowest p-space-md">
+                                    <div class="flex items-center gap-space-sm">
+                                        <span class="material-symbols-outlined text-[20px] text-primary">schedule</span>
+                                        <div>
+                                            <p class="font-headline-sm font-semibold text-text-primary">
+                                                {{ $selectedSession->name }}</p>
+                                            <p class="font-label-md text-text-secondary">{{ $selectedSession->time_range }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="material-symbols-outlined text-[18px] text-status-success">check_circle</span>
+                                </div>
+                                <input name="pickup_session_id" type="hidden" value="{{ $selectedSession->id }}">
+                            @else
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm" id="session-selector">
+                                    @php($activeSessionId = old('pickup_session_id', $sessions->first()?->id))
+                                    @foreach ($sessions as $session)
+                                        @php($isActive = $activeSessionId == $session->id)
+                                        <label
+                                            class="session-card relative flex flex-col p-space-md rounded-lg bg-surface-container-lowest cursor-pointer transition-all hover:bg-surface-bright {{ $isActive ? 'shadow-[0_0_0_2px_#18181B]' : 'shadow-[0_0_0_1px_rgba(229,231,235,1)]' }}">
+                                            <input @checked($isActive) class="peer sr-only" name="pickup_session_id"
+                                                type="radio" value="{{ $session->id }}">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <span
+                                                    class="font-headline-sm flex items-center gap-1.5 font-semibold {{ $isActive ? 'text-text-primary' : 'text-text-secondary' }}"><span
+                                                        class="w-2.5 h-2.5 rounded-full {{ $session->slug === 'pagi' ? 'bg-status-success' : 'bg-status-pending' }}"></span>{{ $session->name }}</span>
+                                                @if ($isActive)
+                                                    <span
+                                                        class="w-5 h-5 rounded-full bg-text-primary text-on-primary flex items-center justify-center text-[10px]"><span
+                                                            class="material-symbols-outlined text-[13px]">done</span></span>
+                                                @else
+                                                    <span
+                                                        class="w-5 h-5 rounded-full bg-surface-variant text-transparent flex items-center justify-center text-[10px]"></span>
+                                                @endif
+                                            </div>
+                                            <span
+                                                class="font-label-md {{ $isActive ? 'text-text-primary font-bold' : 'text-text-secondary font-medium' }}">{{ $session->time_range }}</span>
+                                            @if ($loop->first)
+                                                <div
+                                                    class="flex items-center justify-between mt-2 pt-1.5 border-t border-border-subtle">
+                                                </div>
+                                            @endif
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                         <div class="flex flex-col gap-1.5">
                             <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider"

@@ -38,9 +38,11 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group
 });
 
 // User
+Route::middleware('auth')->group(function () {
+    Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
+});
 Route::get('/detail-produk', [DetailProdukController::class, 'index'])->name('detail-produk');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
 
 // Landing Page
 Route::view('/', 'pages.beranda')->name('home');

@@ -11,7 +11,7 @@
 
         {{-- Navbar --}}
         <nav class="hidden items-center gap-5 text-xs font-semibold md:flex" aria-label="Navigasi user">
-            <x-nav-link :href="route('detail-produk')" :active="request()->routeIs('detail-produk*')"> Detail Produk</x-nav-link>
+            <x-nav-link :href="route('detail-produk')" :active="request()->routeIs('detail-produk*')"> Produk </x-nav-link>
             {{-- <x-nav-link :href="route('pesanan-saya')" :active="request()->routeIs('pesanan-saya*')"> Pesanan Saya</x-nav-link> --}}
             <x-nav-link :href="route('riwayat-pesanan')" :active="request()->routeIs('riwayat-pesanan*')"> Riwayat Pesanan</x-nav-link> 
         </nav>

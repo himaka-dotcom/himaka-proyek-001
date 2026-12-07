@@ -83,19 +83,21 @@
     --spacing-gutter: 1.25rem;
 
     /* Fonts */
-    --font-headline-xl: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-label-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-display-kpi: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-body-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-headline-xl-mobile: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-body-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-label-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-label-xs: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-label-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-headline-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-headline-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-body-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-headline-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-headline: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-headline-xl: var(--font-headline);
+    --font-label-sm: var(--font-body);
+    --font-display-kpi: var(--font-headline);
+    --font-body-md: var(--font-body);
+    --font-headline-xl-mobile: var(--font-headline);
+    --font-body-lg: var(--font-body);
+    --font-label-md: var(--font-body);
+    --font-label-xs: var(--font-body);
+    --font-label-lg: var(--font-body);
+    --font-headline-md: var(--font-headline);
+    --font-headline-sm: var(--font-headline);
+    --font-body-sm: var(--font-body);
+    --font-headline-lg: var(--font-headline);
 
     /* Font sizes */
     --text-headline-xl: 32px;

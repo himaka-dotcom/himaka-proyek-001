@@ -59,7 +59,6 @@ class OrderController extends Controller
     public function markPaid(Order $order, OrderAdmin $admin): RedirectResponse
     {
         $admin->markPaid($order);
-
         return back()->with('status', 'Pesanan ditandai lunas.');
     }
 

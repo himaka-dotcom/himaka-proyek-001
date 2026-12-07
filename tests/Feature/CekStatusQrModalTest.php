@@ -33,6 +33,7 @@ class CekStatusQrModalTest extends TestCase
             ])).'"', false)
             ->assertSee('Valid untuk Loket Sekretariat HIMAKA')
             ->assertSee('id="qr-order-code"', false)
+            ->assertSee('onclick="toggleQRModal(true)"', false)
             ->assertDontSee('>#PRK-2024-0039<')
             ->assertDontSee('Loket PKM Lt. 2');
     }

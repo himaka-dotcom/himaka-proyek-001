@@ -1,5 +1,23 @@
 // Landing page interactions (moved from inline Blade scripts).
 
+import qrcode from "qrcode-generator";
+
+function renderQrCode() {
+    const holder = document.getElementById("qr-code");
+    if (!holder || holder.dataset.rendered === "true" || !holder.dataset.qrPayload) {
+        return;
+    }
+
+    const qr = qrcode(0, "M");
+    qr.addData(holder.dataset.qrPayload);
+    qr.make();
+    holder.innerHTML = qr.createSvgTag(4, 0);
+
+    const svg = holder.querySelector("svg");
+    if (svg) svg.setAttribute("class", "w-48 h-48 text-text-primary");
+    holder.dataset.rendered = "true";
+}
+
 window.toggleFaq = function (button) {
     const content = button.nextElementSibling;
     const icon = button.querySelector(".material-symbols-outlined");
@@ -51,6 +69,7 @@ window.toggleQRModal = function (show) {
     const modal = document.getElementById("qr-modal");
     if (!modal) return;
     if (show) {
+        renderQrCode();
         modal.classList.remove("hidden");
         modal.classList.add("flex");
     } else {
@@ -75,7 +94,10 @@ window.showToast = function (message) {
 };
 
 window.triggerDownloadSimulation = function () {
-    window.showToast("E-Tiket #PRK-2024-0039 berhasil disimpan dalam format PNG.");
+    const code = document.getElementById("qr-order-code")?.textContent.trim();
+    window.showToast(code
+        ? `E-Tiket ${code} berhasil disimpan dalam format PNG.`
+        : "E-Tiket berhasil disimpan dalam format PNG.");
 };
 
 window.simulateSearch = function () {

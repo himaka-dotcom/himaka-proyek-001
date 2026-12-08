@@ -1,5 +1,5 @@
 {{-- Active Saat Navabar Dibuka --}}
-    @props(['active' => false])
+@props(['active' => false])
 
 @php
     $classes = $active

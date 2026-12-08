@@ -37,11 +37,6 @@
                     </div>
                     <h2 class="text-headline-md font-headline-md text-text-primary">{{ $user->name }}</h2>
                     <p class="text-body-md font-body-md text-text-secondary tabular-nums mt-0.5">NIM {{ $profile?->student_id ?? '—' }}</p>
-                    <div
-                        class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/10 text-status-success text-label-md font-label-md">
-                        <span class="material-symbols-outlined text-[14px]">verified</span>
-                        <span>Terverifikasi SSO Kampus</span>
-                    </div>
                     <p class="text-body-md font-body-md text-text-secondary mt-4 pt-4 border-t border-border-subtle w-full">
                         {{ $profile?->major ?? 'Mahasiswa' }}
                     </p>

@@ -7,17 +7,6 @@
     Kendali & Lembar Asistensi Lab, serta Bonus Map Berkas Lab.')
 
 @section('content')
-    <div class="mx-auto w-full max-w-7xl px-4 pb-2 pt-6 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-text-muted">
-            <a class="transition-colors hover:text-text-primary" href="#">Home</a>
-            <span class="text-zinc-300">/</span>
-            <a class="transition-colors hover:text-text-primary" href="/detail-produk">Detail Produk</a>
-            <span class="text-zinc-300">/</span>
-            <span class="max-w-xs truncate font-semibold text-text-primary sm:max-w-none">Paket A — Bundel Lengkap Fisika
-                Dasar &amp; Kimia</span>
-        </nav>
-    </div>
-
     <div class="mx-auto w-full max-w-7xl flex-grow px-4 py-8 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <section aria-label="Galeri Produk" class="flex flex-col gap-4 lg:col-span-6">
@@ -79,13 +68,6 @@
 
             <section aria-label="Detail Pemesanan" class="flex flex-col gap-6 lg:col-span-6">
                 <div class="space-y-2 border-b border-border-subtle pb-6">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-widest text-text-muted">PAKET BUNDEL RESMI • KODE:
-                            PKT-A01</span>
-                        <div class="flex items-center gap-1.5 text-xs text-text-muted">
-                            <div class="flex text-amber-500"></div>
-                        </div>
-                    </div>
                     <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-text-primary sm:text-3xl">
                         Paket A
                     </h1>

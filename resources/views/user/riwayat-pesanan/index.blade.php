@@ -12,9 +12,9 @@
             <div class="flex flex-col gap-space-md">
                 <!-- Breadcrumb -->
                 <nav class="flex items-center gap-space-xs text-text-secondary font-body-sm text-body-sm">
-                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('home') }}">
-                        <span class="material-symbols-outlined text-[16px]">home</span>
-                        Beranda
+                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('detail-produk') }}">
+                        <span class="material-symbols-outlined text-[16px]">box</span>
+                       Produk
                     </a>
                     <span class="material-symbols-outlined text-[14px] text-text-muted">chevron_right</span>
                     <span class="text-text-primary font-label-md">Riwayat Pesanan</span>
@@ -23,11 +23,7 @@
                 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg pt-space-xs">
                     <div class="flex flex-col max-w-2xl">
                         <h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">Riwayat
-                            Pesanan Kertas Praktikum</h1>
-                        <p class="font-body-lg text-body-lg text-text-secondary mt-1 leading-relaxed">
-                            Pantau status berkas cetak, nomor antrean loket pengambilan, dan verifikasi bukti
-                            pembayaran COD / QRIS di Sekretariat HIMAKA Gedung F Lt. 5 (D.507).
-                        </p>
+                            Pesanan</h1>
                     </div>
                 </div>
             </div>
@@ -45,7 +41,7 @@
                     <a href="{{ route('detail-produk') }}"
                         class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-inverse-surface transition-colors shadow-sm">
                         <span class="material-symbols-outlined text-[18px]">shopping_cart</span>
-                        <span>Lihat Katalog Produk</span>
+                        <span>Lihat Produk</span>
                     </a>
                 </div>
             @else
@@ -165,4 +161,4 @@
             @endif
         </div>
     </div>
-
+@endsection

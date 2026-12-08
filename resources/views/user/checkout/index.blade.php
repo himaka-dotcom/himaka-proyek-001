@@ -18,7 +18,7 @@
                         <span class="text-primary font-semibold">Checkout Pesanan</span>
                     </nav>
                     <div class="flex flex-wrap items-baseline gap-2.5 mt-0.5">
-                        <h1 class="font-headline-lg text-text-primary tracking-tight font-bold">Penyelesaian Berkas Praktikum</h1>
+                        <h1 class="font-headline-lg text-text-primary tracking-tight font-bold">Penyelesaian Pembelian</h1>
                     </div>
                     <p class="font-body-sm text-text-secondary">Lengkapi data praktikan dan tentukan sesi waktu pengambilan
                         berkas cetak di sekretariat.</p>

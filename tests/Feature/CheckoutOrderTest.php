@@ -26,7 +26,7 @@ class CheckoutOrderTest extends TestCase
             'code' => $order->code,
             'student_id' => $order->student_id,
         ]));
-        $response->assertSessionHas('order_created', true);
+        $response->assertSessionMissing('order_created');
 
         $this->assertSame('pagi', $order->pickup_session);
         $this->assertSame($session->id, $order->pickup_session_id);
@@ -77,20 +77,19 @@ class CheckoutOrderTest extends TestCase
     public function test_modal_sukses_hanya_muncul_sekali_setelah_order_dibuat(): void
     {
         [$session, $type] = $this->fixtures();
+        $user = User::factory()->create();
         $this->withoutVite();
 
-        $this->followingRedirects()
+        $this->actingAs($user)
+            ->followingRedirects()
             ->post(route('orders.store'), $this->payload($session, $type))
             ->assertOk()
             ->assertSee('Pesanan Berhasil Dibuat!')
             ->assertSee('order-created-modal', false);
 
         // Flash sudah terpakai: refresh halaman tidak menampilkan modal lagi.
-        $order = Order::query()->firstOrFail();
-        $this->get(route('orders.lookup', [
-            'code' => $order->code,
-            'student_id' => $order->student_id,
-        ]))
+        $this->actingAs($user)
+            ->get(route('riwayat-pesanan'))
             ->assertOk()
             ->assertDontSee('Pesanan Berhasil Dibuat!');
     }

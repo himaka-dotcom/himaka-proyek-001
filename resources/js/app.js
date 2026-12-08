@@ -65,10 +65,21 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-window.toggleQRModal = function (show) {
+window.toggleQRModal = function (show, trigger) {
     const modal = document.getElementById("qr-modal");
     if (!modal) return;
     if (show) {
+        const holder = document.getElementById("qr-code");
+        const codeEl = document.getElementById("qr-order-code");
+
+        if (holder && trigger) {
+            holder.dataset.qrPayload = trigger.dataset.qrPayload ?? "";
+            holder.dataset.rendered = "false";
+        }
+        if (codeEl && trigger?.dataset.orderCode) {
+            codeEl.textContent = trigger.dataset.orderCode;
+        }
+
         renderQrCode();
         modal.classList.remove("hidden");
         modal.classList.add("flex");

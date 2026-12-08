@@ -155,7 +155,7 @@
 
                 document.getElementById('order-created-detail')?.addEventListener('click', () => {
                     close();
-                    document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.getElementById('riwayat-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
 
                 document.getElementById('order-created-copy')?.addEventListener('click', async () => {

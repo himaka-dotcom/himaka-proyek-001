@@ -4,6 +4,8 @@
 @section('description', 'Pantau status pesanan kertas praktikum, antrean loket pengambilan, dan verifikasi pembayaran di Sekretariat HIMAKA.')
 
 @section('content')
+    @include('user.riwayat-pesanan.modals')
+    @include('user.riwayat-pesanan.order-created-modal')
     <div class="flex flex-col w-full">
         <!-- Content Canvas Area -->
         <div
@@ -46,7 +48,7 @@
                 </div>
             @else
                 <!-- Orders List -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start" id="riwayat-list">
                     <!-- Primary Column: Order History List -->
                     <div class="lg:col-span-12 flex flex-col gap-space-lg">
                         @foreach ($orders as $order)
@@ -154,6 +156,19 @@
                                         <p class="font-body-sm text-body-sm text-text-primary">{{ $order->notes }}</p>
                                     </div>
                                 @endif
+
+                                <div class="flex justify-end pt-space-sm">
+                                    <button
+                                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors"
+                                        data-order-code="{{ $order->code }}"
+                                        data-qr-payload="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
+                                        onclick="toggleQRModal(true, this)"
+                                        type="button"
+                                    >
+                                        <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+                                        Tampilkan QR
+                                    </button>
+                                </div>
                             </article>
                         @endforeach
                     </div>

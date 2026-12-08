@@ -76,24 +76,6 @@
                             <p class="font-body-sm text-text-secondary">Tunjukkan halaman ini atau sebutkan kode pesanan
                                 &amp; NIM ke petugas loket.</p>
 
-                            <div class="flex flex-wrap items-center gap-3 pt-2">
-                                <button
-                                    class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-blue-700 active:scale-95 transition-all shadow-md"
-                                    onclick="toggleQRModal(true)"
-                                    type="button"
-                                >
-                                    <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
-                                    <span>Tampilkan QR Pengambilan</span>
-                                </button>
-                                <button
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-card text-text-primary font-label-lg text-label-lg hover:bg-surface-container transition-all"
-                                    onclick="triggerDownloadSimulation()"
-                                    type="button"
-                                >
-                                    <span class="material-symbols-outlined text-[18px]">download</span>
-                                    <span>Unduh E-Tiket (.PNG)</span>
-                                </button>
-                            </div>
                         </div>
                     </section>
                 @else
@@ -489,28 +471,6 @@
                         <div
                             class="flex flex-wrap items-center justify-between gap-4 pt-8 mt-6"
                         >
-                            <div class="flex flex-wrap items-center gap-3">
-                                <button
-                                    class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-blue-700 active:scale-95 transition-all shadow-md"
-                                    onclick="toggleQRModal(true)"
-                                >
-                                    <span
-                                        class="material-symbols-outlined text-[18px]"
-                                        >qr_code_2</span
-                                    >
-                                    <span>Tampilkan QR Code Fullscreen</span>
-                                </button>
-                                <button
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-card text-text-primary font-label-lg text-label-lg hover:bg-surface-container transition-all"
-                                    onclick="triggerDownloadSimulation()"
-                                >
-                                    <span
-                                        class="material-symbols-outlined text-[18px]"
-                                        >download</span
-                                    >
-                                    <span>Unduh E-Tiket (.PNG)</span>
-                                </button>
-                            </div>
                             <a
                                 class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:text-blue-700 transition-colors"
                                 href="#lokasi-detail"

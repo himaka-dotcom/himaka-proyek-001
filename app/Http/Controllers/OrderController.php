@@ -21,13 +21,19 @@ class OrderController extends Controller
             'user_id' => $request->user()?->id,
         ]));
 
+        if ($request->user()) {
+            return redirect()
+                ->route('riwayat-pesanan')
+                ->with('status', "Pesanan {$order->code} berhasil dibuat.")
+                ->with('order_created', true);
+        }
+
         return redirect()
             ->route('orders.lookup', [
                 'code' => $order->code,
                 'student_id' => $order->student_id,
             ])
-            ->with('status', "Pesanan {$order->code} berhasil dibuat.")
-            ->with('order_created', true);
+            ->with('status', "Pesanan {$order->code} berhasil dibuat.");
     }
 
     public function lookup(LookupOrderRequest $request): View

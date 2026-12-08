@@ -22,6 +22,21 @@ class RiwayatPesananPageTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('riwayat-pesanan'))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('qr-modal', false)
+            ->assertSee('data-qr-payload', false);
+    }
+
+    public function test_modal_sukses_checkout_dirender_di_riwayat(): void
+    {
+        $user = User::factory()->create();
+        Order::factory()->for($user)->create();
+
+        $this->actingAs($user)
+            ->withSession(['order_created' => true])
+            ->get(route('riwayat-pesanan'))
+            ->assertOk()
+            ->assertSee('order-created-modal', false)
+            ->assertSee('Pesanan Berhasil Dibuat!');
     }
 }

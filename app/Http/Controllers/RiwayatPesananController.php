@@ -9,8 +9,8 @@ class RiwayatPesananController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        
-        if (!$user) {
+
+        if (! $user) {
             return redirect()->route('login')->with('error', 'Silakan login untuk melihat riwayat pesanan.');
         }
 
@@ -21,6 +21,7 @@ class RiwayatPesananController extends Controller
 
         return view('user.riwayat-pesanan.index', [
             'orders' => $orders,
+            'order' => $orders->first(),
         ]);
     }
 }

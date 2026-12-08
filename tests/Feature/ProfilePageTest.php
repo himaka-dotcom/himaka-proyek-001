@@ -106,4 +106,21 @@ class ProfilePageTest extends TestCase
             ->patch(route('profile.update'), ['phone' => str_repeat('1', 31)])
             ->assertSessionHasErrors('phone');
     }
+
+    public function test_user_tanpa_baris_profil_tetap_dapat_membuka_halaman(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile'))->assertOk();
+    }
+
+    public function test_nama_user_di_escape_di_halaman_profil(): void
+    {
+        $user = User::factory()->create(['name' => '<b>Ghani</b>']);
+
+        $this->actingAs($user)
+            ->get(route('profile'))
+            ->assertSee('&lt;b&gt;Ghani&lt;/b&gt;', false)
+            ->assertDontSee('<b>Ghani</b>', false);
+    }
 }

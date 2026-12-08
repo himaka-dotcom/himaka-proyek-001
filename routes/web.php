@@ -7,10 +7,10 @@ use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RiwayatPesananController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Login Auth
@@ -19,7 +19,6 @@ Route::post('/login', [LoginController::class, 'authenticate'])->name('login.att
 
 // Publik
 Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')->middleware('throttle:10,1');
-Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
 
 // Admin: halaman operasional boleh dilihat semua staf
 Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group(function () {
@@ -58,6 +57,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
 // User
 Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });

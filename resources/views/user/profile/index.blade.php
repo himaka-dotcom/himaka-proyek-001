@@ -27,7 +27,7 @@
                     <div class="relative mb-4">
                         <div
                             class="w-24 h-24 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-headline-lg font-headline-lg ring-4 ring-primary-fixed/70">
-                            GP
+                            {{ collect(explode(' ', $user->name))->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('') }}
                         </div>
                         <span
                             class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-status-success text-on-primary flex items-center justify-center ring-2 ring-surface"
@@ -35,15 +35,15 @@
                             <span class="material-symbols-outlined text-[14px]">check</span>
                         </span>
                     </div>
-                    <h2 class="text-headline-md font-headline-md text-text-primary">Ghani Pratama</h2>
-                    <p class="text-body-md font-body-md text-text-secondary tabular-nums mt-0.5">NIM 21081020</p>
+                    <h2 class="text-headline-md font-headline-md text-text-primary">{{ $user->name }}</h2>
+                    <p class="text-body-md font-body-md text-text-secondary tabular-nums mt-0.5">NIM {{ $profile?->student_id ?? '—' }}</p>
                     <div
                         class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/10 text-status-success text-label-md font-label-md">
                         <span class="material-symbols-outlined text-[14px]">verified</span>
                         <span>Terverifikasi SSO Kampus</span>
                     </div>
                     <p class="text-body-md font-body-md text-text-secondary mt-4 pt-4 border-t border-border-subtle w-full">
-                        Teknik Informatika • Angkatan 2021
+                        {{ $profile?->major ?? 'Mahasiswa' }}
                     </p>
                     <button
                         class="mt-4 w-full h-11 px-6 rounded-full border border-border-subtle bg-surface text-text-primary text-label-lg font-label-lg hover:bg-surface-container-low transition-colors duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
@@ -64,8 +64,7 @@
                         <div class="bg-secondary-container rounded-2xl p-4 flex items-center justify-between">
                             <div>
                                 <p class="text-label-md font-label-md text-text-secondary">Total Pesanan</p>
-                                <p class="text-headline-lg font-headline-lg text-text-primary tabular-nums mt-0.5">4
-                                    Pesanan</p>
+                                <p class="text-headline-lg font-headline-lg text-text-primary tabular-nums mt-0.5">{{ $totalOrders }} Pesanan</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-surface/70 flex items-center justify-center text-text-primary">
                                 <span class="material-symbols-outlined text-[20px]">receipt_long</span>
@@ -75,8 +74,7 @@
                         <div class="bg-primary-fixed rounded-2xl p-4 flex items-center justify-between">
                             <div>
                                 <p class="text-label-md font-label-md text-text-secondary">Berkas Diambil</p>
-                                <p class="text-headline-lg font-headline-lg text-text-primary tabular-nums mt-0.5">2
-                                    Selesai</p>
+                                <p class="text-headline-lg font-headline-lg text-text-primary tabular-nums mt-0.5">{{ $pickedUpOrders }} Selesai</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-surface/70 flex items-center justify-center text-text-primary">
                                 <span class="material-symbols-outlined text-[20px]">inventory_2</span>
@@ -86,7 +84,7 @@
                         <div class="bg-surface-container rounded-2xl p-4 flex items-center justify-between">
                             <div>
                                 <p class="text-label-md font-label-md text-text-secondary">Status Akun</p>
-                                <p class="text-headline-lg font-headline-lg text-primary mt-0.5">Aktif</p>
+                                <p class="text-headline-lg font-headline-lg text-primary mt-0.5">{{ $profile?->is_active ? 'Aktif' : 'Nonaktif' }}</p>
                             </div>
                             <div class="w-10 h-10 rounded-full bg-surface/70 flex items-center justify-center text-primary">
                                 <span class="material-symbols-outlined text-[20px]">shield_person</span>
@@ -148,7 +146,7 @@
                                 Kampus</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="emailKampus" readonly type="email" value="ghani.pratama@univ.ac.id">
+                                id="emailKampus" readonly type="email" value="{{ $user->email }}">
                         </div>
                         <!-- Nomor WhatsApp Aktif -->
                         <div>
@@ -156,7 +154,7 @@
                                 WhatsApp Aktif</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="nomorWa" readonly type="tel" value="0812-8912-3456">
+                                id="nomorWa" readonly type="tel" value="{{ old('phone', $profile?->phone) }}">
                             <p class="text-label-md font-label-md text-text-secondary mt-1">Digunakan untuk notifikasi status
                                 &amp; pengambilan berkas praktikum.</p>
                         </div>
@@ -166,14 +164,14 @@
                                 / Kelompok Praktikum Default</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="kelasDefault" readonly type="text" value="TI-A • Kelompok 4">
+                                id="kelasDefault" readonly type="text" value="{{ old('class_name', $profile?->class_name) }}">
                         </div>
                         <!-- Fakultas -->
                         <div>
                             <label class="block text-label-md font-label-md text-text-secondary mb-1.5" for="fakultas">Fakultas</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="fakultas" readonly type="text" value="Fakultas Teknik">
+                                id="fakultas" readonly type="text" value="{{ old('faculty', $profile?->faculty) }}">
                         </div>
                         <!-- Submit Action -->
                         <div class="md:col-span-2 flex justify-end pt-2 hidden" id="saveProfileRow">
@@ -200,8 +198,7 @@
                                 <span
                                     class="px-2.5 py-0.5 rounded-full bg-status-success/10 text-status-success text-label-md font-label-md">Terhubung</span>
                             </div>
-                            <p class="text-body-sm font-body-sm text-text-secondary mt-1">SSO Terpadu Kampus aktif • Sesi login
-                                terakhir: Hari ini, 08:42 WIB</p>
+                            <p class="text-body-sm font-body-sm text-text-secondary mt-1">SSO Terpadu Kampus aktif • Sesi login terakhir: {{ $profile?->last_login_at?->format('d M Y, H:i') ?? 'Belum tercatat' }}</p>
                         </div>
                     </div>
                     <button

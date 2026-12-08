@@ -95,11 +95,34 @@ class StockAdminTest extends TestCase
         $this->assertSame(7, $movement->stock_after);
     }
 
-    public function test_tipe_mutasi_out_belum_didukung(): void
+      public function test_out_mengurangi_stok_dan_mencatat_mutasi_bertanda(): void
     {
-        $this->expectException(\RuntimeException::class);
+        $user = User::factory()->admin()->create();
+        $paper = $this->paper(['stock' => 10]);
 
-        app(StockAdmin::class)->adjust($this->paper(), StockMovementType::Out, 1, null, null);
+        $movement = app(StockAdmin::class)->adjust($paper, StockMovementType::Out, 4, 'Rusak tercecer', $user);
+
+        $this->assertSame(6, $paper->fresh()->stock);
+        $this->assertSame(StockMovementType::Out, $movement->type);
+        $this->assertSame(-4, $movement->quantity);
+        $this->assertSame(10, $movement->stock_before);
+        $this->assertSame(6, $movement->stock_after);
+        $this->assertSame($user->id, $movement->created_by);
+    }
+
+    public function test_out_dengan_stok_kurang_ditolak_dan_tidak_menulis_apa_pun(): void
+    {
+        $paper = $this->paper(['stock' => 2]);
+
+        try {
+            app(StockAdmin::class)->adjust($paper, StockMovementType::Out, 5, null, null);
+            $this->fail('Seharusnya melempar OrderRuleViolation.');
+        } catch (\App\Exceptions\OrderRuleViolation $e) {
+            // lanjut assert
+        }
+
+        $this->assertSame(2, $paper->fresh()->stock);
+        $this->assertDatabaseCount('stock_movements', 0);
     }
 
     private function paper(array $attributes = []): PaperType

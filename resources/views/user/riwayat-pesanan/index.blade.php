@@ -1,5 +1,5 @@
 @extends('layouts.user')
-@section('title', 'Riwayat Pesanan')
+@section('title', 'Riwayat Pesanan — HIMAKA Logistik')
 
 @section('description', 'Pantau status pesanan kertas praktikum, antrean loket pengambilan, dan verifikasi pembayaran di Sekretariat HIMAKA.')
 
@@ -26,7 +26,20 @@
                     <div class="flex flex-col max-w-2xl">
                         <h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">Riwayat
                             Pesanan</h1>
+                        <p class="font-body-md text-body-md text-text-secondary mt-1">Semua pesanan atas nama Anda.
+                            Tunjukkan kode tiket di bawah ini kepada petugas loket saat pengambilan berkas.</p>
+                        @if ($studentId)
+                            <p class="font-body-sm text-body-sm text-text-muted mt-1">Terkait dengan NIM
+                                <span class="font-code-num font-semibold text-text-secondary">{{ $studentId }}</span></p>
+                        @endif
                     </div>
+                    @auth
+                        <span
+                            class="inline-flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-border-subtle font-label-md text-label-md text-text-secondary">
+                            <span class="material-symbols-outlined text-[15px] text-primary">receipt_long</span>
+                            {{ $orders->count() }} Pesanan
+                        </span>
+                    @endauth
                 </div>
             </div>
 
@@ -36,14 +49,14 @@
                     <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-space-md">
                         <span class="material-symbols-outlined text-[48px] text-text-muted">receipt_long</span>
                     </div>
-                    <h2 class="font-headline-md text-headline-md text-text-primary mb-space-xs">Belum Ada Pesanan</h2>
+                    <h2 class="font-headline-md text-headline-md text-text-primary mb-space-xs">Belum ada pesanan</h2>
                     <p class="font-body-md text-body-md text-text-secondary max-w-md mb-space-lg">
-                        Anda belum memiliki riwayat pesanan. Mulai pesan kertas praktikum sekarang.
+                        Pesanan yang Anda buat akan tampil di sini beserta status cetak dan kode tiket COD-nya.
                     </p>
                     <a href="{{ route('detail-produk') }}"
                         class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-inverse-surface transition-colors shadow-sm">
                         <span class="material-symbols-outlined text-[18px]">shopping_cart</span>
-                        <span>Lihat Produk</span>
+                        <span>Pesan Sekarang</span>
                     </a>
                 </div>
             @else
@@ -67,6 +80,9 @@
                                                 {{ $order->created_at->translatedFormat('l, d F Y') }}
                                                 @if($order->pickupSession)
                                                     • {{ $order->pickupSession->name }}
+                                                @endif
+                                                @if($order->pickup_date)
+                                                    • Ambil {{ $order->pickup_date->format('d M Y') }}
                                                 @endif
                                             </span>
                                         </div>
@@ -99,7 +115,7 @@
                                                 </div>
                                                 <div class="min-w-0">
                                                     <h4 class="font-label-lg text-label-lg font-semibold text-text-primary truncate">
-                                                        {{ $item->paper_name }}
+                                                        {{ $item->paper_name ?? $item->paperType?->name ?? 'Item' }}
                                                     </h4>
                                                     <p class="font-body-sm text-body-sm text-text-secondary">
                                                         {{ $item->quantity }} {{ $item->unit }}
@@ -157,17 +173,33 @@
                                     </div>
                                 @endif
 
-                                <div class="flex justify-end pt-space-sm">
-                                    <button
-                                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors"
-                                        data-order-code="{{ $order->code }}"
-                                        data-qr-payload="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
-                                        onclick="toggleQRModal(true, this)"
-                                        type="button"
-                                    >
-                                        <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
-                                        Tampilkan QR
-                                    </button>
+                                @if ($order->status === \App\Enums\OrderStatus::Cancelled && $order->cancelled_reason)
+                                    <!-- Cancellation Reason -->
+                                    <div class="p-space-md rounded-2xl bg-error-container text-on-error-container">
+                                        <span class="font-label-sm text-label-sm block mb-1">Alasan pembatalan:</span>
+                                        <p class="font-body-sm text-body-sm">{{ $order->cancelled_reason }}</p>
+                                    </div>
+                                @endif
+
+                                <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm border-t border-border-subtle">
+                                    <p class="font-body-sm text-body-sm text-text-muted">Tunjukkan kode tiket &amp; NIM ke petugas loket.</p>
+                                    <div class="flex flex-wrap items-center gap-space-sm">
+                                        <a href="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
+                                            class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md font-semibold text-text-primary shadow-sm transition-colors hover:bg-surface-container-low">
+                                            <span class="material-symbols-outlined text-[16px]">ticket</span>
+                                            Lihat Tiket
+                                        </a>
+                                        <button
+                                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors"
+                                            data-order-code="{{ $order->code }}"
+                                            data-qr-payload="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
+                                            onclick="toggleQRModal(true, this)"
+                                            type="button"
+                                        >
+                                            <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+                                            Tampilkan QR
+                                        </button>
+                                    </div>
                                 </div>
                             </article>
                         @endforeach
@@ -177,4 +209,3 @@
         </div>
     </div>
 @endsection
-

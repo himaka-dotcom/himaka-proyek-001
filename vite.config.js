@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
@@ -8,11 +7,6 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/auth.css', 'resources/js/auth.js', 'resources/css/portal.css', 'resources/js/portal.js', 'resources/js/user/detail-produk.js'],
             refresh: true,
-            fonts: [
-                bunny('Plus Jakarta Sans', {
-                    weights: [400, 500, 600, 700, 800],
-                }),
-            ],
         }),
         tailwindcss(),
     ],

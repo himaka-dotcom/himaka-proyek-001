@@ -10,13 +10,6 @@
             {{-- Top Bar: Navigation Breadcrumb & Stepper Minimalist --}}
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-xl">
                 <div class="flex flex-col gap-1.5">
-                    <nav class="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
-                        <a class="hover:text-text-primary transition-colors" href="#">Beranda</a>
-                        <span class="material-symbols-outlined text-[12px] text-text-muted">chevron_right</span>
-                        <a class="hover:text-text-primary transition-colors" href="detail-produk">Detail Produk</a>
-                        <span class="material-symbols-outlined text-[12px] text-text-muted">chevron_right</span>
-                        <span class="text-primary font-semibold">Checkout Pesanan</span>
-                    </nav>
                     <div class="flex flex-wrap items-baseline gap-2.5 mt-0.5">
                         <h1 class="font-headline-lg text-text-primary tracking-tight font-bold">Penyelesaian Pembelian</h1>
                     </div>
@@ -70,7 +63,7 @@
                                     <span class="material-symbols-outlined text-[20px]">badge</span>
                                 </div>
                                 <div>
-                                    <h2 class="font-headline-sm text-text-primary font-bold">Identitas Praktikan</h2>
+                                    <h2 class="font-headline-sm text-text-primary font-bold">Biodata Pembeli</h2>
                                     <p class="font-body-sm text-text-secondary">Data terhubung dengan sistem presensi akademik
                                         laboratorium</p>
                                 </div>
@@ -105,7 +98,7 @@
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Program
-                                    Studi / Fakultas</label>
+                                    Studi</label>
                                 <div
                                     class="h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle flex items-center justify-between">
                                     <span
@@ -267,10 +260,9 @@
                                 </div>
                                 <div class="flex-1">
                                     <div class="flex items-center justify-between">
-                                        <span class="font-headline-sm text-text-primary font-semibold">Bayar Tunai di Loket (COD)</span>
+                                        <span class="font-headline-sm text-text-primary font-semibold">METODE PEMBAYARAN (COD)</span>
                                     </div>
-                                    <p class="font-body-sm text-text-secondary mt-1">Bayar langsung dengan uang pas saat
-                                        mengambil berkas fisik di meja loket Sekretariat HIMAKA D.507.</p>
+                                    <p class="font-body-sm text-text-secondary mt-1">Biar prosesnya makin cepat, mohon siapkan uang pas ya saat kamu mengambil berkas di Sekretariat HIMAKA D.507. Sampai ketemu di sekretariat</p>
                                 </div>
                             </label>
                         </div>

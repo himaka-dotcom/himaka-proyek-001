@@ -60,17 +60,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm border-b border-border-subtle">
                                     <div class="flex items-center gap-space-sm">
                                         <div class="w-10 h-10 rounded-2xl {{ $order->status === \App\Enums\OrderStatus::Ready ? 'bg-primary-fixed text-primary' : ($order->status === \App\Enums\OrderStatus::Ordered ? 'bg-status-pending-bg text-status-pending' : ($order->status === \App\Enums\OrderStatus::PickedUp ? 'bg-status-success-bg text-status-success' : 'bg-surface-container-low text-text-secondary')) }} flex items-center justify-center">
-                                            <span class="material-symbols-outlined text-[20px]">
-                                                @if ($order->status === \App\Enums\OrderStatus::Ready)
-                                                    inventory_2
-                                                @elseif ($order->status === \App\Enums\OrderStatus::Ordered || $order->status === \App\Enums\OrderStatus::Printed)
-                                                    print
-                                                @elseif ($order->status === \App\Enums\OrderStatus::PickedUp)
-                                                    check_circle
-                                                @else
-                                                    cancel
-                                                @endif
-                                            </span>
+                                            <span class="material-symbols-outlined text-[20px]">{{ $order->status->icon() }}</span>
                                         </div>
                                         <div>
                                             <span

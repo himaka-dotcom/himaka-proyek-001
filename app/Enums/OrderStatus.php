@@ -20,4 +20,14 @@ enum OrderStatus: string
             self::Cancelled => 'Dibatalkan',
         };
     }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Ordered, self::Printed => 'print',
+            self::Ready => 'inventory_2',
+            self::PickedUp => 'check_circle',
+            self::Cancelled => 'cancel',
+        };
+    }
 }

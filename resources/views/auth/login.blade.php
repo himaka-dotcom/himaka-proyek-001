@@ -110,6 +110,6 @@
     </main>
 
     <footer class="relative z-10 w-full py-6 px-4 text-center text-slate-400 text-xs">
-        © 2025 HIMAKA — Himpunan Mahasiswa Teknik Informatika. All rights reserved.
+        © 2026 HIMAKA — Himpunan Mahasiswa Teknik Informatika. All rights reserved.
     </footer>
 @endsection

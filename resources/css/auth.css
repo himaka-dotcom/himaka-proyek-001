@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-    --font-body-md: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-    --font-headline-md: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-headline: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-body-md: var(--font-body);
+    --font-headline-md: var(--font-headline);
 
     --spacing-margin: 1rem;
     --spacing-margin-tablet: 2rem;

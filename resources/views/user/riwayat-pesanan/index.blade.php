@@ -12,9 +12,9 @@
             <div class="flex flex-col gap-space-md">
                 <!-- Breadcrumb -->
                 <nav class="flex items-center gap-space-xs text-text-secondary font-body-sm text-body-sm">
-                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('home') }}">
-                        <span class="material-symbols-outlined text-[16px]">home</span>
-                        Beranda
+                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('detail-produk') }}">
+                        <span class="material-symbols-outlined text-[16px]">box</span>
+                       Produk
                     </a>
                     <span class="material-symbols-outlined text-[14px] text-text-muted">chevron_right</span>
                     <span class="text-text-primary font-label-md">Riwayat Pesanan</span>
@@ -175,4 +175,5 @@
             @endif
         </div>
     </div>
+@endsection
 

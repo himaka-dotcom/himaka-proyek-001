@@ -1,3 +1,9 @@
+@php
+    $qrOrder = $order ?? null;
+    $qrPayload = $qrOrder
+        ? route('orders.lookup', ['code' => $qrOrder->code, 'student_id' => $qrOrder->student_id])
+        : '';
+@endphp
                 <!-- Interactive Toast Notification Placeholder -->
                 <div
                     class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"
@@ -24,7 +30,7 @@
                     id="qr-modal"
                 >
                     <div
-                        class="relative w-full max-w-sm bg-surface-card rounded-2xl p-6 shadow-2xl flex flex-col items-center text-center"
+                        class="relative w-full max-w-sm max-h-[90vh] overflow-y-auto bg-surface-card rounded-2xl p-6 shadow-2xl flex flex-col items-center text-center"
                     >
                         <button
                             aria-label="Tutup modal"
@@ -41,7 +47,7 @@
                             <span
                                 class="w-1.5 h-1.5 rounded-full bg-status-success animate-ping"
                             ></span>
-                            Valid untuk Loket PKM Lt. 2
+                            Valid untuk Loket Sekretariat HIMAKA • Gedung F Lt. 5 (D.507)
                         </span>
                         <h3
                             class="font-headline-md text-headline-md text-text-primary mb-1"
@@ -57,6 +63,8 @@
                         <!-- SVG QR Code Visual Representation -->
                         <div
                             class="p-4 bg-white rounded-xl shadow-inner mb-4 flex items-center justify-center"
+                            data-qr-payload="{{ $qrPayload }}"
+                            id="qr-code"
                         >
                             <svg
                                 class="w-48 h-48 text-text-primary"
@@ -163,12 +171,30 @@
                         >
                             <span
                                 class="font-body-sm text-body-sm text-text-secondary block"
-                                >Kode Verifikasi Loket:</span
+                                >Kode Pesanan:</span
                             >
                             <span
                                 class="font-code-num text-headline-sm text-primary-container tracking-wider font-bold"
-                                >#PRK-2024-0039</span
+                                id="qr-order-code"
+                                >{{ $qrOrder?->code ?? '#PRK-2024-0039' }}</span
                             >
+                            @if ($qrOrder)
+                                <div
+                                    class="mt-2 pt-2 border-t border-border-subtle flex items-center justify-between gap-3 font-body-sm text-body-sm text-text-secondary"
+                                >
+                                    <span>NIM</span>
+                                    <span class="font-code-num text-text-primary">{{ $qrOrder->student_id }}</span>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between gap-3 font-body-sm text-body-sm text-text-secondary"
+                                >
+                                    <span>Jadwal</span>
+                                    <span class="text-right text-text-primary">
+                                        {{ $qrOrder->pickup_date?->translatedFormat('d M Y') }}
+                                        {{ $qrOrder->pickupSession?->time_range ?? strtoupper($qrOrder->pickup_session ?? '') }}
+                                    </span>
+                                </div>
+                            @endif
                         </div>
                         <button
                             class="w-full py-2.5 px-6 rounded-full bg-text-primary text-surface font-label-lg text-label-lg hover:bg-neutral-800 transition-colors"

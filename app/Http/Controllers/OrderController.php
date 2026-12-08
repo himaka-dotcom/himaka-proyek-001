@@ -26,7 +26,8 @@ class OrderController extends Controller
                 'code' => $order->code,
                 'student_id' => $order->student_id,
             ])
-            ->with('status', "Pesanan {$order->code} berhasil dibuat.");
+            ->with('status', "Pesanan {$order->code} berhasil dibuat.")
+            ->with('order_created', true);
     }
 
     public function lookup(LookupOrderRequest $request): View
@@ -58,7 +59,6 @@ class OrderController extends Controller
     public function markPaid(Order $order, OrderAdmin $admin): RedirectResponse
     {
         $admin->markPaid($order);
-
         return back()->with('status', 'Pesanan ditandai lunas.');
     }
 

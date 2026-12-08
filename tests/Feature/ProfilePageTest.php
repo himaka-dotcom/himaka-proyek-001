@@ -154,4 +154,17 @@ class ProfilePageTest extends TestCase
 
         $this->assertSame('asli@univ.ac.id', $user->refresh()->email);
     }
+
+    public function test_form_menampilkan_identitas_user_yang_login(): void
+    {
+        $user = User::factory()->create(['name' => 'Nama Uji']);
+        $user->profile()->create(['student_id' => '99999999']);
+
+        $this->actingAs($user)
+            ->get(route('profile'))
+            ->assertSee('Nama Uji')
+            ->assertSee('99999999')
+            ->assertDontSee('Ghani Pratama')
+            ->assertDontSee('21081020');
+    }
 }

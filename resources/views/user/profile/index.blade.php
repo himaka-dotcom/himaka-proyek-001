@@ -122,7 +122,7 @@
                             <div class="relative">
                                 <input
                                     class="w-full h-11 px-4 pr-10 rounded-xl bg-surface-container-low border border-border-subtle text-body-lg font-body-lg text-text-secondary cursor-not-allowed"
-                                    disabled id="namaLengkap" type="text" value="Ghani Pratama">
+                                    disabled id="namaLengkap" type="text" value="{{ $user->name }}">
                                 <span
                                     class="material-symbols-outlined text-[18px] text-text-muted absolute right-3.5 top-1/2 -translate-y-1/2"
                                     title="Terkunci oleh SSO Kampus">lock</span>
@@ -135,7 +135,7 @@
                             <div class="relative">
                                 <input
                                     class="w-full h-11 px-4 pr-10 rounded-xl bg-surface-container-low border border-border-subtle text-body-lg font-body-lg text-text-secondary tabular-nums cursor-not-allowed"
-                                    disabled id="nimMahasiswa" type="text" value="21081020">
+                                    disabled id="nimMahasiswa" type="text" value="{{ $profile?->student_id ?? '—' }}">
                                 <span
                                     class="material-symbols-outlined text-[18px] text-text-muted absolute right-3.5 top-1/2 -translate-y-1/2"
                                     title="Terkunci oleh SSO Kampus">lock</span>

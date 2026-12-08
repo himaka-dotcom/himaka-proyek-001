@@ -12,11 +12,21 @@ class UpdateOrderStatusRequest extends FormRequest
     {
         return $this->user()?->canAccessAdmin() ?? false;
     }
-
-    public function rules(): array
+public function rules(): array
     {
+        $cancelling = $this->input('status') === \App\Enums\OrderStatus::Cancelled->value;
+
         return [
             'status' => ['required', Rule::enum(OrderStatus::class)],
-        ];
+            'cancelled_reason' => [
+                'nullable',
+                'string',
+                'max:1000',
+                // wajib hanya saat membatalkan; string kosong sudah jadi null
+                // oleh middleware ConvertEmptyStringsToNull
+                Rule::requiredIf($cancelling),
+                'min:3',
+            ],
+        ];  
     }
 }

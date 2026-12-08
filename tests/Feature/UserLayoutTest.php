@@ -13,6 +13,7 @@ class UserLayoutTest extends TestCase
 
     public function test_user_page_uses_separate_user_header_and_footer(): void
     {
+        $this->withoutVite();
         $this->seed(PaperTypeSeeder::class);
         $response = $this->get('/detail-produk');
 
@@ -29,8 +30,9 @@ class UserLayoutTest extends TestCase
         $response->assertDontSee('Sistem Operasional Aktif');
     }
 
-    public function test_user_detail_product_page_renders_template_content(): void
+        public function test_user_detail_product_page_renders_template_content(): void
     {
+        $this->withoutVite();
         $this->seed([PaperTypeSeeder::class, PickupSessionSeeder::class]);
         $response = $this->get('/detail-produk');
 

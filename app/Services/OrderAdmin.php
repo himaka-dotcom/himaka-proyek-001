@@ -3,9 +3,14 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentRecordStatus;
 use App\Enums\PaymentStatus;
 use App\Exceptions\OrderRuleViolation;
 use App\Models\Order;
+use App\Models\OrderPayment;
+use App\Models\OrderStatusHistory;
+use App\Models\User;
 use DateTimeImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +29,14 @@ class OrderAdmin
 
     /** Status yang masih boleh dilunasi (sebelum serah terima). */
     private const PAYABLE = ['ordered', 'printed', 'ready'];
+
+    /** Kolom timestamp yang wajib terisi saat memasuki status tertentu. */
+    private const STAMPS = [
+        'printed' => 'printed_at',
+        'ready' => 'ready_at',
+        'picked_up' => 'picked_up_at',
+        'cancelled' => 'cancelled_at',
+    ];
 
     /** D1 */
     public function countByStatus(): array
@@ -83,19 +96,19 @@ class OrderAdmin
     }
 
     /**
-     * Nilai kosong -> null (tanpa filter). Nilai ngawur -> exception,
-     * bukan diabaikan diam-diam seperti tryFrom() sebelumnya.
+     * D3 + (baru) audit trail: setiap transisi menulis stempel waktu tahap
+     * (printed_at/ready_at/picked_up_at/cancelled_at), kolom updated_by,
+     * dan satu baris order_status_histories.
      *
-     * @template T of \BackedEnum
-     *
-     * @param  class-string<T>  $enum
-     * @return T|null
+     * @param  string|null  $reason  wajib diisi saat $new === Cancelled
      */
-
-    /** D3 — ganti method lama */
-    public function updateStatus(Order $order, OrderStatus $new): Order
-    {
-        return DB::transaction(function () use ($order, $new) {
+    public function updateStatus(
+        Order $order,
+        OrderStatus $new,
+        ?User $actor = null,
+        ?string $reason = null
+    ): Order {
+        return DB::transaction(function () use ($order, $new, $actor, $reason) {
             $fresh = Order::query()->lockForUpdate()->findOrFail($order->getKey());
             $current = $fresh->status;
 
@@ -119,16 +132,48 @@ class OrderAdmin
                 );
             }
 
-            $fresh->update(['status' => $new]);
+            $reason = $reason !== null ? trim($reason) : null;
+
+            if ($new === OrderStatus::Cancelled && ($reason === null || $reason === '')) {
+                throw new OrderRuleViolation('Alasan pembatalan wajib diisi.');
+            }
+
+            $payload = [
+                'status' => $new,
+                'updated_by' => $actor?->getKey(),
+            ];
+
+            // Stempel waktu tahap: hanya sekali, tidak ditimpa saat transisi ulang.
+            $stamp = self::STAMPS[$new->value] ?? null;
+
+            if ($stamp !== null && $fresh->getAttribute($stamp) === null) {
+                $payload[$stamp] = now();
+            }
+
+            if ($new === OrderStatus::Cancelled) {
+                $payload['cancelled_reason'] = $reason;
+            }
+
+            // Deduksi stok tepat saat pesanan selesai dicetak (printed -> ready).
+            if ($new === OrderStatus::Ready) {
+                app(StockAdmin::class)->consumeForOrder($fresh, $actor);
+            }
+
+            $fresh->update($payload);
+
+            $this->recordHistory($fresh, $current, $new, $actor, $this->defaultNote($new));
 
             return $fresh;
         });
     }
 
-    /** D3 — ganti method lama */
-    public function markPaid(Order $order): Order
-    {
-        return DB::transaction(function () use ($order) {
+    /** D3 — pelunasan mencatat paid_at + payment_method + ledger order_payments. */
+    public function markPaid(
+        Order $order,
+        ?User $actor = null,
+        ?PaymentMethod $method = null
+    ): Order {
+        return DB::transaction(function () use ($order, $actor, $method) {
             $fresh = Order::query()->lockForUpdate()->findOrFail($order->getKey());
 
             if ($fresh->status === OrderStatus::Cancelled) {
@@ -145,16 +190,35 @@ class OrderAdmin
                 );
             }
 
-            $fresh->update(['payment_status' => PaymentStatus::Paid]);
+            $method ??= $fresh->payment_method ?? PaymentMethod::Cash;
+            $at = $fresh->paid_at ?? now();
+
+            $fresh->update([
+                'payment_status' => PaymentStatus::Paid,
+                'payment_method' => $method,
+                'paid_at' => $at,
+                'updated_by' => $actor?->getKey(),
+            ]);
+
+            $this->recordPayment(
+                $fresh,
+                $method,
+                (float) $fresh->total_amount,
+                $actor,
+                'Pelunasan via '.$method->label().'.'
+            );
 
             return $fresh;
         });
     }
 
-    /** D3 — method BARU (tidak menggantikan apa pun) */
-    public function handover(Order $order, bool $collectCash = true): Order
+    /**
+     * D3 — serah terima atomic: status -> picked_up + picked_up_at.
+     * Bila belum lunas dan $collectCash, tunai COD ikut dicatat (paid + ledger).
+     */
+    public function handover(Order $order, bool $collectCash = true, ?User $actor = null): Order
     {
-        return DB::transaction(function () use ($order, $collectCash) {
+        return DB::transaction(function () use ($order, $collectCash, $actor) {
             $fresh = Order::query()->lockForUpdate()->findOrFail($order->getKey());
 
             if ($fresh->status !== OrderStatus::Ready) {
@@ -171,13 +235,85 @@ class OrderAdmin
                 );
             }
 
-            $fresh->update([
+            $payload = [
                 'status' => OrderStatus::PickedUp,
-                'payment_status' => PaymentStatus::Paid,
-            ]);
+                'picked_up_at' => $fresh->picked_up_at ?? now(),
+                'updated_by' => $actor?->getKey(),
+            ];
+
+            if ($unpaid) {
+                $method = $fresh->payment_method ?? PaymentMethod::Cash;
+                $payload['payment_status'] = PaymentStatus::Paid;
+                $payload['payment_method'] = $method;
+                $payload['paid_at'] = $fresh->paid_at ?? now();
+
+                $this->recordPayment(
+                    $fresh,
+                    $method,
+                    (float) $fresh->total_amount,
+                    $actor,
+                    'Pelunasan tunai saat serah terima (COD).'
+                );
+            }
+
+            $fresh->update($payload);
+
+            $this->recordHistory(
+                $fresh,
+                OrderStatus::Ready,
+                OrderStatus::PickedUp,
+                $actor,
+                'Berkas diserahkan kepada mahasiswa.'
+            );
 
             return $fresh;
         });
+    }
+
+    /** Ledger pembayaran: satu baris per pelunasan (untuk keuangan & panel detail). */
+    private function recordPayment(
+        Order $order,
+        PaymentMethod $method,
+        float $amount,
+        ?User $actor,
+        ?string $note = null
+    ): OrderPayment {
+        return $order->payments()->create([
+            'method' => $method,
+            'status' => PaymentRecordStatus::Paid,
+            'amount' => round($amount, 2),
+            'reference' => 'PAY-'.$order->code.'-'.now()->format('ymdHis'),
+            'paid_at' => now(),
+            'received_by' => $actor?->getKey(),
+            'notes' => $note,
+        ]);
+    }
+
+    /** Jejak perubahan status yang dibaca panel detail (statusHistories). */
+    private function recordHistory(
+        Order $order,
+        ?OrderStatus $from,
+        OrderStatus $to,
+        ?User $actor,
+        ?string $note = null
+    ): OrderStatusHistory {
+        return $order->statusHistories()->create([
+            'from_status' => $from?->value,
+            'to_status' => $to->value,
+            'note' => $note,
+            'changed_by' => $actor?->getKey(),
+        ]);
+    }
+
+    private function defaultNote(OrderStatus $to): string
+    {
+        return match ($to) {
+            OrderStatus::Printed => 'Berkas masuk antrean cetak & jilid.',
+            OrderStatus::Ready => 'Selesai dicetak, siap diambil di loket.',
+            OrderStatus::PickedUp => 'Berkas diserahkan kepada mahasiswa.',
+            OrderStatus::Cancelled => 'Pesanan dibatalkan petugas.',
+            default => 'Status pesanan diperbarui petugas.',
+        };
     }
 
     /**

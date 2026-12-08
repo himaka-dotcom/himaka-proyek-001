@@ -42,7 +42,7 @@ class CreateOrder
         for ($attempt = 1; $attempt <= self::MAX_CODE_ATTEMPTS; $attempt++) {
             try {
 
-                return DB::transaction(function () use ($data, $items, $types, $session) {
+            return DB::transaction(function () use ($data, $items, $types, $session) {
                     $order = Order::create([
                         'user_id' => $data['user_id'] ?? null,
                         'code' => $this->generateCode(),
@@ -60,9 +60,14 @@ class CreateOrder
                         'notes' => $data['notes'] ?? null,
                         'total_amount' => 0,
                         'created_by' => $data['created_by'] ?? null,
-                        'created_by' => $data['created_by'] ?? null,
                     ]);
-
+                    // Riwayat awal: pesanan baru masuk antrean (setelah order ada id).
+                    $order->statusHistories()->create([
+                        'from_status' => null,
+                        'to_status' => OrderStatus::Ordered->value,
+                        'note' => 'Pesanan dibuat dari checkout.',
+                        'changed_by' => $data['created_by'] ?? null,
+                    ]);
                     $total = 0.0;
 
                     foreach ($items as $item) {

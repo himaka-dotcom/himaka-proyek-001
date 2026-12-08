@@ -58,6 +58,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 // User
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });

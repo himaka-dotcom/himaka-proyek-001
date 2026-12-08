@@ -123,4 +123,35 @@ class ProfilePageTest extends TestCase
             ->assertSee('&lt;b&gt;Ghani&lt;/b&gt;', false)
             ->assertDontSee('<b>Ghani</b>', false);
     }
+
+    public function test_guest_tidak_dapat_mengubah_profil(): void
+    {
+        $this->patch(route('profile.update'), ['phone' => '081200000000'])
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_simpan_profil_membuat_baris_profil_bila_belum_ada(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['phone' => '081200000001'])
+            ->assertRedirect(route('profile'));
+
+        $this->assertDatabaseHas('user_profiles', [
+            'user_id' => $user->id,
+            'phone' => '081200000001',
+        ]);
+    }
+
+    public function test_email_tidak_dapat_diubah_dari_form_profil(): void
+    {
+        $user = User::factory()->create(['email' => 'asli@univ.ac.id']);
+        $user->profile()->create([]);
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['email' => 'palsu@univ.ac.id']);
+
+        $this->assertSame('asli@univ.ac.id', $user->refresh()->email);
+    }
 }

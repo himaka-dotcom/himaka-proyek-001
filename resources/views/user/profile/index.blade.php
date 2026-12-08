@@ -111,8 +111,10 @@
                             <span id="editBtnText">Edit Profil</span>
                         </button>
                     </div>
-                    <form class="grid grid-cols-1 md:grid-cols-2 gap-4" id="profileForm"
-                        onsubmit="handleSaveProfile(event)">
+                    <form class="grid grid-cols-1 md:grid-cols-2 gap-4" id="profileForm" method="POST"
+                        action="{{ route('profile.update') }}">
+                        @csrf
+                        @method('PATCH')
                         <!-- Nama Lengkap (Locked SSO) -->
                         <div>
                             <label class="block text-label-md font-label-md text-text-secondary mb-1.5" for="namaLengkap">Nama
@@ -145,8 +147,9 @@
                             <label class="block text-label-md font-label-md text-text-secondary mb-1.5" for="emailKampus">Email
                                 Kampus</label>
                             <input
-                                class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
+                                class="w-full h-11 px-4 rounded-xl bg-surface-container-low border border-border-subtle text-body-lg font-body-lg text-text-secondary cursor-not-allowed"
                                 id="emailKampus" readonly type="email" value="{{ $user->email }}">
+                            <p class="text-label-md font-label-md text-text-muted mt-1">Terkunci SSO Kampus</p>
                         </div>
                         <!-- Nomor WhatsApp Aktif -->
                         <div>
@@ -154,9 +157,12 @@
                                 WhatsApp Aktif</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="nomorWa" readonly type="tel" value="{{ old('phone', $profile?->phone) }}">
+                                id="nomorWa" name="phone" readonly type="tel" value="{{ old('phone', $profile?->phone) }}">
                             <p class="text-label-md font-label-md text-text-secondary mt-1">Digunakan untuk notifikasi status
                                 &amp; pengambilan berkas praktikum.</p>
+                            @error('phone')
+                                <p class="text-label-md font-label-md text-error mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <!-- Kelas / Kelompok Praktikum Default -->
                         <div>
@@ -164,14 +170,20 @@
                                 / Kelompok Praktikum Default</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="kelasDefault" readonly type="text" value="{{ old('class_name', $profile?->class_name) }}">
+                                id="kelasDefault" name="class_name" readonly type="text" value="{{ old('class_name', $profile?->class_name) }}">
+                            @error('class_name')
+                                <p class="text-label-md font-label-md text-error mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <!-- Fakultas -->
                         <div>
                             <label class="block text-label-md font-label-md text-text-secondary mb-1.5" for="fakultas">Fakultas</label>
                             <input
                                 class="editable-field w-full h-11 px-4 rounded-xl bg-surface border border-border-subtle text-body-lg font-body-lg text-text-primary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed transition-all"
-                                id="fakultas" readonly type="text" value="{{ old('faculty', $profile?->faculty) }}">
+                                id="fakultas" name="faculty" readonly type="text" value="{{ old('faculty', $profile?->faculty) }}">
+                            @error('faculty')
+                                <p class="text-label-md font-label-md text-error mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <!-- Submit Action -->
                         <div class="md:col-span-2 flex justify-end pt-2 hidden" id="saveProfileRow">
@@ -201,12 +213,14 @@
                             <p class="text-body-sm font-body-sm text-text-secondary mt-1">SSO Terpadu Kampus aktif • Sesi login terakhir: {{ $profile?->last_login_at?->format('d M Y, H:i') ?? 'Belum tercatat' }}</p>
                         </div>
                     </div>
-                    <button
-                        class="h-11 px-5 rounded-full border border-border-subtle bg-surface text-text-primary hover:bg-surface-container-low text-label-lg font-label-lg transition-colors duration-200 flex items-center justify-center gap-2 shrink-0 active:scale-[0.98]"
-                        onclick="showToast('Anda telah keluar dari sesi SSO HIMAKA Store.')" type="button">
-                        <span class="material-symbols-outlined text-[18px]">logout</span>
-                        <span>Keluar dari Akun</span>
-                    </button>
+                    <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                        @csrf
+                        <button type="submit"
+                            class="h-11 px-5 rounded-full border border-border-subtle bg-surface text-text-primary hover:bg-surface-container-low text-label-lg font-label-lg transition-colors duration-200 flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <span class="material-symbols-outlined text-[18px]">logout</span>
+                            <span>Keluar dari Akun</span>
+                        </button>
+                    </form>
                 </section>
             </div>
         </div>
@@ -244,14 +258,14 @@
             }
         };
 
-        window.handleSaveProfile = function (event) {
-            event.preventDefault();
-
-            if (isEditingProfile) {
+        document.addEventListener('DOMContentLoaded', function () {
+            @if ($errors->any())
                 window.toggleEditMode();
-            }
+            @endif
 
-            window.showToast('Informasi profil dan kontak berhasil disimpan.');
-        };
+            @if (session('status'))
+                window.showToast(@json(session('status')));
+            @endif
+        });
     </script>
 @endpush

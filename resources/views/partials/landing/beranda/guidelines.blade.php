@@ -15,7 +15,7 @@
                         <h2
                             class="font-headline-lg text-headline-lg text-text-primary"
                         >
-                            Ketentuan &amp; Tata Tertib Pengambilan di Loket COD
+                            Ketentuan &amp; Tata Tertib Pengambilan di Sekretariat Himaka
                         </h2>
                         <p
                             class="font-body-md text-body-md text-text-secondary mt-1"
@@ -91,7 +91,7 @@
                                     class="font-body-md text-body-md text-text-secondary"
                                 >
                                     Teman satu kelompok praktikum atau ketua
-                                    tingkat/kos boleh mewakilkan pengambilan,
+                                    kelas boleh mewakilkan pengambilan,
                                     dengan syarat menunjukkan screenshot E-Tiket
                                     QR Code asli mahasiswa bersangkutan pada
                                     saat konfirmasi loket.
@@ -160,11 +160,9 @@
                                 <p
                                     class="font-body-md text-body-md text-text-secondary"
                                 >
-                                    Harap periksa kelengkapan jumlah halaman
-                                    lembar kerja, kejernihan cetakan, dan
-                                    kerapian jilid kawat spiral sebelum
-                                    meninggalkan loket kasir. Kerusakan cetak
-                                    akan diganti baru gratis seketika.
+                                    Harap periksa kelengkapan jumlah lembar sesuai paket yang dipesan dan kondisi
+                                    kertas (tidak sobek, kusut, atau terlipat) sebelum meninggalkan Sekretariat
+                                    HIMAKA. Kertas yang rusak atau kurang akan diganti baru gratis seketika.
                                 </p>
                             </div>
                         </div>
@@ -186,12 +184,11 @@
                             Loket inventaris
                             <span
                                 class="underline decoration-primary-container/40"
-                                >tidak melayani pencetakan dadakan di
-                                tempat</span
+                                >melayani pemesanan langsung</span
                             >
-                            saat jam praktikum berlangsung. Seluruh pesanan
-                            wajib masuk melalui formulir web HIMATIF minimal H-1
-                            praktikum untuk menjamin alokasi stok kertas.
+                            melalui admin atau petugas di sekretariat. Kamu
+                            tidak perlu mengisi formulir web, cukup datang dan
+                            sebutkan paket kertas yang dibutuhkan.
                         </div>
                     </div>
                 </section>

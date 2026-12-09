@@ -26,7 +26,7 @@
                             >
                                 Hindari antre fotokopian di luar kampus yang
                                 memakan waktu. Masukkan pesanan sekarang, berkas
-                                langsung disiapkan petugas divisi logistik.
+                                langsung disiapkan petugas sekretariat Himaka   .
                             </p>
                         </div>
                         <div
@@ -34,7 +34,7 @@
                         >
                             <a
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all active:scale-95 shadow-md"
-                                href="#katalog"
+                                href="{{ route('login') }}"
                             >
                                 <span>Mulai Buat Pesanan</span>
                                 <span
@@ -44,16 +44,16 @@
                             </a>
                             <a
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-neutral-800 text-on-primary border border-neutral-700 font-label-lg text-label-lg hover:bg-neutral-700 transition-all"
-                                href="https://wa.me/"
-                                rel="noopener noreferrer"
-                                target="_blank"
+                             href="https://wa.me/6289654115394?text=Halo%20Admin%20HIMAKA,%20saya%20ingin%20bertanya%20tentang%20pemesanan%20kertas%20praktikum"
+                            rel="noopener noreferrer"
+                            target="_blank"
                             >
-                                <span
-                                    class="material-symbols-outlined text-[18px]"
-                                    >chat</span
-                                >
-                                <span>Tanya Admin WhatsApp</span>
-                            </a>
+                            <span   span
+                         class="material-symbols-outlined text-[18px]"
+                        >chat</span
+                            >   
+                         <span>Tanya Admin WhatsApp</span>
+                        </a>
                         </div>
                     </div>
                 </section>

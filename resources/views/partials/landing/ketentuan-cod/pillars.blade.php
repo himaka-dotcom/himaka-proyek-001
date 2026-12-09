@@ -36,7 +36,7 @@
                                     <span class="font-code-num text-code-num px-3 py-1 rounded-full bg-surface-container-low text-text-primary font-bold" >STEP 02</span> 
                                     <span class="material-symbols-outlined text-primary text-[28px]">qr_code_2</span>
                                 </div>
-                                <h3 class="font-headline-md text-headline-md text-text-primary mb-3" >Validasi Barcode / Kode Tiket #PRK
+                                <h3 class="font-headline-md text-headline-md text-text-primary mb-3" >Validasi Barcode / Kode Tiket #HMK
                                 </h3>
                                 <p class="font-body-md text-body-md text-text-secondary leading-relaxed mb-6">
                                     Setiap mahasiswa wajib menunjukkan QR Code pemesanan kepada petugas untuk proses verifikasi. Apabila QR Code tidak dapat ditunjukkan, mahasiswa dapat menyebutkan 4 digit terakhir nomor pesanan.
@@ -123,8 +123,7 @@
                                 >
                                 <span
                                     class="font-body-sm text-body-sm text-text-primary font-medium"
-                                    >Buku BAST kolektif disediakan di Loket Meja
-                                    2 HIMATIF.</span
+                                    >Buku BAST kolektif disediakan di Sekretariat Himaka.</span
                                 >
                             </div>
                         </div>

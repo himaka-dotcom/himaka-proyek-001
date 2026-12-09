@@ -72,10 +72,8 @@
                                 <p
                                     class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                 >
-                                    Mahasiswa login dengan NIM, pilih mata
-                                    kuliah (Jarkom, PBO, Fisika Dasar, dll.),
-                                    pilih variasi kertas (HVS 80 GSM, MM Block),
-                                    serta jenis penjilidan spiral.
+                                    Mahasiswa login dengan NIM, lalu pilih paket kertas praktikum yang
+                                    dibutuhkan: isi 100 lembar, 1 rim, atau 1 box.
                                 </p>
                                 <div
                                     class="mt-space-md pt-space-sm border-t border-border-subtle text-text-muted font-body-sm text-body-sm flex items-center gap-1"
@@ -115,7 +113,7 @@
                                     berformat QR Code &amp; ID unik
                                     <span
                                         class="font-code-num text-primary font-semibold"
-                                        >#PRK-XXXX</span
+                                        >#HMK-XXXX</span
                                     >
                                     lengkap rincian estimasi tagihan COD yang
                                     wajib disiapkan.
@@ -154,10 +152,8 @@
                                 <p
                                     class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                 >
-                                    Divisi Logistik memproses pencetakan mesin
-                                    Konica Minolta Bizhub, menjilid mika rapi,
-                                    dan menyusunnya pada baki nomor loket
-                                    teratur sesuai jadwal praktikum.
+                                    Pesananmu langsung kami siapkan dan kemas dengan rapi, lalu kami taruh di baki
+                                    loket sesuai jadwal praktikum.
                                 </p>
                                 <div
                                     class="mt-space-md pt-space-sm border-t border-border-subtle text-text-muted font-body-sm text-body-sm flex items-center gap-1"
@@ -193,10 +189,9 @@
                                 <p
                                     class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                 >
-                                    Kunjungi loket PKM Lantai 2, tunjukkan QR
-                                    Code pada petugas, lakukan pembayaran tunai
-                                    pas, dan terima berkas praktikum yang siap
-                                    digunakan di kelas/lab.
+                                    Kunjungi Sekretariat HIMAKA Lantai 5, tunjukkan QR Code pada petugas, lakukan
+                                    pembayaran tunai pas, dan terima kertas praktikum yang siap digunakan di
+                                    kelas/lab.
                                 </p>
                                 <div
                                     class="mt-space-md pt-space-sm border-t border-border-subtle text-text-muted font-body-sm text-body-sm flex items-center gap-1"
@@ -267,7 +262,7 @@
                                         <p
                                             class="font-code-num text-code-num text-primary-container font-bold tracking-wide"
                                         >
-                                            #PRK-2409-JARKOM
+                                            #HMK-458793
                                         </p>
                                     </div>
                                 </div>

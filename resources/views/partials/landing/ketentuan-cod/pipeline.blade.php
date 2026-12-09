@@ -11,13 +11,13 @@
                             <h2
                                 class="font-headline-lg text-headline-lg text-text-primary mt-1"
                             >
-                                3 Menit di Meja Loket Kasir
+                                3 Menit di Meja Kasir
                             </h2>
                             <p
                                 class="font-body-md text-body-md text-text-secondary mt-2"
                             >
                                 Ikuti urutan prosedural berikut ketika Anda
-                                memasuki area Sekretariat HIMATIF untuk
+                                memasuki area Sekretariat HIMAKA untuk
                                 memastikan kelancaran seluruh mahasiswa antre.
                             </p>
                         </div>
@@ -46,7 +46,7 @@
                                             class="material-symbols-outlined text-[20px]"
                                             >badge</span
                                         >
-                                        <span>Tunjukkan Tiket #PRK</span>
+                                        <span>Tunjukkan Tiket #HMK</span>
                                     </div>
                                     <p
                                         class="font-body-sm text-body-sm text-text-secondary leading-relaxed"

@@ -214,7 +214,7 @@
                                         <p
                                             class="font-body-sm text-body-sm text-text-secondary mt-0.5"
                                         >
-                                            Selesai jilid spiral doff
+                                            Kertas Sudah siap
                                         </p>
                                     </div>
                                 </div>
@@ -321,36 +321,33 @@
                                             class="flex items-start justify-between py-2 bg-surface/60 px-3.5 rounded-lg"
                                         >
                                             <span class="text-text-secondary"
-                                                >Mata Kuliah:</span
+                                                >Paket kertas:</span
                                             >
                                             <span
                                                 class="font-semibold text-text-primary text-right"
-                                                >Praktikum Jaringan Komputer
-                                                (Modul 1-4)</span
+                                                >Paket c: 1 Box kertas HVS</span
                                             >
                                         </div>
                                         <div
                                             class="flex items-start justify-between py-2 bg-surface/60 px-3.5 rounded-lg"
                                         >
                                             <span class="text-text-secondary"
-                                                >Tipe Kertas &amp; Jilid:</span
+                                                >Detail Kertas:</span
                                             >
                                             <span
                                                 class="font-semibold text-text-primary text-right"
-                                                >HVS 80 GSM Putih + Mika Doff
-                                                Spiral Kawat</span
+                                                >HVS 70 GSM Putih isi 2500 lembar</span
                                             >
                                         </div>
                                         <div
                                             class="flex items-start justify-between py-2 bg-surface/60 px-3.5 rounded-lg"
                                         >
                                             <span class="text-text-secondary"
-                                                >Jumlah Halaman:</span
+                                                >Jumlah paket:</span
                                             >
                                             <span
                                                 class="font-semibold text-text-primary text-right"
-                                                >58 Halaman Bolak-balik (Full
-                                                Color Cover)</span
+                                                >1 paket C: 1 Box kertas HVS</span
                                             >
                                         </div>
                                         <div
@@ -449,7 +446,7 @@
                                         >
                                         <span
                                             class="font-code-num text-headline-lg text-text-primary font-bold"
-                                            >Rp 24.000</span
+                                            >Rp 250.000</span
                                         >
                                         <span
                                             class="font-body-sm text-body-sm text-text-muted block mt-0.5"

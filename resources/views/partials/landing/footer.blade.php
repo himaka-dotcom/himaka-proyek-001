@@ -19,9 +19,8 @@
                     <p
                         class="font-body-sm text-body-sm text-text-secondary leading-relaxed"
                     >
-                        Sistem sentralisasi pengadaan kertas praktikum,
-                        inventaris modul, dan operasional logistik mahasiswa
-                        berbasis COD terpadu.
+                        Sistem pemesanan kertas praktikum mahasiswa berbasis COD yang mudah dan
+terdata rapi.
                     </p>
                     <span
                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card text-text-secondary font-label-md text-label-md shadow-[0_1px_4px_rgba(0,0,0,0.03)]"
@@ -46,12 +45,7 @@
                             >
                             09.00 – 16.30 WIB
                         </li>
-                        <li>
-                            <strong class="text-text-primary font-semibold"
-                                >Sabtu (Khusus Praktikum):</strong
-                            >
-                            09.00 – 13.00 WIB
-                        </li>
+                        
                         <li>
                             <strong class="text-text-primary font-semibold"
                                 >Minggu &amp; Libur Nasional:</strong
@@ -60,8 +54,8 @@
                         </li>
                         <li>
                             <span class="text-primary font-medium"
-                                >Lokasi COD: Sekretariat HIMATIF Gedung F Lt.
-                                2</span
+                                >Lokasi COD: Sekretariat Himaka Gedung F Lt.
+                                5</span
                             >
                         </li>
                     </ul>
@@ -80,21 +74,14 @@
                             <a
                                 class="text-primary hover:underline"
                                 href="mailto:logistik@himatif.ac.id"
-                                >logistik@himatif.ac.id</a
+                                >Himaka@Umpo.ac.id</a
                             >
                         </li>
                         <li>
                             WhatsApp Helpdesk:
                             <span
                                 class="font-code-num text-code-num text-text-primary"
-                                >+62 812-3456-7890</span
-                            >
-                        </li>
-                        <li>
-                            Admin Praktikum:
-                            <span
-                                class="font-code-num text-code-num text-text-primary"
-                                >@himatif_logistik</span
+                                >+62 8965 4115 394</span
                             >
                         </li>
                         <li>SLA Balasan: Maksimal 1x24 Jam Kerja</li>
@@ -109,8 +96,7 @@
                     <p
                         class="font-body-sm text-body-sm text-text-secondary mb-2"
                     >
-                        Himpunan Mahasiswa Informatika<br />Fakultas Ilmu
-                        Komputer &amp; Teknologi Informasi
+                        Himpunan Mahasiswa Informatika<br />Fakultas Teknik Uvinersitas Muhammadiyah  ponorogo
                     </p>
                     <p class="font-body-sm text-body-sm text-text-muted">
                         Diverifikasi secara berkala sesuai SK Dewan Presidium

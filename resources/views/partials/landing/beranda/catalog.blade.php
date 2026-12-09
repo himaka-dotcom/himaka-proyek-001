@@ -68,12 +68,12 @@
                                         <h3
                                             class="font-headline-sm text-headline-sm text-text-primary mb-1"
                                         >
-                                            Kertas HVS 80 GSM Laporan
+                                            Paket A: 100 lembas HVS
                                         </h3>
                                         <p
                                             class="font-body-md text-body-md text-text-secondary mb-4"
                                         >
-                                            Bahan tebal PaperOne 80 GSM bebas
+                                            Bahan tebal PaperOne 70 GSM bebas
                                             tembus tinta bolpoin &amp;
                                             highlighter. Sangat presisi untuk
                                             lembar pengesahan dan laporan akhir
@@ -90,7 +90,7 @@
                                             >
                                             <span
                                                 class="font-headline-md text-headline-md text-text-primary font-bold"
-                                                >Rp 300</span
+                                                >Rp 10.000</span
                                             >
                                         </div>
                                         <button
@@ -115,7 +115,7 @@
                                     <div
                                         class="absolute top-3 right-3 px-3 py-1 rounded-full bg-surface-card/90 backdrop-blur font-label-md text-label-md text-text-primary font-semibold border border-border-subtle"
                                     >
-                                        Fisika &amp; Rangkaian
+                                        Paket Hemat
                                     </div>
                                 </div>
                                 <div
@@ -125,16 +125,13 @@
                                         <h3
                                             class="font-headline-sm text-headline-sm text-text-primary mb-1"
                                         >
-                                            Paket Kertas MM Block / Grafis
+                                            Paket Kertas 1 Rim
                                         </h3>
                                         <p
                                             class="font-body-md text-body-md text-text-secondary mb-4"
                                         >
-                                            1 bundle berisi 30 lembar kertas
-                                            milimeter block presisi garis 1mm.
-                                            Diwajibkan untuk praktikum Fisika
-                                            Dasar, Elektronika, dan Sistem
-                                            Digital.
+                                            1 rim berisi 500 lembar kertas milimeter block presisi garis 1mm, cocok untuk
+                                            kebutuhan grafik dan laporan praktikum.
                                         </p>
                                     </div>
                                     <div
@@ -147,7 +144,7 @@
                                             >
                                             <span
                                                 class="font-headline-md text-headline-md text-text-primary font-bold"
-                                                >Rp 18.000</span
+                                                >Rp 50.000</span
                                             >
                                         </div>
                                         <button
@@ -172,7 +169,7 @@
                                     <div
                                         class="absolute top-3 right-3 px-3 py-1 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-sm"
                                     >
-                                        Best Seller Modul
+                                        Best Seller     
                                     </div>
                                 </div>
                                 <div
@@ -182,16 +179,13 @@
                                         <h3
                                             class="font-headline-sm text-headline-sm text-text-primary mb-1"
                                         >
-                                            Modul Spiral Kawat + Mika
+                                            Paket Kertas 1 box 
                                         </h3>
                                         <p
                                             class="font-body-md text-body-md text-text-secondary mb-4"
                                         >
-                                            Paket hemat cetak 50 lembar lengkap
-                                            cover mika doff transparan, buffalo
-                                            belakang tebal, dan jilid spiral
-                                            kawat baja hitam tahan aus satu
-                                            semester.
+                                            1 box berisi 5 rim kertas HVS 80 GSM, cocok untuk kebutuhan satu kelas atau
+                                            satu kelompok praktikum.
                                         </p>
                                     </div>
                                     <div
@@ -204,7 +198,7 @@
                                             >
                                             <span
                                                 class="font-headline-md text-headline-md text-primary-container font-bold"
-                                                >Rp 24.000</span
+                                                >Rp 250.000</span
                                             >
                                         </div>
                                         <button

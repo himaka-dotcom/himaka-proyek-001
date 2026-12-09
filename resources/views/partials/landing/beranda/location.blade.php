@@ -12,12 +12,12 @@
                             <div>
                                 <span
                                     class="font-label-md text-label-md text-primary-container font-semibold uppercase tracking-wider block mb-1"
-                                    >Posko Resmi HIMATIF</span
+                                    >Sekretariat Himaka</span
                                 >
                                 <h2
                                     class="font-headline-lg text-headline-lg text-text-primary"
                                 >
-                                    Jadwal &amp; Lokasi Serah Terima Modul
+                                    Jadwal &amp; Lokasi Serah Terima Kertas 
                                 </h2>
                             </div>
                             <div
@@ -53,13 +53,13 @@
                                             <h3
                                                 class="font-headline-sm text-headline-sm text-text-primary"
                                             >
-                                                Lokasi Posko Fisik
+                                                Sekretariat Himaka
                                             </h3>
                                             <p
                                                 class="font-body-sm text-body-sm text-text-secondary"
                                             >
                                                 Meja Verifikasi Loket COD
-                                                HIMATIF
+                                                HIMAKA
                                             </p>
                                         </div>
                                     </div>
@@ -69,21 +69,20 @@
                                         <p
                                             class="font-body-md text-body-md text-text-primary font-medium mb-1"
                                         >
-                                            Gedung Pusat Kegiatan Mahasiswa
-                                            (PKM) Lantai 2
+                                            Gedung Laboratorium lantai 5 
                                         </p>
                                         <p
                                             class="font-body-md text-body-md text-text-secondary"
                                         >
-                                            Ruang Sekretariat Bersama
-                                            Informatika (Tepat di samping Lab
-                                            Jaringan Komputer &amp; Multimedia).
-                                            Masuk melalui tangga sayap timur.
+                                            Ruang Sekretariat Himpunan Mahasiswa
+                                            Informatika (F-501 samping lab.PLC,pemrograman
+                                            dan jaringan komputer).
+                                            
                                         </p>
                                         <div class="mt-4 flex flex-wrap gap-2">
                                             <span
                                                 class="px-3 py-1 rounded-full bg-surface-card border border-border-subtle font-label-md text-label-md text-text-secondary"
-                                                >Depan Gazebo PKM</span
+                                                >Ruang F-501</span
                                             >
                                             <span
                                                 class="px-3 py-1 rounded-full bg-surface-card border border-border-subtle font-label-md text-label-md text-text-secondary"
@@ -113,8 +112,7 @@
                                             >
                                             <span
                                                 class="font-label-md text-label-md text-text-primary font-bold"
-                                                >Loket COD: Sayap Timur PKM Lt.
-                                                2</span
+                                                >Loket COD: Sekertariat Himaka Lab lt 5 </span
                                             >
                                         </div>
                                     </div>
@@ -137,7 +135,7 @@
                                         <h3
                                             class="font-headline-sm text-headline-sm text-text-primary"
                                         >
-                                            Jam Layanan Loket
+                                            Jam Layanan 
                                         </h3>
                                         <p
                                             class="font-body-sm text-body-sm text-text-secondary"

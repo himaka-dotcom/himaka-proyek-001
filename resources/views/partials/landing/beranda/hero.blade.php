@@ -30,30 +30,28 @@
                         <h1
                             class="font-display-hero text-display-hero-mobile lg:text-display-hero text-text-primary max-w-4xl tracking-tight leading-[1.1] mb-space-md"
                         >
-                            Pemasana Kertas Praktikum
+                            Pemesanan Kertas Praktikum
                         </h1>
                         <!-- Subtitle Description -->
                         <p
                             class="font-body-lg text-body-lg text-text-secondary max-w-2xl mx-auto mb-space-lg leading-relaxed"
                         >
-                            Pesan kebutuhan kertas laporan, modul praktikum
-                            kawat spiral, dan kertas grafik milimeter block
-                            secara online. Bebas antre cetak, terdata rapi, dan
-                            bayar tunai (COD) saat pengambilan di loket
-                            himpunan.
+                            Pesan kebutuhan kertas laporan praktikum secara online dengan mudah dan cepat, 
+                            Bebas antre cetak, pesanan terdata rapi,
+                            dan bayar tunai (COD) saat pengambilan di sekertariat himaka.
                         </p>
                         <!-- Action Buttons -->
                         <div
                             class="flex flex-col sm:flex-row items-center gap-space-sm w-full sm:w-auto mb-space-xl"
                         >
                             <a
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-border-strong text-on-primary font-label-lg text-label-lg hover:bg-neutral-800 transition-all active:scale-95 shadow-md"
-                                href="#katalog"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-border-strong text-on-primary font-label-lg text-label-lg hover:bg-neutral-800 transition-all active:scale-95 shadow-md"
+                            href="{{ route('login') }}"
                             >
-                                <span>Pesan Sekarang (Isi Form)</span>
-                                <span
-                                    class="material-symbols-outlined text-[18px]"
-                                    >arrow_forward</span
+                            <span>Pesan Sekarang (Isi Form)</span>
+                            <span
+                            class="material-symbols-outlined text-[18px]"
+                            >arrow_forward</span
                                 >
                             </a>
                             <a
@@ -77,7 +75,7 @@
                                 <span class="text-[18px]">⚡</span>
                                 <span
                                     class="font-label-md text-label-md text-text-primary font-medium"
-                                    >Cetak 1 Hari Kerja</span
+                                    >Cetak 1 Hari Selesai</span
                                 >
                             </div>
                             <div
@@ -86,7 +84,7 @@
                                 <span class="text-[18px]">💳</span>
                                 <span
                                     class="font-label-md text-label-md text-text-primary font-medium"
-                                    >COD Tunai Pas di Loket</span
+                                    >COD Tunai Waktu Pembayaran</span
                                 >
                             </div>
                             <div
@@ -95,7 +93,7 @@
                                 <span class="text-[18px]">🏷️</span>
                                 <span
                                     class="font-label-md text-label-md text-text-primary font-medium"
-                                    >Tarif Subsidi Mahasiswa</span
+                                    >Paket Hemat Mahasiswa</span
                                 >
                             </div>
                             <div
@@ -104,7 +102,7 @@
                                 <span class="text-[18px]">📍</span>
                                 <span
                                     class="font-label-md text-label-md text-text-primary font-medium"
-                                    >Posko PKM Lantai 2</span
+                                    >Sekretariat Himaka Lt 5</span
                                 >
                             </div>
                         </div>

@@ -232,8 +232,25 @@
                                                 \App\Enums\OrderStatus::Cancelled => ['bg-status-danger/10 text-status-danger', 'bg-status-danger'],
                                             };
                                             $statusAction = match ($order->status) {
-                                                \App\Enums\OrderStatus::Ordered => ['label' => 'Cetak', 'to' => \App\Enums\OrderStatus::Printed->value],
-                                                \App\Enums\OrderStatus::Printed => ['label' => 'Siapkan Rak', 'to' => \App\Enums\OrderStatus::Ready->value],
+                                                \App\Enums\OrderStatus::Ordered => [
+                                                    'label' => 'Cetak',
+                                                    'to' => \App\Enums\OrderStatus::Printed->value,
+                                                    'confirm' => [
+                                                        'title' => 'Cetak Pesanan',
+                                                        'icon' => 'print',
+                                                        'label' => 'Cetak',
+                                                        'reason' => '0',
+                                                        'note' => $order->notes,
+                                                        'message' => "Pesanan {$order->code} — {$order->name} akan berpindah ke tahap "
+                                                            .\App\Enums\OrderStatus::Printed->label()
+                                                            .'. Slip cetak dibuka otomatis setelah dikonfirmasi.',
+                                                    ],
+                                                ],
+                                                \App\Enums\OrderStatus::Printed => [
+                                                    'label' => 'Siapkan Rak',
+                                                    'to' => \App\Enums\OrderStatus::Ready->value,
+                                                    'confirm' => null,
+                                                ],
                                                 default => null,
                                             };
                                             $canCancel = $order->status === \App\Enums\OrderStatus::Ordered;
@@ -334,8 +351,17 @@
                                                             @method('PATCH')
                                                             <input type="hidden" name="status" value="{{ $statusAction['to'] }}">
                                                             <button
-                                                                class="px-3 py-1 bg-text-primary text-surface font-label-xs text-label-xs rounded-full hover:bg-ink-hover shadow-xs transition-all"
-                                                                type="submit">{{ $statusAction['label'] }}</button>
+                                                                class="px-3 py-1 bg-text-primary text-surface font-label-xs text-label-xs rounded-full hover:bg-ink-hover shadow-xs transition-all disabled:opacity-50 disabled:cursor-wait"
+                                                                type="submit"
+                                                                @if ($statusAction['confirm'])
+                                                                    data-confirm-icon="{{ $statusAction['confirm']['icon'] }}"
+                                                                    data-confirm-label="{{ $statusAction['confirm']['label'] }}"
+                                                                    data-confirm-message="{{ $statusAction['confirm']['message'] }}"
+                                                                    data-confirm-note="{{ $statusAction['confirm']['note'] ?? '' }}"
+                                                                    data-confirm-reason="{{ $statusAction['confirm']['reason'] }}"
+                                                                    data-confirm-title="{{ $statusAction['confirm']['title'] }}"
+                                                                    onclick="return openOrderConfirm(this)"
+                                                                @endif>{{ $statusAction['label'] }}</button>
                                                         </form>
                                                     @endif
                                                     @if ($canHandover && auth()->user()->role->canManageFinance())
@@ -354,20 +380,34 @@
                                                             @csrf
                                                             @method('PATCH')
                                                             <button
-                                                                class="px-3 py-1 bg-surface-container-low text-text-primary font-label-xs text-label-xs rounded-full hover:bg-surface-container transition-all"
-                                                                type="submit">Lunasi</button>
+                                                                class="px-3 py-1 bg-surface-container-low text-text-primary font-label-xs text-label-xs rounded-full hover:bg-surface-container transition-all disabled:opacity-50 disabled:cursor-wait"
+                                                                type="submit"
+                                                                data-confirm-icon="payments"
+                                                                data-confirm-label="Lunasi"
+                                                                data-confirm-message="Tandai {{ $order->code }} — {{ $order->name }} sebagai lunas sebesar Rp {{ number_format($order->total, 0, ',', '.') }}? Status bayar berubah menjadi Lunas dan tagihan COD ditutup."
+                                                                data-confirm-note="{{ $order->notes ?? '' }}"
+                                                                data-confirm-reason="0"
+                                                                data-confirm-title="Lunasi Pesanan"
+                                                                onclick="return openOrderConfirm(this)">Lunasi</button>
                                                         </form>
                                                     @endif
                                                     @if ($canCancel && auth()->user()->role->canManageOperations())
                                                         <form method="POST"
-                                                            action="{{ route('orders.status', $order) }}" class="inline-flex"
-                                                            onsubmit="return confirm('Batalkan pesanan ini?')">
+                                                            action="{{ route('orders.status', $order) }}" class="inline-flex">
                                                             @csrf
                                                             @method('PATCH')
                                                             <input type="hidden" name="status" value="cancelled">
+                                                            <input type="hidden" name="cancelled_reason" value="">
                                                             <button
-                                                                class="px-3 py-1 bg-status-danger/10 text-status-danger font-label-xs text-label-xs rounded-full hover:bg-status-danger/20 transition-all"
-                                                                type="submit">Batalkan</button>
+                                                                class="px-3 py-1 bg-status-danger/10 text-status-danger font-label-xs text-label-xs rounded-full hover:bg-status-danger/20 transition-all disabled:opacity-50 disabled:cursor-wait"
+                                                                type="submit"
+                                                                data-confirm-icon="cancel"
+                                                                data-confirm-label="Batalkan"
+                                                                data-confirm-message="Batalkan {{ $order->code }} — {{ $order->name }}? Pesanan keluar dari antrean dan tidak bisa diproses lagi. Alasan wajib diisi."
+                                                                data-confirm-note="{{ $order->notes ?? '' }}"
+                                                                data-confirm-reason="1"
+                                                                data-confirm-title="Batalkan Pesanan"
+                                                                onclick="return openOrderConfirm(this)">Batalkan</button>
                                                         </form>
                                                     @endif
                                                     <a href="{{ route('pesanan', array_merge(request()->query(), ['detail' => $order->id])) }}"
@@ -587,6 +627,12 @@
                         <section class="flex flex-col gap-space-sm">
                             <h4 class="font-label-md text-label-md text-text-primary font-semibold uppercase tracking-wider">
                                 Riwayat Status</h4>
+                                                                        @if ($detail->cancelled_reason)
+                                                <p class="font-body-sm text-body-sm text-status-danger">
+                                                    Dibatalkan {{ $detail->cancelled_at?->format('d/m/Y H:i') }} —
+                                                    {{ $detail->cancelled_reason }}
+                                                </p>
+                                            @endif
                             @forelse ($detail->statusHistories as $history)
                                 <div class="flex gap-space-sm">
                                     <span class="w-1.5 h-1.5 mt-2 rounded-full bg-brand-accent shrink-0"></span>
@@ -611,4 +657,254 @@
             </div>
         </div>
     @endif
+    <!-- Slip cetak: disiapkan oleh aksi "Cetak", hanya tampil di kertas -->
+    @if ($printSlip)
+        <style id="printSlipStyle">
+            @media print {
+                body {
+                    background: #fff !important;
+                }
+
+                body * {
+                    visibility: hidden !important;
+                }
+
+                #printSlip,
+                #printSlip * {
+                    visibility: visible !important;
+                }
+
+                #printSlip {
+                    display: block !important;
+                    position: fixed;
+                    inset: 0;
+                    width: 100%;
+                    padding: 32px;
+                    background: #fff;
+                    color: #111;
+                }
+            }
+        </style>
+        <div class="hidden" id="printSlip">
+            <div class="mx-auto flex w-full max-w-lg flex-col gap-3">
+                <div class="flex items-center justify-between border-b-2 border-black pb-2">
+                    <span class="text-sm font-bold uppercase tracking-wide">HIMAKA Logistik — Slip Cetak Berkas</span>
+                    <span class="text-sm font-bold">{{ $printSlip->code }}</span>
+                </div>
+                <div class="flex flex-col gap-1 text-sm">
+                    <div><strong>Mahasiswa:</strong> {{ $printSlip->name }} (NIM {{ $printSlip->student_id }})</div>
+                    <div>
+                        <strong>Jadwal ambil:</strong>
+                        {{ $printSlip->pickup_date?->format('d M Y') ?? '-' }}
+                        @if ($printSlip->pickup_session)
+                            &bull; Kloter {{ ucfirst($printSlip->pickup_session) }}
+                        @endif
+                        @if ($printSlip->rack_number)
+                            &bull; Rak {{ $printSlip->rack_number }}
+                        @endif
+                    </div>
+                    <div><strong>Status:</strong> {{ $printSlip->status->label() }}</div>
+                    @if ($printSlip->notes)
+                        <div><strong>Catatan:</strong> {{ $printSlip->notes }}</div>
+                    @endif
+                </div>
+                <div class="flex flex-col gap-1 border-t border-dashed border-black pt-2 text-sm">
+                    @forelse ($printSlip->items as $item)
+                        <div class="flex justify-between gap-4">
+                            <span>{{ $item->quantity }}x
+                                {{ $item->paper_name ?? $item->paperType?->name ?? 'Item' }}@if ($item->course)
+                                    — {{ $item->course }}@endif</span>
+                            <span>Rp {{ number_format((float) $item->subtotal, 0, ',', '.') }}</span>
+                        </div>
+                    @empty
+                        <div>Tanpa item</div>
+                    @endforelse
+                </div>
+                <div class="flex justify-between border-t-2 border-black pt-2 text-sm font-bold">
+                    <span>Total</span>
+                    <span>Rp {{ number_format($printSlip->total, 0, ',', '.') }}</span>
+                </div>
+                <div class="text-xs">
+                    Dicetak {{ now()->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB
+                    &bull; Petugas: {{ auth()->user()->name ?? 'Sistem' }}
+                </div>
+            </div>
+        </div>
+    @endif
+    <!-- Modal Konfirmasi Aksi Baris: Cetak / Lunasi / Batalkan -->
+    <div aria-labelledby="orderConfirmTitle" aria-modal="true"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 backdrop-blur-sm p-4"
+        id="orderConfirm" onclick="if (event.target === this) closeOrderConfirm()" role="dialog">
+        <div class="w-full max-w-md bg-surface rounded-3xl shadow-2xl p-6 flex flex-col gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-surface-container-low text-text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]" id="orderConfirmIcon">print</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-text-primary font-semibold" id="orderConfirmTitle">
+                    Konfirmasi Aksi</h3>
+            </div>
+            <p class="font-body-md text-body-md text-text-secondary" id="orderConfirmMessage"></p>
+            <p class="hidden rounded-xl bg-surface-container-low px-4 py-3 font-body-sm text-body-sm text-text-primary"
+                id="orderConfirmNote"></p>
+            <label class="hidden flex-col gap-1.5" for="orderConfirmReason" id="orderConfirmReasonWrap">
+                <span class="font-label-sm text-label-sm text-text-primary font-semibold">Alasan pembatalan <span
+                        class="text-status-danger">*</span></span>
+                <textarea
+                    class="w-full min-h-24 px-3.5 py-2.5 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:bg-surface-container-lowest transition-all resize-none"
+                    id="orderConfirmReason" maxlength="1000" minlength="3" name="cancelled_reason" rows="3"
+                    oninput="validateOrderConfirmReason()"
+                    placeholder="Contoh: Mahasiswa membatalkan karena berkas belum lengkap"></textarea>
+                <span class="font-label-xs text-label-xs text-status-danger hidden" id="orderConfirmReasonHint">Alasan
+                    pembatalan minimal 3 karakter.</span>
+            </label>
+            <div class="flex items-center justify-end gap-2">
+                <button
+                    class="px-4 h-10 rounded-full bg-surface-container-low text-text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                    onclick="closeOrderConfirm()" type="button">Kembali</button>
+                <button
+                    class="inline-flex items-center gap-2 px-5 h-10 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-ink-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    id="orderConfirmSubmit" onclick="submitOrderConfirm()" type="button">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script>
+        let orderConfirmForm = null;
+
+        function openOrderConfirm(button) {
+            const form = button.form;
+            if (!form) return false;
+
+            orderConfirmForm = form;
+
+            document.getElementById('orderConfirmTitle').innerText =
+                button.dataset.confirmTitle || 'Konfirmasi Aksi';
+            document.getElementById('orderConfirmMessage').innerText =
+                button.dataset.confirmMessage || '';
+            document.getElementById('orderConfirmIcon').innerText =
+                button.dataset.confirmIcon || 'help';
+
+            const note = document.getElementById('orderConfirmNote');
+            if (button.dataset.confirmNote) {
+                note.innerText = 'Catatan pesanan: ' + button.dataset.confirmNote;
+                note.classList.remove('hidden');
+            } else {
+                note.classList.add('hidden');
+            }
+
+            const withReason = button.dataset.confirmReason === '1';
+            const wrap = document.getElementById('orderConfirmReasonWrap');
+            wrap.classList.toggle('hidden', !withReason);
+            wrap.classList.toggle('flex', withReason);
+
+            const submit = document.getElementById('orderConfirmSubmit');
+            submit.innerText = button.dataset.confirmLabel || 'Konfirmasi';
+            submit.className = 'inline-flex items-center gap-2 px-5 h-10 rounded-full font-label-md text-label-md transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed '
+                + (withReason
+                    ? 'bg-status-danger text-white hover:opacity-90'
+                    : 'bg-text-primary text-surface hover:bg-ink-hover');
+
+            if (withReason) {
+                const reason = document.getElementById('orderConfirmReason');
+                reason.value = form.elements.cancelled_reason
+                    ? form.elements.cancelled_reason.value
+                    : '';
+                validateOrderConfirmReason();
+                reason.focus();
+            } else {
+                document.getElementById('orderConfirmReasonHint').classList.add('hidden');
+                submit.disabled = false;
+                submit.focus();
+            }
+
+            const modal = document.getElementById('orderConfirm');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // menahan submit form sampai pengguna mengonfirmasi
+            return false;
+        }
+
+        function validateOrderConfirmReason() {
+            const reason = document.getElementById('orderConfirmReason');
+            const submit = document.getElementById('orderConfirmSubmit');
+            const hint = document.getElementById('orderConfirmReasonHint');
+            const valid = reason.value.trim().length >= 3;
+
+            submit.disabled = !valid;
+            hint.classList.toggle('hidden', valid);
+
+            return valid;
+        }
+
+        function closeOrderConfirm() {
+            const modal = document.getElementById('orderConfirm');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            orderConfirmForm = null;
+        }
+
+        function submitOrderConfirm() {
+            if (!orderConfirmForm) return false;
+
+            const wrap = document.getElementById('orderConfirmReasonWrap');
+            if (!wrap.classList.contains('hidden')) {
+                if (!validateOrderConfirmReason()) {
+                    document.getElementById('orderConfirmReason').focus();
+                    return false;
+                }
+
+                orderConfirmForm.elements.cancelled_reason.value =
+                    document.getElementById('orderConfirmReason').value.trim();
+            }
+
+            const submit = document.getElementById('orderConfirmSubmit');
+            submit.disabled = true;
+            submit.innerText = 'Memproses…';
+
+            const rowButton = orderConfirmForm.querySelector('button[type="submit"]');
+            if (rowButton) rowButton.disabled = true;
+
+            orderConfirmForm.submit();
+
+            return false;
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeOrderConfirm();
+        });
+
+        // Anti klik ganda: tombol submit langsung dinonaktifkan begitu form dikirim.
+        document.addEventListener('submit', function (event) {
+            const button = event.submitter;
+            if (button && button.type === 'submit') {
+                button.disabled = true;
+            }
+        }, true);
+
+        @if ($printSlip)
+            document.addEventListener('DOMContentLoaded', function () {
+                const slip = document.getElementById('printSlip');
+                if (!slip) return;
+
+                window.addEventListener('afterprint', function () {
+                    slip.remove();
+                    const style = document.getElementById('printSlipStyle');
+                    if (style) style.remove();
+                });
+
+                const openPrintDialog = function () {
+                    window.print();
+                };
+
+                if (document.readyState === 'complete') {
+                    openPrintDialog();
+                } else {
+                    window.addEventListener('load', openPrintDialog, { once: true });
+                }
+            });
+        @endif
+    </script>
+@endpush

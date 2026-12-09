@@ -33,6 +33,7 @@ class PesananController extends Controller
             'counts' => $admin->countByStatus(),
             'filters' => $request->validated(),
             'detail' => $detail,
+            'printSlip' => $this->printSlip(),
         ]);
     }
 
@@ -86,5 +87,23 @@ class PesananController extends Controller
     public function export(OrderReport $report): StreamedResponse
     {
         return $report->exportOrders();
+    }
+
+    /**
+     * Pesanan yang barusan dicetak lewat aksi baris (flash "print_order").
+     * Dicari berdasar id tanpa filter aktif, jadi slip tetap tampil walau
+     * statusnya sudah tidak cocok dengan tab/filter yang sedang terbuka.
+     */
+    private function printSlip(): ?Order
+    {
+        $id = session('print_order');
+
+        if ($id === null || ! ctype_digit((string) $id)) {
+            return null;
+        }
+
+        return Order::query()
+            ->with(['items.paperType'])
+            ->find((int) $id);
     }
 }

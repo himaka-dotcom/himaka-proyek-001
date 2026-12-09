@@ -1,6 +1,6 @@
 # Integrasi Katalog Produk ke Database Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Halaman `/katalog-produk` menampilkan paket yang dijual dari tabel `paper_types` (hanya yang aktif), lengkap dengan kategori, harga, stok, dan detail dari database, menggantikan array statis di Blade.
 
@@ -26,6 +26,12 @@
 - Working tree berisi perubahan user lain: commit hanya file yang disebut task.
 - Non-goal: alur keranjang/checkout. Tombol "Pesan Sekarang" tetap demo (badge keranjang + toast), tidak diarahkan ke `detail-produk`.
 
+## Approaches
+
+1. **Render DB saja (picked):** ganti data hardcoded dengan `paper_types` aktif; no schema/no create; perubahan kecil dan produk aktif otomatis muncul. Memenuhi scope user; produk baru diisi di sumber data/admin stok terpisah.
+2. **Render DB + minimal Tambah Produk admin:** juga tambah form/route `store`, validation (`name`, `course`, `price`, `code` unik, kategori/spek/stok opsional), permission. Lebih lengkap tapi bukan pilihan user kali ini; interaksi dengan `PaperTypeSeeder` + checkout `PKT-A01` perlu ditangani.
+3. **Full CRUD + checkout per produk + upload gambar + edit/delete:** perlu migration `image`, admin CRUD, pilihan produk checkout, snapshot/order/stock regression; scope terlalu besar dan ditolak.
+
 ## Review Focus
 
 1. **Paket nonaktif tetap muncul** karena query lupa `active()` → test Task 1 menangkapnya.
@@ -47,7 +53,7 @@
 - Consumes: `App\Models\PaperType` (`scopeActive`, relasi `category`).
 - Produces: view `user.katalog-produk.index` menerima `$packages`: `Collection<int, PaperType>`, hanya aktif, terurut `name`, relasi `category` sudah di-load.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 Tambahkan import `App\Models\PaperType`, `Database\Seeders\PaperCategorySeeder`, dan `Database\Seeders\PaperTypeSeeder` di test, lalu tulis:
 
@@ -72,13 +78,13 @@ public function test_controller_hanya_mengirim_paket_aktif_ke_view(): void
 }
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `php artisan test tests/Feature/KatalogProdukPageTest.php --filter=test_controller_hanya_mengirim_paket_aktif_ke_view`
 
 Expected: FAIL (`packages` belum dikirim / assertViewHas gagal).
 
-- [ ] **Step 3: Implementasi controller**
+- [x] **Step 3: Implementasi controller**
 
 Ganti import `Illuminate\Http\Request` (tidak dipakai) dengan `App\Models\PaperType`, lalu:
 
@@ -95,13 +101,13 @@ public function index()
 }
 ```
 
-- [ ] **Step 4: Jalankan test, pastikan lulus**
+- [x] **Step 4: Jalankan test, pastikan lulus**
 
 Run: `php artisan test tests/Feature/KatalogProdukPageTest.php --filter=test_controller_hanya_mengirim_paket_aktif_ke_view`
 
 Expected: PASS.
 
-- [ ] **Step 5: Format lalu commit**
+- [x] **Step 5: Format lalu commit**
 
 ```bash
 vendor/bin/pint app/Http/Controllers/KatalogProdukController.php tests/Feature/KatalogProdukPageTest.php
@@ -121,7 +127,7 @@ git commit -m "feat(katalog): kirim paket aktif dari database ke view"
 - Consumes: `$packages` dari Task 1.
 - Produces: `$categories` (`Collection<int, PaperCategory>`, unik per slug, urut `sort_order`) dan `$images` (`array<string, string>`) di view. DOM hook dipertahankan: `.filter-chip[data-filter]`, `.product-card[data-category]`, `.order-btn[data-product]`, `.detail-btn[data-detail]`.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 Ganti test lama `test_halaman_katalog_menampilkan_paket_dan_kontrol_interaksi` (masih mengasumsikan 3 paket statis) dengan:
 
@@ -184,13 +190,13 @@ public function test_chip_filter_dibangun_dari_kategori_paket_aktif(): void
 
 Tambahkan import `App\Models\PaperCategory` bila belum ada.
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `php artisan test tests/Feature/KatalogProdukPageTest.php --filter='dari_database|chip_filter|tanpa_kategori'`
 
 Expected: FAIL (view masih memakai array statis; nama paket dari DB belum tampil).
 
-- [ ] **Step 3: Ganti blok data statis**
+- [x] **Step 3: Ganti blok data statis**
 
 Hapus `$products` dan `$filters` di blok `@php` paling atas, ganti dengan:
 
@@ -203,13 +209,13 @@ Hapus `$products` dan `$filters` di blok `@php` paling atas, ganti dengan:
 @endphp
 ```
 
-- [ ] **Step 4: Render chip filter dari `$categories`**
+- [x] **Step 4: Render chip filter dari `$categories`**
 
-Di grup filter, ganti `@foreach ($filters ...)` dengan `@foreach ($categories as $category)`, `data-filter="{{ $category->slug }}"`, label `{{ $category->name }}`, dan chip "Semua Paket" dengan `data-filter="all"`. Pertahankan kelas `filter-chip` dan `aria-pressed`.
+Di grup filter, ganti `@foreach ($filters as $filter => $label)` dengan `@foreach ($categories as $category)`, `data-filter="{{ $category->slug }}"`, label `{{ $category->name }}`, dan chip "Semua Paket" dengan `data-filter="all"`. Pertahankan kelas `filter-chip` dan `aria-pressed`.
 
-- [ ] **Step 5: Render kartu dari `$packages`**
+- [x] **Step 5: Render kartu dari `$packages`**
 
-Di `#product-grid`, ganti tiga `<article>` statis dengan `@forelse ($packages as $package)`:
+Di `#product-grid`, ganti `@foreach ($products as $product)` + `@endforeach` di sekitar satu kartu hardcoded menjadi `@forelse ($packages as $package)` + `@empty` + `@endforelse`; isi satu `<article>` existing per `$package`. Snapshot `<article>` awal:
 
 ```blade
 <article class="product-card group flex flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-sm transition-shadow hover:shadow-md"
@@ -232,7 +238,7 @@ Isi kartu:
 ```
 
 - Harga: `Rp {{ number_format((float) $package->price, 0, ',', '.') }}`.
-- Tombol: `data-product="{{ $package->name }}"`; detail `data-detail="{{ $package->description ?? $package->specification }}"`.
+- Tombol: `data-product="{{ $package->name }}"`; detail `data-detail="{{ $package->description ?? $package->specification ?? '' }}"`.
 
 Lalu `@empty`:
 
@@ -245,13 +251,13 @@ Lalu `@empty`:
 @endforelse
 ```
 
-- [ ] **Step 6: Jalankan semua test halaman, pastikan lulus**
+- [x] **Step 6: Jalankan semua test halaman, pastikan lulus**
 
 Run: `php artisan test tests/Feature/KatalogProdukPageTest.php`
 
 Expected: PASS (semua test di file).
 
-- [ ] **Step 7: Format lalu commit**
+- [x] **Step 7: Format lalu commit**
 
 ```bash
 vendor/bin/pint tests/Feature/KatalogProdukPageTest.php
@@ -271,7 +277,7 @@ git commit -m "refactor(katalog): render kartu dan filter dari data paket"
 - Consumes: `$packages` dan hook `data-stock` dari Task 2; `PaperType::getIsLowStockAttribute()`.
 - Produces: tombol `.order-btn` ber-`disabled` saat stok 0; badge stok; modal detail terisi dari DB.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 ```php
 public function test_paket_stok_habis_menampilkan_status_dan_tombol_nonaktif(): void
@@ -284,7 +290,19 @@ public function test_paket_stok_habis_menampilkan_status_dan_tombol_nonaktif(): 
 
     $response->assertSee('data-stock="0"', false);
     $response->assertSee('Stok Habis');
-    $response->assertSee('disabled', false);
+    $response->assertSee('type="button" disabled', false);
+}
+
+public function test_paket_stok_terbatas_menampilkan_status_dan_tombol_aktif(): void
+{
+    $this->withoutVite();
+    $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+    PaperType::where('code', 'PKT-A01')->update(['stock' => 5, 'min_stock' => 20]);
+
+    $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+    $response->assertSee('data-stock="5"', false);
+    $response->assertSee('Stok Terbatas');
 }
 
 public function test_empty_state_saat_tidak_ada_paket_aktif(): void
@@ -308,13 +326,13 @@ public function test_modal_detail_memakai_deskripsi_paket(): void
 }
 ```
 
-- [ ] **Step 2: Jalankan test, pastikan gagal**
+- [x] **Step 2: Jalankan test, pastikan gagal**
 
 Run: `php artisan test tests/Feature/KatalogProdukPageTest.php --filter='test_paket_stok_habis_menampilkan_status_dan_tombol_nonaktif|test_empty_state_saat_tidak_ada_paket_aktif|test_modal_detail_memakai_deskripsi_paket'`
 
 Expected: FAIL (status stok masih statis, tombol belum disabled, empty state/modal belum dari DB).
 
-- [ ] **Step 3: Implementasi status stok dan tombol**
+- [x] **Step 3: Implementasi status stok dan tombol**
 
 Ganti baris status stok statis dengan:
 
@@ -339,19 +357,19 @@ Ganti baris status stok statis dengan:
 
 Pada tombol Pesan, tambahkan `@disabled($package->stock < 1)` dan kelas `disabled:cursor-not-allowed disabled:opacity-50`.
 
-- [ ] **Step 4: Jalankan test, pastikan lulus**
+- [x] **Step 4: Jalankan test, pastikan lulus**
 
 Run: `php artisan test tests/Feature/KatalogProdukPageTest.php`
 
 Expected: PASS (semua test).
 
-- [ ] **Step 5: Build frontend**
+- [x] **Step 5: Build frontend**
 
 Run: `npm run build`
 
 Expected: PASS, entry `katalog-produk` ada di output.
 
-- [ ] **Step 6: Smoke manual di browser**
+- [x] **Step 6: Smoke manual di browser**
 
 Jalankan dev server, login sebagai user, buka `/katalog-produk`. Cek:
 - Hanya paket aktif yang tampil (saat ini 1 kartu: Paket A).
@@ -360,7 +378,7 @@ Jalankan dev server, login sebagai user, buka `/katalog-produk`. Cek:
 - Klik Pesan → badge keranjang bertambah dan toast muncul.
 - Tidak ada error di console dan tidak ada scroll horizontal.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add resources/views/user/katalog-produk/index.blade.php tests/Feature/KatalogProdukPageTest.php

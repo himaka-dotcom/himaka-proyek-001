@@ -1,22 +1,23 @@
 @extends('layouts.user')
 @section('title', 'Riwayat Pesanan — HIMAKA Logistik')
 
-@section('description', 'Pantau status pesanan kertas praktikum, antrean loket pengambilan, dan verifikasi pembayaran di Sekretariat HIMAKA.')
+@section('description', 'Pantau status pesanan kertas praktikum, antrean loket pengambilan, dan verifikasi pembayaran di
+    Sekretariat HIMAKA.')
 
 @section('content')
     @include('user.riwayat-pesanan.modals')
     @include('user.riwayat-pesanan.order-created-modal')
     <div class="flex flex-col w-full">
         <!-- Content Canvas Area -->
-        <div
-            class="max-w-[1440px] w-full mx-auto px-margin-mobile md:px-margin py-space-lg flex flex-col gap-space-xl">
+        <div class="max-w-[1440px] w-full mx-auto px-margin-mobile md:px-margin py-space-lg flex flex-col gap-space-xl">
             <!-- Breadcrumb & Top Page Header -->
             <div class="flex flex-col gap-space-md">
                 <!-- Breadcrumb -->
                 <nav class="flex items-center gap-space-xs text-text-secondary font-body-sm text-body-sm">
-                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('katalog-produk') }}">
+                    <a class="hover:text-primary transition-colors flex items-center gap-1"
+                        href="{{ route('katalog-produk') }}">
                         <span class="material-symbols-outlined text-[16px]">box</span>
-                       Produk
+                        Produk
                     </a>
                     <span class="material-symbols-outlined text-[14px] text-text-muted">chevron_right</span>
                     <span class="text-text-primary font-label-md">Riwayat Pesanan</span>
@@ -30,7 +31,8 @@
                             Tunjukkan kode tiket di bawah ini kepada petugas loket saat pengambilan berkas.</p>
                         @if ($studentId)
                             <p class="font-body-sm text-body-sm text-text-muted mt-1">Terkait dengan NIM
-                                <span class="font-code-num font-semibold text-text-secondary">{{ $studentId }}</span></p>
+                                <span class="font-code-num font-semibold text-text-secondary">{{ $studentId }}</span>
+                            </p>
                         @endif
                     </div>
                     @auth
@@ -68,20 +70,23 @@
                             <article
                                 class="p-space-lg md:p-space-xl rounded-3xl bg-surface shadow-[0_1px_4px_rgba(17,24,39,0.04)] hover:shadow-md transition-shadow flex flex-col gap-space-md">
                                 <!-- Card Header -->
-                                <div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm border-b border-border-subtle">
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm border-b border-border-subtle">
                                     <div class="flex items-center gap-space-sm">
-                                        <div class="w-10 h-10 rounded-2xl {{ $order->status === \App\Enums\OrderStatus::Ready ? 'bg-primary-fixed text-primary' : ($order->status === \App\Enums\OrderStatus::Ordered ? 'bg-status-pending-bg text-status-pending' : ($order->status === \App\Enums\OrderStatus::PickedUp ? 'bg-status-success-bg text-status-success' : 'bg-surface-container-low text-text-secondary')) }} flex items-center justify-center">
-                                            <span class="material-symbols-outlined text-[20px]">{{ $order->status->icon() }}</span>
+                                        <div
+                                            class="w-10 h-10 rounded-2xl {{ $order->status === \App\Enums\OrderStatus::Ready ? 'bg-primary-fixed text-primary' : ($order->status === \App\Enums\OrderStatus::Ordered ? 'bg-status-pending-bg text-status-pending' : ($order->status === \App\Enums\OrderStatus::PickedUp ? 'bg-status-success-bg text-status-success' : 'bg-surface-container-low text-text-secondary')) }} flex items-center justify-center">
+                                            <span
+                                                class="material-symbols-outlined text-[20px]">{{ $order->status->icon() }}</span>
                                         </div>
                                         <div>
                                             <span
                                                 class="font-headline-sm text-headline-sm font-bold text-text-primary font-mono">{{ $order->code }}</span>
                                             <span class="block font-body-sm text-body-sm text-text-secondary">
                                                 {{ $order->created_at->translatedFormat('l, d F Y') }}
-                                                @if($order->pickupSession)
+                                                @if ($order->pickupSession)
                                                     • {{ $order->pickupSession->name }}
                                                 @endif
-                                                @if($order->pickup_date)
+                                                @if ($order->pickup_date)
                                                     • Ambil {{ $order->pickup_date->format('d M Y') }}
                                                 @endif
                                             </span>
@@ -96,7 +101,8 @@
                                         @elseif ($order->status === \App\Enums\OrderStatus::Ordered || $order->status === \App\Enums\OrderStatus::Printed)
                                             <span class="w-1.5 h-1.5 rounded-full bg-status-pending animate-pulse"></span>
                                         @elseif ($order->status === \App\Enums\OrderStatus::PickedUp)
-                                            <span class="material-symbols-outlined text-[14px] text-status-success">check_circle</span>
+                                            <span
+                                                class="material-symbols-outlined text-[14px] text-status-success">check_circle</span>
                                         @endif
                                         {{ $order->status->label() }}
                                         @if ($order->payment_status === \App\Enums\PaymentStatus::Paid)
@@ -110,16 +116,19 @@
                                     @foreach ($order->items as $item)
                                         <div class="flex items-center justify-between gap-space-md py-space-xs">
                                             <div class="flex items-center gap-space-md min-w-0">
-                                                <div class="w-12 h-12 rounded-xl bg-surface-container-low shrink-0 flex items-center justify-center">
-                                                    <span class="material-symbols-outlined text-[24px] text-text-secondary">description</span>
+                                                <div
+                                                    class="w-12 h-12 rounded-xl bg-surface-container-low shrink-0 flex items-center justify-center">
+                                                    <span
+                                                        class="material-symbols-outlined text-[24px] text-text-secondary">description</span>
                                                 </div>
                                                 <div class="min-w-0">
-                                                    <h4 class="font-label-lg text-label-lg font-semibold text-text-primary truncate">
-                                                        {{ $item->paper_name ?? $item->paperType?->name ?? 'Item' }}
+                                                    <h4
+                                                        class="font-label-lg text-label-lg font-semibold text-text-primary truncate">
+                                                        {{ $item->paper_name ?? ($item->paperType?->name ?? 'Item') }}
                                                     </h4>
                                                     <p class="font-body-sm text-body-sm text-text-secondary">
                                                         {{ $item->quantity }} {{ $item->unit }}
-                                                        @if($item->paper_specification)
+                                                        @if ($item->paper_specification)
                                                             • {{ $item->paper_specification }}
                                                         @endif
                                                     </p>
@@ -137,7 +146,8 @@
                                 <!-- Total & Payment Info -->
                                 <div class="flex items-center justify-between pt-space-sm border-t border-border-subtle">
                                     <div class="flex flex-col">
-                                        <span class="font-body-sm text-body-sm text-text-secondary">Metode Pembayaran:</span>
+                                        <span class="font-body-sm text-body-sm text-text-secondary">Metode
+                                            Pembayaran:</span>
                                         <span class="font-label-md text-label-md text-text-primary">
                                             {{ $order->payment_method?->label() ?? 'Belum dipilih' }}
                                         </span>
@@ -152,14 +162,18 @@
 
                                 @if ($order->status === \App\Enums\OrderStatus::Ready && $order->queue_number)
                                     <!-- Pickup Info for Ready Orders -->
-                                    <div class="flex items-start gap-space-md p-space-md rounded-2xl bg-primary-fixed/50 text-text-primary">
-                                        <span class="material-symbols-outlined text-[24px] text-primary shrink-0 mt-0.5">info</span>
+                                    <div
+                                        class="flex items-start gap-space-md p-space-md rounded-2xl bg-primary-fixed/50 text-text-primary">
+                                        <span
+                                            class="material-symbols-outlined text-[24px] text-primary shrink-0 mt-0.5">info</span>
                                         <div class="flex flex-col">
                                             <span class="font-label-md text-label-md font-semibold text-text-primary">
-                                                Nomor Antrean Loket: <strong class="text-primary">{{ $order->queue_number }}</strong>
+                                                Nomor Antrean Loket: <strong
+                                                    class="text-primary">{{ $order->queue_number }}</strong>
                                             </span>
                                             <p class="font-body-sm text-body-sm text-text-secondary mt-0.5">
-                                                Tunjukkan kode pesanan <strong>{{ $order->code }}</strong> dan NIM kepada petugas piket.
+                                                Tunjukkan kode pesanan <strong>{{ $order->code }}</strong> dan NIM kepada
+                                                petugas piket.
                                             </p>
                                         </div>
                                     </div>
@@ -168,7 +182,8 @@
                                 @if ($order->notes)
                                     <!-- Order Notes -->
                                     <div class="p-space-md rounded-2xl bg-surface-container-low">
-                                        <span class="font-label-sm text-label-sm text-text-secondary block mb-1">Catatan:</span>
+                                        <span
+                                            class="font-label-sm text-label-sm text-text-secondary block mb-1">Catatan:</span>
                                         <p class="font-body-sm text-body-sm text-text-primary">{{ $order->notes }}</p>
                                     </div>
                                 @endif
@@ -181,8 +196,10 @@
                                     </div>
                                 @endif
 
-                                <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm border-t border-border-subtle">
-                                    <p class="font-body-sm text-body-sm text-text-muted">Tunjukkan kode tiket &amp; NIM ke petugas loket.</p>
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm border-t border-border-subtle">
+                                    <p class="font-body-sm text-body-sm text-text-muted">Tunjukkan kode tiket &amp; NIM ke
+                                        petugas loket.</p>
                                     <div class="flex flex-wrap items-center gap-space-sm">
                                         <a href="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
                                             class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md font-semibold text-text-primary shadow-sm transition-colors hover:bg-surface-container-low">
@@ -193,9 +210,7 @@
                                             class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors"
                                             data-order-code="{{ $order->code }}"
                                             data-qr-payload="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
-                                            onclick="toggleQRModal(true, this)"
-                                            type="button"
-                                        >
+                                            onclick="toggleQRModal(true, this)" type="button">
                                             <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
                                             Tampilkan QR
                                         </button>

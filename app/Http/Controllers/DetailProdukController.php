@@ -7,10 +7,18 @@ use App\Models\PickupSession;
 
 class DetailProdukController extends Controller
 {
-    public function index()
+    public function index(?int $id = null)
     {
+        $packageQuery = PaperType::active();
+
+        if ($id !== null) {
+            $packageQuery->whereKey($id);
+        } else {
+            $packageQuery->where('code', 'PKT-A01');
+        }
+
         return view('user.detail-produk.index', [
-            'package' => PaperType::active()->where('code', 'PKT-A01')->firstOrFail(),
+            'package' => $packageQuery->firstOrFail(),
             'sessions' => PickupSession::active()->ordered()->get(),
         ]);
     }

@@ -11,6 +11,13 @@
     @include('partials.landing.cek-status.faq-helpdesk')
     @include('partials.landing.cek-status.cta')
 </div>
+    @include('user.riwayat-pesanan.modals', [
+        'qrPayload' => $order ? route('orders.lookup', [
+            'code' => $order->code,
+            'student_id' => $order->student_id,
+        ]) : '',
+        'qrOrderCode' => $order?->code,
+    ])
 @endsection
 
 {{-- Interactions moved to resources/js/app.js --}}

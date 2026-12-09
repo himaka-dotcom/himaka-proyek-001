@@ -11,8 +11,6 @@ export function initKatalogProduk(root = document) {
     const chips = root.querySelectorAll('.filter-chip');
     const cards = root.querySelectorAll('.product-card');
     const cartBadge = root.querySelector('#cart-badge');
-    const modal = root.querySelector('#detail-modal');
-    const modalBody = root.querySelector('#modal-body');
 
     chips.forEach((chip) => {
         chip.addEventListener('click', () => {
@@ -30,23 +28,6 @@ export function initKatalogProduk(root = document) {
             window.showToast?.(`${button.dataset.product} ditambahkan ke keranjang`);
         });
     });
-
-    root.querySelectorAll('.detail-btn').forEach((button) => {
-        button.addEventListener('click', () => {
-            if (!modal || !modalBody) return;
-            modalBody.textContent = button.dataset.detail ?? '';
-            modal.showModal();
-        });
-    });
-
-    if (modal) {
-        modal.querySelectorAll('[data-close-modal]').forEach((button) => {
-            button.addEventListener('click', () => modal.close());
-        });
-        modal.addEventListener('click', (event) => {
-            if (event.target === modal) modal.close();
-        });
-    }
 }
 
 if (typeof document !== 'undefined') {

@@ -108,8 +108,7 @@
                                 class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">{{ $kpi['totalTypes'] }}</span>
                             <span class="font-label-md text-label-md text-text-secondary">Katalog Kertas</span>
                         </div>
-                        <span class="font-body-sm text-body-sm text-text-secondary">{{ $kpi['activeTypes'] }} Aktif di
-                            formulir online mahasiswa</span>
+                        <span class="font-body-sm text-body-sm text-text-secondary">{{ $kpi['activeTypes'] }} Aktif di formulir online mahasiswa</span>
                     </div>
                 </div>
                 <!-- KPI 4: Nilai Inventaris Sekre (White Bento with Accent Ring) -->
@@ -125,8 +124,7 @@
                     </div>
                     <div class="my-space-md">
                         <div class="flex items-baseline gap-space-xs">
-                            <span class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">Rp
-                                {{ number_format($kpi['inventoryValue'], 0, ',', '.') }}</span>
+                            <span class="font-display-kpi text-display-kpi text-text-primary tabular-nums tracking-tight">Rp {{ number_format($kpi['inventoryValue'], 0, ',', '.') }}</span>
                         </div>
                         <span class="font-body-sm text-body-sm text-text-secondary">Estimasi modal kertas &amp; map
                             aktif</span>
@@ -222,7 +220,7 @@
                                     </td>
                                     <td
                                         class="px-3 py-3 text-center align-middle font-bold text-text-primary tabular-nums whitespace-nowrap">
-                                        {{ $paperType->stock }}
+                                        {{ $paperType->stock }} {{ $paperType->unit }}{{ $paperType->is_low_stock ? ' (Menipis)' : '' }}
                                     </td>
                                     <td
                                         class="px-3 py-3 text-center align-middle font-semibold text-text-primary tabular-nums whitespace-nowrap">

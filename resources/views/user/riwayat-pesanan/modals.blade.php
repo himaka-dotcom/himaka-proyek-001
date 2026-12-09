@@ -25,9 +25,12 @@
                         <p class="font-body-sm text-body-sm text-text-secondary mb-6">
                              Tunjukkan QR ini untuk Pengambilan
                         </p>
+                        <p class="font-body-sm text-body-sm text-text-secondary mb-6">
+                            Valid untuk Loket Sekretariat HIMAKA
+                        </p>
                         <!-- SVG QR Code Visual Representation -->
                         <div class="p-4 bg-white rounded-xl shadow-inner mb-4 flex items-center justify-center"
-                            id="qr-code">
+                            data-qr-payload="{{ $qrPayload ?? '' }}" id="qr-code">
                             <svg class="w-48 h-48 text-text-primary" fill="currentColor" viewBox="0 0 120 120">
                                 <path d="M10,10 h35 v35 h-35 z M15,15 v25 h25 v-25 z M20,20 h15 v15 h-15 z"></path>
                                 <path d="M75,10 h35 v35 h-35 z M80,15 v25 h25 v-25 z M85,20 h15 v15 h-15 z"></path>
@@ -51,7 +54,7 @@
                         <div class="w-full bg-surface-container-low rounded-xl p-3 mb-5">
                             <span class="font-body-sm text-body-sm text-text-secondary block">Kode Pesanan:</span>
                             <span class="font-code-num text-headline-sm text-primary-container tracking-wider font-bold"
-                                id="qr-order-code">-</span>
+                                id="qr-order-code">{{ $qrOrderCode ?? '-' }}</span>
                         </div>
                         <button
                             class="w-full py-2.5 px-6 rounded-full bg-text-primary text-surface font-label-lg text-label-lg hover:bg-neutral-800 transition-colors"

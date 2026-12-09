@@ -37,6 +37,7 @@ class KatalogProdukPageTest extends TestCase
     {
         $this->withoutVite();
         $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+        $package = PaperType::query()->where('code', 'PKT-A01')->firstOrFail();
 
         $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
 
@@ -48,7 +49,10 @@ class KatalogProdukPageTest extends TestCase
         $response->assertSee('Kertas Graf/Logaritmik Presisi A4');
         $response->assertSee('data-category="paket-bundel"', false);
         $response->assertDontSee('Paket B — Bundel Hemat Praktikum');
-        $response->assertSee('id="detail-modal"', false);
+        $response->assertSee(
+            'href="'.route('detail-produk', ['id' => $package->id]).'"',
+            false
+        );
         $response->assertSee('id="toast-notification"', false);
         $response->assertSee('id="cart-badge"', false);
     }
@@ -114,7 +118,7 @@ class KatalogProdukPageTest extends TestCase
         $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
 
         $response->assertSee('data-stock="5"', false);
-        $response->assertSee('Stok Terbatas');
+        $response->assertSee('Stok Tersisa');
     }
 
     public function test_empty_state_saat_tidak_ada_paket_aktif(): void
@@ -126,14 +130,49 @@ class KatalogProdukPageTest extends TestCase
         $response->assertSee('Belum ada paket yang dijual');
     }
 
-    public function test_modal_detail_memakai_deskripsi_paket(): void
+    public function test_detail_mengarah_ke_halaman_detail_produk_menggunakan_id_produk(): void
     {
         $this->withoutVite();
         $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
-        PaperType::where('code', 'PKT-A01')->update(['description' => 'Deskripsi panjang dari database.']);
+        $package = PaperType::query()->where('code', 'PKT-A01')->firstOrFail();
 
         $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
 
-        $response->assertSee('data-detail="Deskripsi panjang dari database."', false);
+        $response->assertSee(
+            'href="'.route('detail-produk', ['id' => $package->id]).'"',
+            false
+        );
+        $response->assertDontSee('data-detail=', false);
+    }
+
+    public function test_detail_link_memakai_id_produk_masing_masing(): void
+    {
+        $this->withoutVite();
+        $first = PaperType::create([
+            'name' => 'Kertas Paket Satu',
+            'code' => 'KRT-A01',
+            'course' => 'Umum',
+            'price' => 50000,
+            'is_active' => true,
+        ]);
+        $second = PaperType::create([
+            'name' => 'Kertas Gambar A3',
+            'code' => 'KRT-B01',
+            'course' => 'Gambar Teknik',
+            'price' => 15000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertSee(
+            'href="'.route('detail-produk', ['id' => $first->id]).'"',
+            false
+        );
+        $response->assertSee(
+            'href="'.route('detail-produk', ['id' => $second->id]).'"',
+            false
+        );
+        $response->assertDontSee('/detail-produk/PKT-A01', false);
     }
 }

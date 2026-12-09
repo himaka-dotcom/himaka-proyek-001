@@ -73,6 +73,12 @@
                                 </div>
                             </div>
 
+                            <button
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md text-text-primary hover:bg-surface-container-low transition-colors"
+                                onclick="toggleQRModal(true)" type="button">
+                                <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+                                QR Pengambilan
+                            </button>
                             <p class="font-body-sm text-text-secondary">Tunjukkan halaman ini atau sebutkan kode pesanan
                                 &amp; NIM ke petugas loket.</p>
 

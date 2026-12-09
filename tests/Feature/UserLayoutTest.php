@@ -19,7 +19,7 @@ class UserLayoutTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('HIMAKA');
-        $response->assertSee('LAB DIVISION');
+        $response->assertSee('Divisi Akademik');
         $response->assertSee('Katalog Praktikum');
         $response->assertSee('Riwayat Pesanan');
         $response->assertSee('Panduan Format Lab');
@@ -30,15 +30,14 @@ class UserLayoutTest extends TestCase
         $response->assertDontSee('Sistem Operasional Aktif');
     }
 
-        public function test_user_detail_product_page_renders_template_content(): void
+    public function test_user_detail_product_page_renders_template_content(): void
     {
         $this->withoutVite();
         $this->seed([PaperTypeSeeder::class, PickupSessionSeeder::class]);
         $response = $this->get('/detail-produk');
 
         $response->assertOk();
-        $response->assertSee('Paket A — Bundel Lengkap Kertas Laporan Praktikum');
-        $response->assertSee('PKT-A01');
+        $response->assertSee('Paket A - Bundel Lengkap Kertas Laporan Praktikum');
         $response->assertSee('Rp 50.000');
         $response->assertSee('Pilih Waktu Pengambilan');
         $response->assertSee('Pagi');

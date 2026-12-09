@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clampQuantity, checkoutUrl, formatRupiah, lineTotal } from './detail-produk.js';
 
-test('clampQuantity menjepit 1..10 dan menangani input bukan angka', () => {
+test('clampQuantity menjepit 1..50 dan menangani input bukan angka', () => {
     assert.equal(clampQuantity('3'), 3);
     assert.equal(clampQuantity(0), 1);
-    assert.equal(clampQuantity('99'), 10);
+    assert.equal(clampQuantity('99'), 50);
     assert.equal(clampQuantity('abc'), 1);
     assert.equal(clampQuantity(''), 1);
 });
@@ -13,7 +13,7 @@ test('clampQuantity menjepit 1..10 dan menangani input bukan angka', () => {
 test('lineTotal mengalikan harga satuan dengan kuantitas terjepit', () => {
     assert.equal(lineTotal(50000, 1), 50000);
     assert.equal(lineTotal(50000, 3), 150000);
-    assert.equal(lineTotal(50000, 99), 500000);
+    assert.equal(lineTotal(50000, 99), 2500000);
 });
 
 test('formatRupiah memakai pemisah ribuan dan tanpa desimal', () => {
@@ -23,6 +23,6 @@ test('formatRupiah memakai pemisah ribuan dan tanpa desimal', () => {
 
 test('checkoutUrl membawa qty terjepit dan sesi terpilih', () => {
     assert.equal(checkoutUrl('http://localhost/checkout', 3, 7), 'http://localhost/checkout?qty=3&session=7');
-    assert.equal(checkoutUrl('http://localhost/checkout', 99, null), 'http://localhost/checkout?qty=10');
+    assert.equal(checkoutUrl('http://localhost/checkout', 99, null), 'http://localhost/checkout?qty=50');
     assert.equal(checkoutUrl('http://localhost/checkout?session=9', 1, 7), 'http://localhost/checkout?qty=1&session=7');
 });

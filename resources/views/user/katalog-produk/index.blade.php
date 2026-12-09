@@ -79,17 +79,17 @@
                             @if ($package->stock < 1)
                                 <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-error">
                                     <span class="h-1.5 w-1.5 rounded-full bg-error"></span>
-                                    Stok Habis
+                                    Stok Habis {{ $package->stock }}
                                 </span>
                             @elseif ($package->is_low_stock)
                                 <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-pending">
                                     <span class="h-1.5 w-1.5 rounded-full bg-status-pending"></span>
-                                    Stok Terbatas
+                                    Stok Tersisa {{ $package->stock }}
                                 </span>
                             @else
                                 <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-success">
                                     <span class="h-1.5 w-1.5 rounded-full bg-status-success"></span>
-                                    Stok Tersedia
+                                    Stok Tersedia {{ $package->stock }}
                                 </span>
                             @endif
                         </div>
@@ -102,10 +102,9 @@
                                 Pesan Sekarang
                                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                             </button>
-                            <button
+                            <a
                                 class="detail-btn inline-flex h-11 items-center justify-center rounded-full border border-border-subtle px-5 font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]"
-                                data-detail="{{ $package->description ?? $package->specification ?? '' }}"
-                                type="button">Detail</button>
+                                href="{{ route('detail-produk', ['id' => $package->id]) }}">Detail</a>
                         </div>
                     </div>
                 </article>
@@ -131,25 +130,6 @@
         </div>
     </div>
 
-    {{-- Modal Detail Paket --}}
-    <dialog aria-labelledby="detail-modal-title"
-        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-border-subtle bg-surface p-0 text-text-primary shadow-2xl backdrop:bg-black/40"
-        id="detail-modal">
-        <div class="flex flex-col gap-space-md p-space-lg">
-            <div class="flex items-start justify-between gap-space-md border-b border-border-subtle pb-space-sm">
-                <h2 class="font-headline-md text-headline-md text-text-primary" id="detail-modal-title">Detail Paket</h2>
-                <button aria-label="Tutup detail"
-                    class="flex h-8 w-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-container-low hover:text-text-primary"
-                    data-close-modal type="button">
-                    <span class="material-symbols-outlined text-[20px]">close</span>
-                </button>
-            </div>
-            <p class="font-body-md text-body-md text-text-secondary" id="modal-body"></p>
-            <button
-                class="inline-flex h-11 items-center justify-center rounded-full bg-text-primary px-5 font-label-lg text-label-lg text-surface transition-colors hover:bg-inverse-surface"
-                data-close-modal type="button">Mengerti</button>
-        </div>
-    </dialog>
 @endsection
 
 @push('scripts')

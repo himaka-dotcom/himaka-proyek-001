@@ -151,7 +151,7 @@ class OrderLifecycleTest extends TestCase
     {
         $order = $this->order(OrderStatus::Printed, PaymentStatus::Unpaid, total: 75000);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->treasurer()->create())
             ->patch(route('orders.payment', $order))
             ->assertRedirect();
 

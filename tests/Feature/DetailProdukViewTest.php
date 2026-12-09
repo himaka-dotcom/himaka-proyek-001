@@ -60,4 +60,126 @@ class DetailProdukViewTest extends TestCase
             ->assertSee($pagi->time_range)
             ->assertSee('Sesi Pagi');
     }
+
+    public function test_detail_produk_memakai_paper_type_dari_id(): void
+    {
+        $this->withoutVite();
+        $first = PaperType::create([
+            'name' => 'Kertas Paket Satu',
+            'code' => 'KRT-A01',
+            'course' => 'Umum',
+            'price' => 50000,
+            'is_active' => true,
+        ]);
+        $second = PaperType::create([
+            'name' => 'Kertas Gambar A3',
+            'code' => 'KRT-G01',
+            'course' => 'Gambar Teknik',
+            'price' => 15000,
+            'specification' => 'Kertas kalkir A3',
+            'description' => 'Deskripsi produk dari database.',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('detail-produk', ['id' => $second->id]));
+
+        $response->assertOk();
+        $response->assertSee($second->name);
+        $response->assertSee('Rp 15.000');
+        $response->assertSee($second->description);
+        $response->assertSee('data-base-price="15000"', false);
+        $response->assertDontSee($first->name);
+        $response->assertDontSee('Paket   A');
+        $response->assertDontSee('Rp 50.000');
+    }
+
+    public function test_detail_produk_memakai_specification_bila_description_kosong(): void
+    {
+        $this->withoutVite();
+        $package = PaperType::create([
+            'name' => 'Kertas Tanpa Deskripsi',
+            'code' => 'KRT-S01',
+            'course' => 'Umum',
+            'price' => 12000,
+            'specification' => 'Item satu, Item dua',
+            'description' => null,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('detail-produk', ['id' => $package->id]))
+            ->assertOk()
+            ->assertSee('Item satu, Item dua');
+    }
+
+    public function test_detail_produk_tanpa_kategori_dan_spesifikasi_tetap_render_dari_database(): void
+    {
+        $this->withoutVite();
+        $package = PaperType::create([
+            'name' => 'Produk Field Kosong',
+            'code' => 'KRT-E01',
+            'course' => 'Umum',
+            'price' => 7500,
+            'paper_category_id' => null,
+            'specification' => null,
+            'description' => null,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('detail-produk', ['id' => $package->id]))
+            ->assertOk()
+            ->assertSee('Produk Field Kosong')
+            ->assertSee('Rp 7.500');
+    }
+
+    public function test_detail_produk_id_tidak_dikenal_dan_inactive_tidak_tampil(): void
+    {
+        $this->withoutVite();
+        $inactive = PaperType::create([
+            'name' => 'Produk Nonaktif',
+            'code' => 'KRT-X01',
+            'course' => 'Umum',
+            'price' => 5000,
+            'is_active' => false,
+        ]);
+
+        $this->get(route('detail-produk', ['id' => 999999]))->assertNotFound();
+        $this->get(route('detail-produk', ['id' => $inactive->id]))
+            ->assertNotFound()
+            ->assertDontSee('Produk Nonaktif');
+        $this->get('/detail-produk/bukan-angka')->assertNotFound();
+    }
+
+    public function test_detail_produk_tanpa_id_mempertahankan_fallback_legacy(): void
+    {
+        $this->withoutVite();
+        $this->seed(PaperTypeSeeder::class);
+
+        $this->get('/detail-produk')
+            ->assertOk()
+            ->assertSee('Paket A - Bundel Lengkap Kertas Laporan Praktikum')
+            ->assertSee('Rp 50.000');
+    }
+
+    public function test_title_dan_meta_description_produk_di_escape(): void
+    {
+        $this->withoutVite();
+        $name = 'Produk "Uji" <X> & Y';
+        $description = 'Deskripsi "Uji" <X> & Y';
+        $package = PaperType::create([
+            'name' => $name,
+            'code' => 'KRT-XSS',
+            'course' => 'Umum',
+            'price' => 5000,
+            'description' => $description,
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('detail-produk', ['id' => $package->id]));
+
+        $response->assertOk();
+        $response->assertSee('<title>'.e($name).'</title>', false);
+        $response->assertSee('<meta name="description" content="'.e($description).'">', false);
+        $response->assertDontSee('<title>'.$name.'</title>', false);
+        $response->assertDontSee('content="'.$description.'"', false);
+    }
 }

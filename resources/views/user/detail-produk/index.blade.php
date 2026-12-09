@@ -1,10 +1,8 @@
 @extends('layouts.user')
 
-@section('title', 'Paket A — Bundel Lengkap Kertas Laporan Praktikum')
+@section('title', $package->name)
 
-@section('description',
-    'Satu paket lengkap berisi Kertas Graf / Logaritmik Presisi A4, Kertas Kop Resmi HIMAKA, Kartu
-    Kendali & Lembar Asistensi Lab, serta Bonus Map Berkas Lab.')
+@section('description', $package->description ?: $package->specification ?: $package->name)
 
 @section('content')
     <div class="mx-auto w-full max-w-7xl flex-grow px-4 py-8 sm:px-6 lg:px-8">
@@ -13,7 +11,7 @@
                 <div
                     class="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-b from-zinc-50 to-zinc-100 p-8 shadow-sm sm:aspect-square">
                     <div class="absolute left-4 top-4 z-10 flex flex-col items-start gap-1.5"></div>
-                    <img alt="Paket A Bundel Kertas Laporan Praktikum HIMAKA"
+                    <img alt="Foto {{ $package->name }}"
                         class="h-full w-full transform object-contain mix-blend-multiply transition-all duration-300 hover:scale-105"
                         id="mainProductImg"
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuB87Cb3hc5eqgx5pPD5nEeJu0eE5YfDZgGtZ-Fxa-IG8voAVFI7KILdecWOicbj9c0og3ewW5qWdqchpx0KbJeEcyasasQA3pLsGZ1sfpzA4sHVb7wtp9baNIqYvttbt8dL7Dk_jirHAejO5Dd2xL2yi0XxQtpkOCA5SppfAN54U2MuLTPWv6ihfJt7P2UzeoYT_F8L1lVwaY7HUism_5No2bdzQ0UHP_WcQqmzZtR0">
@@ -69,10 +67,10 @@
             <section aria-label="Detail Pemesanan" class="flex flex-col gap-6 lg:col-span-6">
                 <div class="space-y-2 border-b border-border-subtle pb-6">
                     <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-text-primary sm:text-3xl">
-                        Paket   A
+                        {{ $package->name }}
                     </h1>
                     <p class="pt-1 text-sm leading-relaxed text-text-muted">
-                        Setiap lembar kertas dilengkapi dengan stempel Basah yang resmi dari HIMAKA sebagai tanda keaslian.
+                        {{ $package->description ?: $package->specification }}
                     </p>
                     <div class="flex items-baseline gap-3 pt-3">
                         <span class="text-3xl font-black tracking-tight text-text-primary sm:text-4xl"

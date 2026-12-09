@@ -76,8 +76,8 @@ class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 
                     <label
                         class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high has-[:checked]:bg-accent-lavender has-[:checked]:ring-2 has-[:checked]:ring-brand-accent/40 transition-colors">
                         <input @checked(old('type', 'restock') === 'restock')
-                            class="mt-0.5 accent-brand-accent focus:ring-0" name="type"
-                            value="restock" onchange="calculatePreview()" type="radio">
+                            class="mt-0.5 accent-brand-accent focus:ring-0" name="type" value="restock"
+                            onchange="calculatePreview()" type="radio">
                         <div class="flex flex-col">
                             <span class="font-label-md text-label-md text-text-primary font-semibold">Tambah
                                 Stok Masuk (Restok Baru)</span>
@@ -88,8 +88,8 @@ class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 
                     <label
                         class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high has-[:checked]:bg-accent-lavender has-[:checked]:ring-2 has-[:checked]:ring-brand-accent/40 transition-colors">
                         <input @checked(old('type') === 'opname')
-                            class="mt-0.5 accent-brand-accent focus:ring-0" name="type"
-                            value="opname" onchange="calculatePreview()" type="radio">
+                            class="mt-0.5 accent-brand-accent focus:ring-0" name="type" value="opname"
+                            onchange="calculatePreview()" type="radio">
                         <div class="flex flex-col">
                             <span class="font-label-md text-label-md text-text-primary font-semibold">Koreksi
                                 Stok Opname (Hitung Ulang)</span>

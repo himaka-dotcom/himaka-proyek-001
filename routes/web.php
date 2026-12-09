@@ -66,7 +66,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/katalog-produk', [KatalogProdukController::class, 'index'])->name('katalog-produk');
 });
-Route::get('/detail-produk', [DetailProdukController::class, 'index'])->name('detail-produk');
+Route::get('/detail-produk/{id?}', [DetailProdukController::class, 'index'])
+    ->name('detail-produk')
+    ->whereNumber('id');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 
 // Landing Page

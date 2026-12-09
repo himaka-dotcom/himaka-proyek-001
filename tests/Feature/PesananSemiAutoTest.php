@@ -124,7 +124,7 @@ class PesananSemiAutoTest extends TestCase
             'unit_price' => 25000,
         ]);
 
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->treasurer()->create());
 
         // sebelum: belum bayar dan serah terima memakai COD tunai
         $this->get('/pesanan')

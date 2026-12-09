@@ -8,14 +8,14 @@
                         <h2
                             class="font-headline-lg text-headline-lg text-text-primary"
                         >
-                            Simulasi Kartu E-Tiket &amp; Mekanisme Loket
+                            Simulasi Kartu E-Tiket &amp; Mekanisme Pengambilan
                         </h2>
                         <p
                             class="font-body-md text-body-md text-text-secondary"
                         >
                             Lihat bagaimana kartu digital Anda bekerja secara
-                            sinkron dengan alur kerja petugas divisi inventaris
-                            di meja loket.
+                            sinkron dengan alur kerja petugas 
+                            di sekretariat Himaka.
                         </p>
                     </div>
                     <div
@@ -56,7 +56,7 @@
                                             <p
                                                 class="font-label-md text-label-md text-text-primary"
                                             >
-                                                E-Tiket Pengambilan Logistik
+                                                E-Tiket Pengambilan Kertas
                                             </p>
                                             <p
                                                 class="font-code-num text-[11px] text-text-muted leading-tight"
@@ -221,7 +221,7 @@
                                         </svg>
                                         <span
                                             class="font-code-num text-code-num text-primary font-bold mt-2 tracking-wider"
-                                            >#PRK-2024-0039</span
+                                            >#HMK-2024-0039</span
                                         >
                                     </div>
                                     <!-- Meta Details -->
@@ -234,30 +234,28 @@
                                             <p
                                                 class="font-headline-sm text-headline-sm text-text-primary"
                                             >
-                                                Faris Rizky Ramadhan
+                                                Jevan Manuel
                                             </p>
                                             <p
                                                 class="font-code-num text-body-sm text-text-secondary"
                                             >
-                                                22081010190 • Kelas B
+                                                22081010190 • Kelas A
                                             </p>
                                         </div>
                                         <div>
                                             <span
                                                 class="text-text-muted font-body-sm text-[11px] uppercase tracking-wide"
-                                                >Mata Kuliah &amp; Modul</span
+                                                >Paket Kertas</span
                                             >
                                             <p
                                                 class="font-label-lg text-label-lg text-text-primary"
                                             >
-                                                Praktikum Jaringan Komputer
-                                                (Modul 1-4)
+                                                Paket A 100 Lembar Kertas HVS
                                             </p>
                                             <p
                                                 class="font-body-sm text-body-sm text-text-secondary"
                                             >
-                                                HVS 80 GSM + Mika Doff Spiral
-                                                Kawat
+                                                HVS 70 GSM isi 100 lembar
                                             </p>
                                         </div>
                                         <div
@@ -286,7 +284,7 @@
                                                 <p
                                                     class="font-headline-md text-headline-md text-text-primary"
                                                 >
-                                                    Rp 24.000
+                                                    Rp 10.000
                                                 </p>
                                             </div>
                                         </div>
@@ -303,7 +301,7 @@
                                             class="material-symbols-outlined text-primary text-[16px]"
                                             >lock</span
                                         >
-                                        Token Validitas Kriptografis HIMATIF
+                                        Token Validitas Kriptografis HIMAKA
                                     </span>
                                     <span
                                         class="font-code-num text-text-muted text-[11px]"
@@ -338,7 +336,7 @@
                                         class="material-symbols-outlined text-text-primary"
                                         >desktop_windows</span
                                     >
-                                    Di Balik Layar: Tindakan Petugas Loket
+                                    Di Balik Layar: Tindakan Petugas 
                                 </span>
                                 <span
                                     class="font-body-sm text-body-sm text-status-success font-semibold"
@@ -366,9 +364,9 @@
                                         >
                                             Petugas mengarahkan scanner optik ke
                                             layar HP Anda. Sistem terminal
-                                            HIMATIF seketika membuka rekaman
+                                            HIMAKA seketika membuka rekaman
                                             pesanan, validitas NIM, dan tagihan
-                                            COD dalam 0.3 detik.
+                                            COD dalam 1 detik.
                                         </p>
                                     </div>
                                 </div>
@@ -413,7 +411,7 @@
                                             class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                         >
                                             Anda menyerahkan pecahan tunai pas
-                                            Rp 24.000. Petugas menekan tombol
+                                            Rp 10.000. Petugas menekan tombol
                                             'Selesai COD', status diubah menjadi
                                             <strong>LUNAS &amp; DIAMBIL</strong
                                             >, dan kwitansi digital tercatat.
@@ -461,8 +459,7 @@
                                     >
                                     <span
                                         class="text-text-secondary font-body-sm text-[11px] block"
-                                        >Berdasarkan 1.400+ transaksi semester
-                                        lalu</span
+                                        >Berdasarkan 1.400+ simulasi pemesanan kertas </span
                                     >
                                 </div>
                                 <div

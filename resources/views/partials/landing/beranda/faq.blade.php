@@ -105,8 +105,8 @@
                             >
                                 Jangan panik! Cukup sebutkan Nomor Induk
                                 Mahasiswa (NIM) dan nama lengkap Anda kepada
-                                petugas kasir loket PKM. Petugas akan melakukan
-                                pencarian manual pada database logistik HIMATIF
+                                petugas sekertariat Himaka. Petugas akan melakukan
+                                pencarian manual pada database logistik Himaka
                                 dan mencocokkan identitas berkas Anda.
                             </div>
                         </div>

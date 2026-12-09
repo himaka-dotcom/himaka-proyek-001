@@ -13,7 +13,7 @@
                                 >
                                     <span
                                         class="font-label-md text-label-md uppercase tracking-wider text-primary font-bold"
-                                        >Posko Pelayanan Fisik</span
+                                        >Tempat Pelayanan</span
                                     >
                                     <span
                                         class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-bold"
@@ -21,22 +21,19 @@
                                         <span
                                             class="w-2 h-2 rounded-full bg-status-success"
                                         ></span>
-                                        POSKO MEJA LOKET AKTIF
+                                        Tempat Pelayanan Aktif
                                     </span>
                                 </div>
                                 <h3
                                     class="font-headline-lg text-headline-lg text-text-primary mb-3"
                                 >
-                                    Sekretariat HIMATIF, Lantai 2
+                                    Sekretariat Himaka, Gedung Lab Lt 5
                                 </h3>
                                 <p
                                     class="font-body-md text-body-md text-text-secondary mb-6 leading-relaxed"
                                 >
-                                    Berada di Gedung Pusat Kegiatan Mahasiswa
-                                    (PKM) Fasilkom, Ruang 204. Masuk melalui
-                                    tangga sayap barat atau lift lobi utama,
-                                    belok kanan setelah Koridor Laboratorium
-                                    Jaringan.
+                                    Berada di Gedung Laboratorium Lt. 5,
+                                    Ruang f-501 Samping lab PLC, Ruang paling seletan 
                                 </p>
                                 <div
                                     class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8"
@@ -46,12 +43,12 @@
                                     >
                                         <span
                                             class="font-label-md text-label-md text-text-muted uppercase"
-                                            >Ruang &amp; Meja</span
+                                            >Ruang </span
                                         >
                                         <div
                                             class="font-headline-sm text-headline-sm text-text-primary"
                                         >
-                                            Ruang 204, Meja Loket A &amp; B
+                                            Ruang F-501, 
                                         </div>
                                         <div
                                             class="font-body-sm text-body-sm text-text-secondary"
@@ -70,7 +67,7 @@
                                         <div
                                             class="font-headline-sm text-headline-sm text-text-primary"
                                         >
-                                            Biro Logistik BPH HIMATIF
+                                            Pengurus Himaka
                                         </div>
                                         <div
                                             class="font-body-sm text-body-sm text-text-secondary"
@@ -103,8 +100,7 @@
                                             >
                                             <span
                                                 class="font-label-md text-label-md font-semibold"
-                                                >Gedung Fasilkom Lantai 2 -
-                                                Akses Tangga Barat</span
+                                                >Gedung Laboratorium lt.5 - Ruang F-501</span
                                             >
                                         </div>
                                     </div>
@@ -123,7 +119,7 @@
                                 <h3
                                     class="font-headline-md text-headline-md text-text-primary mt-1 mb-6"
                                 >
-                                    Jadwal Piket Serah Terima Berkas
+                                    Jadwal Piket Pelayanan
                                 </h3>
                                 <div class="space-y-4">
                                     <div
@@ -182,34 +178,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div
-                                        class="p-4 rounded-xl bg-surface-container-low flex items-center justify-between"
-                                    >
-                                        <div>
-                                            <div
-                                                class="font-headline-sm text-headline-sm text-text-primary"
-                                            >
-                                                Sabtu (Masa Praktikum)
-                                            </div>
-                                            <div
-                                                class="font-body-sm text-body-sm text-text-secondary"
-                                            >
-                                                Khusus Modul H-1 Praktikum
-                                            </div>
-                                        </div>
-                                        <div class="text-right">
-                                            <div
-                                                class="font-code-num text-code-num text-primary font-bold"
-                                            >
-                                                09.00 – 13.00 WIB
-                                            </div>
-                                            <div
-                                                class="font-body-sm text-body-sm text-text-muted"
-                                            >
-                                                Tanpa Jam Istirahat
-                                            </div>
-                                        </div>
-                                    </div>
+                                  
                                     <div
                                         class="p-4 rounded-xl bg-surface-container-low/40 flex items-center justify-between opacity-75"
                                     >

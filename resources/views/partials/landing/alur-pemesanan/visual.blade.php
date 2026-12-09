@@ -19,7 +19,7 @@
                         >
                             Bantu kami menjaga durasi transaksi tetap di bawah
                             45 detik dengan menyiapkan empat hal penting berikut
-                            sebelum tiba di lantai 2 Gedung PKM.
+                            sebelum tiba di Sekretariat Himaka.
                         </p>
                     </div>
                     <div
@@ -132,7 +132,7 @@
                                     class="material-symbols-outlined text-[16px]"
                                     >recommend</span
                                 >
-                                Direkomendasikan Aslab
+                                Direkomendasikan Ketua Kelas 
                             </div>
                         </div>
                         <!-- Item 4 -->

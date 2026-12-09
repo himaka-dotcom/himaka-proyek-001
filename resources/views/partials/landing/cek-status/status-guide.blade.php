@@ -127,7 +127,7 @@
                                     class="font-body-sm text-body-sm text-text-secondary leading-relaxed"
                                 >
                                     Sudah berada di rak baki yang ditentukan.
-                                    Silakan datang ke PKM Lt. 2 membawa uang pas
+                                    Silakan datang ke sekretariat HIMAKA membawa uang pas
                                     &amp; tiket ini.
                                 </p>
                             </div>

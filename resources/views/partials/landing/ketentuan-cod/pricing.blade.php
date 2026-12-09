@@ -60,43 +60,43 @@
                                             <div
                                                 class="font-headline-sm text-headline-sm text-text-primary"
                                             >
-                                                Jaringan Komputer (Jarkom)
+                                                Paket A: 100 lembar kertas 
                                             </div>
                                             <div
                                                 class="font-body-sm text-body-sm text-text-muted"
                                             >
-                                                Modul 84 Halaman + Cover Hard
-                                                Mika + Stempel Lab
+                                                Kertas HVS 70 GSM isi 100 lembar +
+                                                stempel HIMAKA
                                             </div>
                                         </td>
                                         <td
                                             class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
                                         >
-                                            Rp 24.000
+                                            Rp 10.000
                                         </td>
                                         <td class="py-4 px-6">
                                             <span
                                                 class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
-                                                >1x Rp 20.000 + 2x Rp
-                                                2.000</span
+                                                >1x Rp 10.000 (Lembar Pas) </span
                                             >
                                         </td>
                                         <td class="py-4 px-6 text-center">
                                             <span
                                                 class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-success-bg text-status-success font-label-md text-label-md font-semibold"
-                                                >Tersedia Sedikit</span
+                                                >Tersedia cukup</span
                                             >
                                         </td>
                                         <td
                                             class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
                                         >
-                                            Kelompok (4 org):
+                                            Kelompok (2 org):
                                             <span
                                                 class="font-bold text-text-primary"
-                                                >Rp 96.000</span
+                                                >Rp 20.000</span
                                             >
                                         </td>
                                     </tr>
+                                    
                                     <tr
                                         class="hover:bg-surface-container-low/50 transition-colors"
                                     >
@@ -104,69 +104,24 @@
                                             <div
                                                 class="font-headline-sm text-headline-sm text-text-primary"
                                             >
-                                                Basis Data &amp; SQL Lanjut
+                                                Paket B: kertas HVS 1 Rim 
                                             </div>
                                             <div
                                                 class="font-body-sm text-body-sm text-text-muted"
                                             >
-                                                Modul 56 Halaman + Kartu Kontrol
-                                                Praktikum
+                                                Kertas HVS 70 GSM isi 500 lembar + Stempel Himaka
                                             </div>
                                         </td>
                                         <td
                                             class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
                                         >
-                                            Rp 18.000
+                                            Rp 50.000
                                         </td>
                                         <td class="py-4 px-6">
                                             <span
                                                 class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
-                                                >1x Rp 10.000 + 1x Rp 5.000 + 3x
-                                                Rp 1.000</span
-                                            >
-                                        </td>
-                                        <td class="py-4 px-6 text-center">
-                                            <span
-                                                class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-status-pending-bg text-status-pending font-label-md text-label-md font-semibold"
-                                                >Kembalian Kritis</span
-                                            >
-                                        </td>
-                                        <td
-                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
-                                        >
-                                            Kelompok (3 org):
-                                            <span
-                                                class="font-bold text-text-primary"
-                                                >Rp 54.000</span
-                                            >
-                                        </td>
-                                    </tr>
-                                    <tr
-                                        class="hover:bg-surface-container-low/50 transition-colors"
-                                    >
-                                        <td class="py-4 px-6">
-                                            <div
-                                                class="font-headline-sm text-headline-sm text-text-primary"
-                                            >
-                                                Struktur Data &amp; Algoritma
-                                            </div>
-                                            <div
-                                                class="font-body-sm text-body-sm text-text-muted"
-                                            >
-                                                Modul 112 Halaman (Jilid Spiral
-                                                Kawat Premium)
-                                            </div>
-                                        </td>
-                                        <td
-                                            class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
-                                        >
-                                            Rp 35.000
-                                        </td>
-                                        <td class="py-4 px-6">
-                                            <span
-                                                class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
-                                                >1x Rp 20.000 + 1x Rp 10.000 +
-                                                1x Rp 5.000</span
+                                                >1x Rp 20.000 + 3x Rp 10.000 
+                                                </span
                                             >
                                         </td>
                                         <td class="py-4 px-6 text-center">
@@ -178,10 +133,10 @@
                                         <td
                                             class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
                                         >
-                                            Kelompok (2 org):
+                                            Kelompok (10 org):
                                             <span
                                                 class="font-bold text-text-primary"
-                                                >Rp 70.000</span
+                                                >Rp 100.000</span
                                             >
                                         </td>
                                     </tr>
@@ -192,25 +147,23 @@
                                             <div
                                                 class="font-headline-sm text-headline-sm text-text-primary"
                                             >
-                                                Kertas Lembar Jawaban Praktikum
-                                                (LJP) Isi 25 Lembar
+                                                Paket C: Kertas HVS 1 Box
                                             </div>
                                             <div
                                                 class="font-body-sm text-body-sm text-text-muted"
                                             >
-                                                Kertas Folio HVS 80gr Berlogo
-                                                HIMATIF + Header Asisten
+                                                Kertas HVS 70 GSM isi 5 rim atau 2500 lembar
                                             </div>
                                         </td>
                                         <td
                                             class="py-4 px-6 text-right font-code-num text-code-num text-text-primary font-bold"
                                         >
-                                            Rp 10.000
+                                            Rp 250.000
                                         </td>
                                         <td class="py-4 px-6">
                                             <span
                                                 class="font-code-num text-code-num px-2.5 py-1 rounded bg-surface-container text-text-primary"
-                                                >1x Rp 10.000 (Lembar Pas)</span
+                                                >1x Rp 250.000 (Lembar Pas)</span
                                             >
                                         </td>
                                         <td class="py-4 px-6 text-center">
@@ -222,10 +175,10 @@
                                         <td
                                             class="py-4 px-6 text-right font-code-num text-code-num text-text-secondary"
                                         >
-                                            Pack Kelas (10 pack):
+                                            Pack Kelas (1 BOX):
                                             <span
                                                 class="font-bold text-text-primary"
-                                                >Rp 100.000</span
+                                                >Rp 250.000</span
                                             >
                                         </td>
                                     </tr>

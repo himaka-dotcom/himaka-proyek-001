@@ -8,7 +8,7 @@
                     <div class="flex flex-col">
                         <span
                             class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary leading-none"
-                            >Luna Paper</span
+                            >HIMAKA</span
                         >
                     </div>
                 </div>

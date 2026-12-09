@@ -14,14 +14,14 @@
                             <h2
                                 class="font-headline-lg text-headline-lg text-text-primary tracking-tight"
                             >
-                                Meja Loket Logistik HIMATIF
+                                Ruang Sekertariat Himaka 
                             </h2>
                             <p
                                 class="font-body-md text-body-md text-text-secondary leading-relaxed"
                             >
-                                Seluruh penyerahan berkas fisik dan pembayaran
-                                cash on delivery dipusatkan di Gedung PKM Lantai
-                                2 untuk memastikan keteraturan antrean
+                                Seluruh penyerahan kertas fisik dan pembayaran
+                                cash on delivery dipusatkan di Gedung Lab Lt. 5 Ruang F-501
+                                untuk memastikan keteraturan antrean
                                 praktikum.
                             </p>
                             <div class="space-y-3 pt-2">
@@ -35,10 +35,10 @@
                                     >
                                         <strong
                                             class="text-text-primary block font-semibold"
-                                            >Ruang 204 (Sekretariat
-                                            Himpunan)</strong
+                                            >Ruang F-501 (Sekretariat
+                                            Himaka)</strong
                                         >
-                                        Gedung PKM Fasilkom, Kampus Utama
+                                        Gedung Lab Lt.5 
                                     </div>
                                 </div>
                                 <div class="flex items-start gap-3">
@@ -74,13 +74,13 @@
                                     <div class="text-white">
                                         <span
                                             class="font-label-md text-label-md px-2.5 py-1 rounded bg-black/40 backdrop-blur-sm uppercase tracking-wide"
-                                            >Pintu Masuk Barat</span
+                                            >Utara gedung D</span
                                         >
                                         <p
                                             class="font-headline-sm text-headline-sm font-semibold mt-1"
                                         >
-                                            Naik tangga sayap kiri ke Lantai 2,
-                                            belok kanan ke Loket HIMATIF
+                                            Naik tangga  ke Lantai 5,
+                                            belok kiri ke Loket HIMAKA
                                         </p>
                                     </div>
                                 </div>

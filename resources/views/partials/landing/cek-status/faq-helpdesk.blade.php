@@ -38,7 +38,7 @@
                                         pagar (#) seperti contoh
                                         <span
                                             class="font-code-num text-text-primary font-medium"
-                                            >#PRK-2024-XXXX</span
+                                            >#HMK-2024-XXXX</span
                                         >. Jika baru saja memesan kurang dari 5
                                         menit lalu, mohon tunggu sebentar karena
                                         sinkronisasi database server antrean
@@ -54,7 +54,7 @@
                                     >
                                         <span
                                             >Bolehkah teman satu kelompok yang
-                                            mengambilkan modul?</span
+                                            mengambilkan pesanan?</span
                                         >
                                         <span
                                             class="material-symbols-outlined text-text-muted text-[18px]"
@@ -80,7 +80,7 @@
                                     >
                                         <span
                                             >Apakah bisa mengubah spesifikasi
-                                            modul yang sudah dicetak?</span
+                                            kertas yang sudah dicetak?</span
                                         >
                                         <span
                                             class="material-symbols-outlined text-text-muted text-[18px]"
@@ -157,7 +157,8 @@
                                 </div>
                                 <a
                                     class="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-text-primary text-surface font-label-lg text-label-lg hover:bg-neutral-800 transition-colors shadow-sm"
-                                    href="https://wa.me/6281234567890?text=Halo%20Admin%20HIMATIF%20Logistik,%20saya%20ingin%20menanyakan%20tiket%20#PRK-2024-0039"
+                                    href="https://wa.me/6289654115394?text=Halo%20Admin%20HIMAKA,%20saya%20ingin%20bertanya%20tentang%20pemesanan%20kertas%20praktikum"
+                            rel="noopener noreferrer"
                                     rel="noopener noreferrer"
                                     target="_blank"
                                 >

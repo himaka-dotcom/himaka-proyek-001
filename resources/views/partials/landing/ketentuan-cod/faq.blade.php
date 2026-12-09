@@ -88,13 +88,13 @@
                                     <h4
                                         class="font-headline-sm text-headline-sm text-text-primary"
                                     >
-                                        Bagaimana jika berkas tidak diambil
+                                        Bagaimana jika kertas tidak diambil
                                         lebih dari 2x24 jam?
                                     </h4>
                                     <p
                                         class="font-body-md text-body-md text-text-secondary mt-2 leading-relaxed"
                                     >
-                                        Berkas Anda secara otomatis dipindahkan
+                                        Pesanan Anda secara otomatis dipindahkan
                                         dari Rak Baki Aktif ke Kotak Karantina
                                         Arsip di gudang belakang. Untuk
                                         menebusnya, Anda harus mengirim tiket
@@ -117,7 +117,7 @@
                                     <h4
                                         class="font-headline-sm text-headline-sm text-text-primary"
                                     >
-                                        Apakah pesanan modul yang sudah dicetak
+                                        Apakah pesanan Kertas yang sudah dicetak
                                         bisa dibatalkan?
                                     </h4>
                                     <p
@@ -126,8 +126,7 @@
                                         Tidak bisa. Pesanan yang telah
                                         memperoleh nomor tiket dan berstatus
                                         'Dalam Antrean Cetak' atau 'Siap di
-                                        Baki' telah menghabiskan kertas dan
-                                        tinta operasional. Pembatalan sepihak
+                                        Baki' telah menghabiskan kertas . Pembatalan sepihak
                                         akan mengakibatkan NIM pemesan
                                         di-blacklist dari sistem logistik.
                                     </p>

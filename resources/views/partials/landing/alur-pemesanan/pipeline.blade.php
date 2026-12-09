@@ -73,11 +73,9 @@
                                     <p
                                         class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                     >
-                                        Mahasiswa login dengan NIM, pilih mata
-                                        kuliah (Jarkom, PBO, Sisdig, Fisika
-                                        Dasar), tentukan kertas HVS 80 GSM atau
-                                        MM Block, serta opsi jilid mika doff
-                                        spiral kawat.
+                                    Mahasiswa login dengan NIM, 
+                                    lalu pilih paket kertas praktikum yang 
+                                    dibutuhkan: isi 100 lembar, 1 rim, atau 1 box.
                                     </p>
                                 </div>
                                 <div
@@ -146,7 +144,7 @@
                                         dengan kode unik transaksi berformat
                                         <span
                                             class="font-code-num text-code-num text-primary"
-                                            >#PRK-2024-XXXX</span
+                                            >#HMk-2024-XXXX</span
                                         >, QR Code instan, rincian biaya, dan
                                         instruksi penyerahan.
                                     </p>
@@ -213,11 +211,8 @@
                                     <p
                                         class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                     >
-                                        Tim divisi logistik mencetak modul
-                                        dengan mesin Konica Minolta Bizhub
-                                        resolusi tajam, menjilid rapi, dan
-                                        meletakkannya ke baki rak bertiket
-                                        khusus (cth: Baki Kuning RAK A-04).
+                                        Pesananmu langsung kami siapkan dan kemas dengan rapi, 
+                                        lalu kami taruh di baki loket sesuai jadwal praktikum.
                                     </p>
                                 </div>
                                 <div
@@ -282,7 +277,7 @@
                                     <p
                                         class="font-body-md text-body-md text-text-secondary leading-relaxed"
                                     >
-                                        Kunjungi loket PKM Lantai 2, tunjukkan
+                                        Kunjungi Gedung Lab Lantai 5 Ruang F-501, tunjukkan
                                         QR Code, bayar tunai pas sesuai rincian
                                         e-tiket, petugas menyerahkan berkas
                                         langsung dari baki tanpa mencari-cari

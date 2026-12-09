@@ -30,7 +30,7 @@
                             Panduan langkah demi langkah cara memesan modul
                             praktikum, mendapatkan kode verifikasi digital,
                             hingga serah terima fisik dan pembayaran COD di
-                            loket sekretariat HIMATIF tanpa hambatan.
+                            loket sekretariat HIMAKA tanpa hambatan.
                         </p>
                         <!-- Micro Badges -->
                         <div
@@ -43,7 +43,7 @@
                                     class="material-symbols-outlined text-[16px] text-primary"
                                     >verified</span
                                 >
-                                Standar Operasional HIMATIF
+                                Standar Operasional HIMAKA
                             </span>
                             <span
                                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success-bg font-label-md text-label-md text-status-success"
@@ -52,7 +52,7 @@
                                     class="material-symbols-outlined text-[16px]"
                                     >schedule</span
                                 >
-                                Loket Aktif: Gedung PKM Lt. 2
+                                Loket Aktif: Gedung Lab Lt. 5 F-501
                             </span>
                         </div>
                     </div>

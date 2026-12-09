@@ -24,7 +24,7 @@
                                 <h2
                                     class="font-headline-lg text-headline-lg text-surface tracking-tight"
                                 >
-                                    Sudah Siap Mengambil Berkas Praktikum?
+                                    Sudah Siap Mengambil Kertas Praktikum?
                                 </h2>
                                 <p
                                     class="font-body-md text-body-md text-text-muted leading-relaxed"
@@ -32,7 +32,7 @@
                                     Periksa kembali nomor baki tiket Anda,
                                     pastikan uang pas ada di dompet, dan
                                     langsung menuju Meja Loket Sekretariat
-                                    HIMATIF Ruang 204.
+                                    HIMAKA Ruang F-501.
                                 </p>
                             </div>
                             <div

@@ -41,7 +41,7 @@
                                 <a
                                     class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-border-strong text-surface-card hover:bg-neutral-800 font-label-lg text-label-lg transition-transform active:scale-95 shadow-md"
                                     data-path="katalog-modul"
-                                    href="#"
+                                    href="{{ route('login') }}"
                                 >
                                     <span>Mulai Buat Pesanan Online</span>
                                     <span

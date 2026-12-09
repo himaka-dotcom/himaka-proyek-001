@@ -6,57 +6,10 @@
 
 @section('content')
     @php
-        $products = [
-            [
-                'category' => 'bundel',
-                'label' => 'Paket Bundel',
-                'badge' => 'Terlaris',
-                'badge_class' => 'bg-primary-fixed text-primary',
-                'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDgu_Ps5le7bMQpgpsM-L3hUkjybFyTBREtzm44DtgcYrXaNHsez7PAHBIjX_D0qNaD2SLKfHMuy-ip9WhmWiUoCmdOylVSO-GCqGjYim_NwVmbw9amG8cqZnCKyoH40eyqMzxHBgZLC_viPhDWipYtR0NuUS5bbEw2Ev425FJvmhY-_9VjDSbzdZi02I6pPg1vQaihsFBjpF_nTGsq-d2Z6fOr_sjfgPGAwratwY5k',
-                'alt' => 'Tumpukan kertas laporan A4, kertas grafik, dan map berstempel di meja laboratorium',
-                'title' => 'Paket A — Bundel Lengkap Kertas Laporan Praktikum',
-                'items' => [
-                    'Kertas Graf A4 (50 lbr)',
-                    'Kertas Kop Resmi (250 lbr)',
-                    'Kartu Kendali (10 lbr)',
-                    'Bonus Map Berkas Lab',
-                ],
-                'price' => 'Rp 50.000',
-                'detail' => 'Paket A mencakup 50 lembar Kertas Graf A4, 250 lembar Kertas Kop Resmi HIMAKA berstempel basah, 10 lembar Kartu Kendali, serta 1 Map Berkas Lab.',
-            ],
-            [
-                'category' => 'bundel',
-                'label' => 'Paket Bundel',
-                'badge' => 'Hemat',
-                'badge_class' => 'bg-status-success-bg text-status-success',
-                'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDemixUuSdwPbXvTbALtqI9ffI3J5lazwdZgmER4oVW-kbQvKaJlZXcAraaqo5yF8NbldMTdcIlct1ZkKfOw0u6GzTw50kr6QUPEPr2y7hZ5Q0r2sVUqju9r3BchgBZ7uxxQboSE-D07EhIG7bcxS9D9N9TCsmY_3tXTAuRqiL71aF9ovXEx4PKlDtJ-Xw6UTghn08-5CCzgaa-jW_3PTYgM3lrtRwU_YwM9oclibET',
-                'alt' => 'Bundel kertas grafik dan kop surat resmi yang diikat rapi di atas meja putih',
-                'title' => 'Paket B — Bundel Hemat Praktikum',
-                'items' => [
-                    'Kertas Graf / Logaritmik A4 (25 lbr)',
-                    'Kertas Kop Resmi Himpunan (100 lbr)',
-                    'Kartu Kendali Lab (5 lbr)',
-                ],
-                'price' => 'Rp 32.000',
-                'detail' => 'Paket B cocok untuk kebutuhan praktikum semester pendek: 25 lembar Kertas Graf/Logaritmik A4, 100 lembar Kertas Kop Resmi Himpunan, dan 5 lembar Kartu Kendali Lab.',
-            ],
-            [
-                'category' => 'isi-ulang',
-                'label' => 'Isi Ulang',
-                'badge' => 'Isi Ulang',
-                'badge_class' => 'bg-secondary-container text-text-primary',
-                'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCcbAEWF0SQSknd76Zy26S0PZbeaXM4Prv2nKeNJkozHkAWMDKbGuhnOZurgEoPl66ILBPkJ2Jy_xdo0f0X2xKFPBOuzrud2qBIC3CeyArffeQ8Qzjsq0X1v_f4AdEVE1TotX5Rz8czId5ojvg5SnK00g23nTOVTNwv3YiqVT0qaAbYzvL5baBQE_jtzpxrbTJ45vMfdgyRfFNub8vWmxXvVE6s_qjqYj7fvlBSSfGc',
-                'alt' => 'Kertas kop laporan resmi dan lembar asistensi lab berstempel di atas permukaan netral',
-                'title' => 'Paket C — Isi Ulang Kop & Asistensi',
-                'items' => [
-                    'Kertas Kop Resmi Laporan Himpunan A4 (100 lbr)',
-                    'Lembar Asistensi Lab berstempel (10 lbr)',
-                ],
-                'price' => 'Rp 18.000',
-                'detail' => 'Paket C adalah paket isi ulang praktis berisi 100 lembar Kertas Kop Resmi Laporan Himpunan A4 dan 10 lembar Lembar Asistensi Lab berstempel basah.',
-            ],
+        $categories = $packages->pluck('category')->filter()->unique('slug')->sortBy('sort_order')->values();
+        $images = [
+            'PKT-A01' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDgu_Ps5le7bMQpgpsM-L3hUkjybFyTBREtzm44DtgcYrXaNHsez7PAHBIjX_D0qNaD2SLKfHMuy-ip9WhmWiUoCmdOylVSO-GCqGjYim_NwVmbw9amG8cqZnCKyoH40eyqMzxHBgZLC_viPhDWipYtR0NuUS5bbEw2Ev425FJvmhY-_9VjDSbzdZi02I6pPg1vQaihsFBjpF_nTGsq-d2Z6fOr_sjfgPGAwratwY5k',
         ];
-        $filters = ['all' => 'Semua Paket', 'bundel' => 'Bundel Lengkap', 'isi-ulang' => 'Isi Ulang'];
     @endphp
 
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-space-xl px-margin-mobile py-space-lg md:px-margin">
@@ -72,10 +25,13 @@
                 {{-- Filter Paket --}}
                 <div aria-label="Filter paket" role="group"
                     class="inline-flex max-w-full items-center gap-1 self-start overflow-x-auto rounded-full border border-border-subtle bg-surface-container-low p-1">
-                    @foreach ($filters as $filter => $label)
-                        <button aria-pressed="{{ $filter === 'all' ? 'true' : 'false' }}"
+                    <button aria-pressed="true"
+                        class="filter-chip whitespace-nowrap rounded-full px-4 py-2 font-label-md text-label-md text-text-secondary transition-colors hover:text-text-primary aria-pressed:bg-surface aria-pressed:text-text-primary aria-pressed:shadow-sm"
+                        data-filter="all" type="button">Semua Paket</button>
+                    @foreach ($categories as $category)
+                        <button aria-pressed="false"
                             class="filter-chip whitespace-nowrap rounded-full px-4 py-2 font-label-md text-label-md text-text-secondary transition-colors hover:text-text-primary aria-pressed:bg-surface aria-pressed:text-text-primary aria-pressed:shadow-sm"
-                            data-filter="{{ $filter }}" type="button">{{ $label }}</button>
+                            data-filter="{{ $category->slug }}" type="button">{{ $category->name }}</button>
                     @endforeach
                 </div>
             </div>
@@ -84,29 +40,31 @@
         {{-- Grid Kartu Produk --}}
         <section aria-label="Daftar paket praktikum" class="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3"
             id="product-grid">
-            @foreach ($products as $product)
+            @forelse ($packages as $package)
                 <article
                     class="product-card group flex flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-sm transition-shadow hover:shadow-md"
-                    data-category="{{ $product['category'] }}">
-                    {{-- Gambar & Badge --}}
+                    data-category="{{ $package->category?->slug ?? 'lainnya' }}" data-stock="{{ $package->stock }}">
+                    {{-- Gambar --}}
                     <div class="relative aspect-[4/3] overflow-hidden bg-surface-container-low">
-                        <img alt="{{ $product['alt'] }}"
-                            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy" src="{{ $product['image'] }}">
-                        <div class="absolute left-space-md top-space-md flex flex-wrap gap-space-xs">
-                            <span
-                                class="rounded-full px-3 py-1 font-label-md text-label-md shadow-sm {{ $product['badge_class'] }}">{{ $product['badge'] }}</span>
-                        </div>
+                        @if ($image = $images[$package->code] ?? null)
+                            <img alt="Foto {{ $package->name }}"
+                                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                loading="lazy" src="{{ $image }}">
+                        @else
+                            <div class="flex h-full items-center justify-center">
+                                <span class="material-symbols-outlined text-[48px] text-text-muted">inventory_2</span>
+                            </div>
+                        @endif
                     </div>
 
                     <div class="flex flex-1 flex-col gap-space-sm p-space-lg">
                         <p class="font-label-md text-label-md uppercase tracking-wider text-text-muted">
-                            {{ $product['label'] }}</p>
-                        <h2 class="font-headline-md text-headline-md text-text-primary">{{ $product['title'] }}</h2>
+                            {{ $package->category?->name ?? 'Paket Praktikum' }}</p>
+                        <h2 class="font-headline-md text-headline-md text-text-primary">{{ $package->name }}</h2>
 
                         {{-- Isi Paket --}}
                         <ul class="mt-space-xs flex flex-col gap-1.5">
-                            @foreach ($product['items'] as $item)
+                            @foreach (array_filter(array_map('trim', explode(',', $package->specification ?? ''))) as $item)
                                 <li class="flex items-start gap-2 font-body-sm text-body-sm text-text-secondary">
                                     <span
                                         class="material-symbols-outlined mt-px text-[16px] text-status-success">check_circle</span>
@@ -117,7 +75,7 @@
 
                         {{-- Harga & Status --}}
                         <div class="mt-auto flex items-baseline justify-between gap-space-sm pt-space-md">
-                            <span class="font-headline-lg text-headline-lg text-text-primary">{{ $product['price'] }}</span>
+                            <span class="font-headline-lg text-headline-lg text-text-primary">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
                             <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-success">
                                 <span class="h-1.5 w-1.5 rounded-full bg-status-success"></span>
                                 Stok Tersedia
@@ -128,17 +86,26 @@
                         <div class="flex items-center gap-space-sm border-t border-border-subtle pt-space-md">
                             <button
                                 class="order-btn inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-5 font-label-lg text-label-lg text-surface transition-colors hover:bg-inverse-surface active:scale-[0.98]"
-                                data-product="{{ $product['title'] }}" type="button">
+                                data-product="{{ $package->name }}" type="button">
                                 Pesan Sekarang
                                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                             </button>
                             <button
                                 class="detail-btn inline-flex h-11 items-center justify-center rounded-full border border-border-subtle px-5 font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]"
-                                data-detail="{{ $product['detail'] }}" type="button">Detail</button>
+                                data-detail="{{ $package->description ?? $package->specification ?? '' }}"
+                                type="button">Detail</button>
                         </div>
                     </div>
                 </article>
-            @endforeach
+            @empty
+                <div
+                    class="col-span-full flex flex-col items-center justify-center gap-space-md rounded-3xl border border-dashed border-border-subtle bg-surface p-space-2xl text-center">
+                    <span class="material-symbols-outlined text-[48px] text-text-muted">inventory_2</span>
+                    <p class="font-headline-md text-headline-md text-text-primary">Belum ada paket yang dijual</p>
+                    <p class="font-body-md text-body-md text-text-secondary">Paket praktikum akan tampil di sini setelah
+                        diaktifkan oleh pengelola.</p>
+                </div>
+            @endforelse
         </section>
     </div>
 

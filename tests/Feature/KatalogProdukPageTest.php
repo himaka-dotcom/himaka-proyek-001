@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PaperCategory;
 use App\Models\PaperType;
 use App\Models\User;
 use Database\Seeders\PaperCategorySeeder;
@@ -32,21 +33,62 @@ class KatalogProdukPageTest extends TestCase
                 && $packages->first()->relationLoaded('category'));
     }
 
-    public function test_halaman_katalog_menampilkan_paket_dan_kontrol_interaksi(): void
+    public function test_halaman_katalog_menampilkan_paket_aktif_dari_database(): void
     {
         $this->withoutVite();
+        $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
 
         $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
 
         $response->assertOk();
-        $response->assertSee('Katalog Kertas');
-        $response->assertSee('Paket A — Bundel Lengkap Kertas Laporan Praktikum');
-        $response->assertSee('Paket B — Bundel Hemat Praktikum');
-        $response->assertSee('Paket C — Isi Ulang Kop');
-        $response->assertSee('Terlaris');
-        $response->assertSee('data-filter="bundel"', false);
+        $response->assertSee('Katalog Produk');
+        $response->assertSee('Paket A - Bundel Lengkap Kertas Laporan Praktikum');
+        $response->assertSee('Rp 50.000');
+        $response->assertSee('Paket Bundel');
+        $response->assertSee('Kertas Graf/Logaritmik Presisi A4');
+        $response->assertSee('data-category="paket-bundel"', false);
+        $response->assertDontSee('Paket B — Bundel Hemat Praktikum');
         $response->assertSee('id="detail-modal"', false);
         $response->assertSee('id="toast-notification"', false);
         $response->assertSee('id="cart-badge"', false);
+    }
+
+    public function test_paket_tanpa_kategori_dan_spesifikasi_tetap_terrender(): void
+    {
+        $this->withoutVite();
+        PaperType::create([
+            'name' => 'Paket Tanpa Kategori',
+            'course' => 'Umum',
+            'price' => 5000,
+            'is_active' => true,
+            'specification' => null,
+            'paper_category_id' => null,
+        ]);
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertOk();
+        $response->assertSee('Paket Tanpa Kategori');
+        $response->assertSee('Paket Praktikum');
+    }
+
+    public function test_chip_filter_dibangun_dari_kategori_paket_aktif(): void
+    {
+        $this->withoutVite();
+        $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+        // Dibuat setelah seeder: PaperTypeSeeder menonaktifkan semua selain PKT-A01.
+        PaperType::create([
+            'name' => 'Kertas Gambar A3',
+            'course' => 'Gambar Teknik',
+            'price' => 15000,
+            'code' => 'KRT-G01',
+            'paper_category_id' => PaperCategory::where('slug', 'kertas-gambar')->value('id'),
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertSee('data-filter="paket-bundel"', false);
+        $response->assertSee('data-filter="kertas-gambar"', false);
     }
 }

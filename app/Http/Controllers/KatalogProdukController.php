@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\PaperType;
 
 class KatalogProdukController extends Controller
 {
-    public function index(){
-        return view('user.katalog-produk.index');
+    public function index()
+    {
+        return view('user.katalog-produk.index', [
+            'packages' => PaperType::query()
+                ->active()
+                ->with('category')
+                ->orderBy('name')
+                ->get(),
+        ]);
     }
 }

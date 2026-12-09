@@ -1,7 +1,7 @@
 @php
     $tabs = [
         'all' => ['Semua User', $tabCounts['all']],
-        'admin' => ['Admin Lab', $tabCounts['admin']],
+        'admin' => ['Admin', $tabCounts['admin']],
         'petugas' => ['Petugas Piket', $tabCounts['petugas']],
         'inactive' => ['Non-Aktif', $tabCounts['inactive']],
     ];

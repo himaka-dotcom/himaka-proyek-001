@@ -14,7 +14,7 @@
             <div class="flex flex-col gap-space-md">
                 <!-- Breadcrumb -->
                 <nav class="flex items-center gap-space-xs text-text-secondary font-body-sm text-body-sm">
-                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('detail-produk') }}">
+                    <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('katalog-produk') }}">
                         <span class="material-symbols-outlined text-[16px]">box</span>
                        Produk
                     </a>

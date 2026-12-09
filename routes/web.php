@@ -3,6 +3,7 @@
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DetailProdukController;
+use App\Http\Controllers\KatalogProdukController;
 use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrderController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group
 Route::middleware(['auth', 'role:super_admin,admin,secretary'])->group(function () {
     Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
     Route::post('/pesanan/manual', [PesananController::class, 'storeManual'])->name('orders.manual.store');
+    Route::post('/stok/paper-type/update', [StokController::class, 'updatePaperType'])->name('stok.paper-types.update');
     Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 });
@@ -61,6 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/riwayat-pesanan', [RiwayatPesananController::class, 'index'])->name('riwayat-pesanan');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('/katalog-produk', [KatalogProdukController::class, 'index'])->name('katalog-produk');
 });
 Route::get('/detail-produk', [DetailProdukController::class, 'index'])->name('detail-produk');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');

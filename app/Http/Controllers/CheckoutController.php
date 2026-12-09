@@ -19,7 +19,7 @@ class CheckoutController extends Controller
         return view('user.checkout.index', [
             'user' => $user,
             'profile' => $user?->profile,
-            'package' => PaperType::active()->where('code', 'PKT-A01')->firstOrFail(),
+            'package' => PaperType::query()->where('code', 'PKT-A01')->firstOrFail(),
             'sessions' => PickupSession::active()->ordered()->get(),
             'quantity' => $quantity,
             'selectedSession' => $selectedSession,

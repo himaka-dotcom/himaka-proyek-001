@@ -117,6 +117,258 @@ class StokPageTest extends TestCase
             ->assertSessionHasErrors('type');
     }
 
+    public function test_admin_mengedit_harga_dan_status(): void
+    {
+        $paper = $this->paper(['price' => 1000, 'is_active' => true, 'stock' => 3]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.update'), [
+                'paper_type_id' => $paper->id,
+                'price' => '1234.56',
+                'is_active' => '0',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $fresh = $paper->fresh();
+
+        $this->assertSame('1234.56', $fresh->price);
+        $this->assertFalse($fresh->is_active);
+        $this->assertSame(3, $fresh->stock);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_edit_harga_menerima_nol_dan_desimal(): void
+    {
+        $paper = $this->paper();
+        $admin = User::factory()->admin()->create();
+
+        $cases = [
+            ['0', '0.00'],
+            ['0.01', '0.01'],
+            ['1234', '1234.00'],
+            ['1234.56', '1234.56'],
+            ['99999999.99', '99999999.99'],
+        ];
+
+        foreach ($cases as [$input, $stored]) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.update'), [
+                    'paper_type_id' => $paper->id,
+                    'price' => $input,
+                    'is_active' => '1',
+                ])
+                ->assertSessionHasNoErrors();
+
+            $this->assertSame($stored, $paper->fresh()->price);
+        }
+    }
+
+    public function test_edit_harga_menolak_input_tidak_valid(): void
+    {
+        $paper = $this->paper(['price' => 1000]);
+        $admin = User::factory()->admin()->create();
+        $invalid = ['', null, '-1', '-0.01', 'abc', '1.234', '99999999.991', '100000000', 'NaN', 'INF'];
+
+        foreach ($invalid as $value) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.update'), [
+                    'paper_type_id' => $paper->id,
+                    'price' => $value,
+                    'is_active' => '1',
+                ])
+                ->assertSessionHasErrors('price');
+        }
+
+        $missing = $this->actingAs($admin)->post(route('stok.paper-types.update'), [
+            'paper_type_id' => $paper->id,
+            'is_active' => '1',
+        ]);
+        $missing->assertSessionHasErrors('price');
+
+        $this->assertSame('1000.00', $paper->fresh()->price);
+    }
+
+    public function test_edit_status_aktif_dan_nonaktif(): void
+    {
+        $paper = $this->paper();
+        $admin = User::factory()->admin()->create();
+        $payload = ['paper_type_id' => $paper->id, 'price' => '1000'];
+
+        $this->actingAs($admin)->post(route('stok.paper-types.update'), $payload + ['is_active' => '1']);
+        $this->assertTrue($paper->fresh()->is_active);
+        $this->assertNotNull(PaperType::active()->find($paper->id));
+
+        $this->actingAs($admin)->post(route('stok.paper-types.update'), $payload + ['is_active' => '0']);
+        $this->assertFalse($paper->fresh()->is_active);
+        $this->assertNull(PaperType::active()->find($paper->id));
+    }
+
+    public function test_edit_status_menolak_nilai_tidak_valid(): void
+    {
+        $paper = $this->paper();
+        $admin = User::factory()->admin()->create();
+        $invalid = [null, 'garbage', '2', 'yes-please'];
+
+        foreach ($invalid as $value) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.update'), [
+                    'paper_type_id' => $paper->id,
+                    'price' => '1000',
+                    'is_active' => $value,
+                ])
+                ->assertSessionHasErrors('is_active');
+        }
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.update'), [
+                'paper_type_id' => $paper->id,
+                'price' => '1000',
+            ])
+            ->assertSessionHasErrors('is_active');
+    }
+
+    public function test_edit_harga_status_menolak_paper_type_tidak_dikenal(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $deleted = $this->paper();
+        $deletedId = $deleted->id;
+        $deleted->delete();
+
+        $invalid = [0, 'abc', 999999, $deletedId];
+
+        foreach ($invalid as $value) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.update'), [
+                    'paper_type_id' => $value,
+                    'price' => '1000',
+                    'is_active' => '1',
+                ])
+                ->assertSessionHasErrors('paper_type_id');
+        }
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.update'), [
+                'price' => '1000',
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('paper_type_id');
+    }
+
+    public function test_edit_harga_status_tidak_menyentuh_stok_dan_order(): void
+    {
+        $paper = $this->paper(['price' => 1000, 'stock' => 4]);
+        $order = Order::factory()->create(['total_amount' => 1000]);
+        $item = OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'paper_type_id' => $paper->id,
+            'quantity' => 1,
+            'unit_price' => 1000,
+        ]);
+
+        $stockBefore = $paper->fresh()->stock;
+        $orderTotalBefore = $order->fresh()->total_amount;
+        $itemPriceBefore = $item->fresh()->unit_price;
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.update'), [
+                'paper_type_id' => $paper->id,
+                'price' => '1500',
+                'is_active' => '0',
+            ]);
+
+        $this->assertSame($stockBefore, $paper->fresh()->stock);
+        $this->assertSame($orderTotalBefore, $order->fresh()->total_amount);
+        $this->assertSame($itemPriceBefore, $item->fresh()->unit_price);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_bendahara_dan_mahasiswa_tidak_boleh_edit_harga_status(): void
+    {
+        $paper = $this->paper(['price' => 1000, 'is_active' => true]);
+        $payload = ['paper_type_id' => $paper->id, 'price' => '1500', 'is_active' => '0'];
+
+        $this->actingAs(User::factory()->treasurer()->create())->post(route('stok.paper-types.update'), $payload)->assertForbidden();
+        $this->actingAs(User::factory()->create())->post(route('stok.paper-types.update'), $payload)->assertForbidden();
+
+        $fresh = $paper->fresh();
+        $this->assertSame('1000.00', $fresh->price);
+        $this->assertTrue($fresh->is_active);
+    }
+
+    public function test_super_admin_dan_sekretaris_boleh_edit_harga_status(): void
+    {
+        foreach (['superAdmin', 'secretary'] as $factoryState) {
+            $paper = $this->paper();
+            $user = User::factory()->{$factoryState}()->create();
+
+            $this->actingAs($user)
+                ->post(route('stok.paper-types.update'), [
+                    'paper_type_id' => $paper->id,
+                    'price' => '1500',
+                    'is_active' => '0',
+                ])
+                ->assertRedirect();
+        }
+    }
+
+    public function test_modal_menampilkan_field_edit_harga_dan_status(): void
+    {
+        $this->paper(['price' => 1234.56, 'is_active' => false]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/stok')
+            ->assertOk()
+            ->assertSee('Harga')
+            ->assertSee('Status Aktif')
+            ->assertSee('Simpan Harga & Status')
+            ->assertSee('name="price"', false)
+            ->assertSee('name="is_active"', false)
+            ->assertSee('id="paperTypePrice"', false)
+            ->assertSee('id="paperTypeActive"', false)
+            ->assertSee('name="is_active" type="hidden" value="0"', false)
+            ->assertSee('name="is_active" type="checkbox" value="1"', false)
+            ->assertSee('formaction="'.route('stok.paper-types.update').'"', false)
+            ->assertSee('formmethod="post"', false)
+            ->assertSee('formnovalidate', false)
+            ->assertSee('data-price="1234.56"', false)
+            ->assertSee('data-active="0"', false);
+    }
+
+    public function test_reopen_validation_menampilkan_old_harga_status(): void
+    {
+        $paper = $this->paper(['price' => 1000, 'is_active' => true]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.update'), [
+                'paper_type_id' => $paper->id,
+                'price' => '1.234',
+                'is_active' => '0',
+            ])
+            ->assertSessionHasErrors('price');
+
+        $html = $this->get('/stok')->assertOk()->getContent();
+
+        $this->assertStringContainsString('value="1.234"', $html);
+        $this->assertStringContainsString("price: '1.234'", $html);
+        $this->assertStringContainsString("active: '0'", $html);
+    }
+
+    public function test_reopen_validation_bila_paper_type_id_invalid(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.update'), [
+                'paper_type_id' => 0,
+                'price' => '1000',
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('paper_type_id');
+
+        $html = $this->get('/stok')->assertOk()->getContent();
+
+        $this->assertStringContainsString("id: '0'", $html);
+    }
+
     public function test_halaman_stok_menampilkan_data_dan_kpi_dari_database(): void
     {
         $paper = $this->paper([

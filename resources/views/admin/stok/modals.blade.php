@@ -1,0 +1,176 @@
+<!-- Modal Pop-up Penyesuaian Stok Manual -->
+<div aria-labelledby="stockModalTitle" aria-modal="true"
+class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 backdrop-blur-sm p-4" id="stockModal"
+    onclick="if (event.target === this) closeStockModal()" role="dialog">
+    <form class="w-full max-w-lg max-h-[90vh] bg-surface rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+        id="stockAdjustForm" method="POST" action="{{ route('stok.adjust') }}">
+        @csrf
+        <input id="modalPaperTypeId" name="paper_type_id" type="hidden" value="{{ old('paper_type_id') }}">
+        <!-- Modal Top Bar -->
+        <div class="px-space-xl py-space-lg bg-surface-container-low flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-9 h-9 rounded-full bg-text-primary text-surface flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">tune</span>
+                </div>
+                <div>
+                    <h3 class="font-headline-sm text-headline-sm text-text-primary" id="stockModalTitle">
+                        Penyesuaian Stok Manual</h3>
+                    <p class="font-label-xs text-label-xs text-text-secondary">Pencatatan mutasi
+                        fisik gudang sekre</p>
+                </div>
+            </div>
+            <button aria-label="Tutup dialog"
+                class="w-8 h-8 rounded-full bg-surface hover:bg-surface-container-high flex items-center justify-center text-text-secondary transition-colors"
+                onclick="closeStockModal()" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <!-- Modal Body Content -->
+        <div class="px-space-xl py-space-lg flex-1 overflow-y-auto flex flex-col gap-space-lg">
+            <!-- Current Selected Item Card -->
+            <div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-space-xs">
+                <span class="font-label-xs text-label-xs text-text-tertiary uppercase">Item
+                    Terpilih</span>
+                <span class="font-headline-sm text-headline-sm text-text-primary" id="modalItemName">Pilih item dari
+                    tabel</span>
+                <div class="flex items-center gap-space-lg mt-space-xs font-body-sm text-body-sm text-text-secondary">
+                    <span>Stok Saat Ini: <strong class="text-text-primary font-semibold tabular-nums"
+                            id="modalCurrentStock">0</strong> unit</span>
+                    <span>Beban Cetak: <strong class="text-status-danger font-semibold tabular-nums"
+                            id="modalNeededStock">0</strong> unit</span>
+                </div>
+            </div>
+            <!-- Edit Harga & Status -->
+            <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+                <div class="flex flex-col gap-space-xs">
+                    <label class="font-label-sm text-label-sm text-text-primary font-semibold" for="paperTypePrice">
+                        Harga</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-tertiary">Rp</span>
+                        <input
+                            class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low font-headline-sm text-headline-sm text-text-primary tabular-nums focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner"
+                            id="paperTypePrice" inputmode="decimal" name="price" oninput="formatPrice(this)"
+                            placeholder="0" type="text" value="{{ old('price') }}">
+                    </div>
+                    @error('price')
+                        <span class="font-label-xs text-label-xs text-status-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+                <label
+                    class="flex items-center justify-between gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors"
+                    for="paperTypeActive">
+                    <span class="font-label-sm text-label-sm text-text-primary font-semibold">Status Aktif</span>
+                    <input name="is_active" type="hidden" value="0">
+                    <input @checked(old('is_active', true)) class="w-4 h-4 rounded accent-brand-accent cursor-pointer"
+                        id="paperTypeActive" name="is_active" type="checkbox" value="1">
+                </label>
+                @error('is_active')
+                    <span class="font-label-xs text-label-xs text-status-danger sm:col-span-2">{{ $message }}</span>
+                @enderror
+            </div>
+            <!-- Radio Tipe Perubahan -->
+            <div class="flex flex-col gap-space-xs">
+                <span class="font-label-sm text-label-sm text-text-primary font-semibold">Tipe
+                    Penyesuaian</span>
+                <div class="grid grid-cols-1 gap-space-sm">
+                    <label
+                        class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high has-[:checked]:bg-accent-lavender has-[:checked]:ring-2 has-[:checked]:ring-brand-accent/40 transition-colors">
+                        <input @checked(old('type', 'restock') === 'restock')
+                            class="mt-0.5 accent-brand-accent focus:ring-0" name="type"
+                            value="restock" onchange="calculatePreview()" type="radio">
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-text-primary font-semibold">Tambah
+                                Stok Masuk (Restok Baru)</span>
+                            <span class="font-body-sm text-body-sm text-text-secondary">Barang baru
+                                datang dari percetakan kampus atau vendor luar.</span>
+                        </div>
+                    </label>
+                    <label
+                        class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high has-[:checked]:bg-accent-lavender has-[:checked]:ring-2 has-[:checked]:ring-brand-accent/40 transition-colors">
+                        <input @checked(old('type') === 'opname')
+                            class="mt-0.5 accent-brand-accent focus:ring-0" name="type"
+                            value="opname" onchange="calculatePreview()" type="radio">
+                        <div class="flex flex-col">
+                            <span class="font-label-md text-label-md text-text-primary font-semibold">Koreksi
+                                Stok Opname (Hitung Ulang)</span>
+                            <span class="font-body-sm text-body-sm text-text-secondary">Koreksi
+                                fisik langsung akibat rusak, tercecer, atau selisih hitung.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <!-- Input Jumlah -->
+            <div class="flex flex-col gap-space-xs">
+                <label class="font-label-sm text-label-sm text-text-primary font-semibold" for="adjustmentAmount">Jumlah
+                    Lembar / Unit</label>
+                <div class="relative">
+                    <input
+                        class="w-full h-11 px-space-md rounded-xl bg-surface-container-low font-headline-sm text-headline-sm text-text-primary tabular-nums focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner"
+                        id="adjustmentAmount" inputmode="numeric" min="0" name="amount" oninput="calculatePreview()"
+                        placeholder="0" type="number" value="{{ old('amount') }}">
+                    <span
+                        class="absolute right-4 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-text-tertiary">unit</span>
+                </div>
+            </div>
+            <!-- Keterangan / Sumber Restok -->
+            <div class="flex flex-col gap-space-xs">
+                <label class="font-label-sm text-label-sm text-text-primary font-semibold"
+                    for="adjustmentNotes">Keterangan / Sumber Dokumen</label>
+                <textarea
+                    class="w-full p-space-md rounded-xl bg-surface-container-low font-body-md text-body-md text-text-primary placeholder:text-text-tertiary focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner"
+                    id="adjustmentNotes" maxlength="255" name="note"
+                    placeholder="Contoh: Pembelian baru dari percetakan kampus D.102 (Nota #7781)" rows="3">{{ old('note') }}</textarea>
+            </div>
+            <!-- Real-Time Calculation Preview Card -->
+            <div class="p-space-lg rounded-2xl bg-accent-lavender/60 flex flex-col gap-space-sm">
+                <div class="flex items-center gap-space-xs text-brand-accent">
+                    <span class="material-symbols-outlined text-[18px]">calculate</span>
+                    <span class="font-label-sm text-label-sm font-semibold uppercase tracking-wider">Pratinjau
+                        Dampak Stok</span>
+                </div>
+                <div class="flex items-center justify-between pt-space-xs">
+                    <div class="flex flex-col">
+                        <span class="font-label-xs text-label-xs text-text-secondary">Stok
+                            Sebelum</span>
+                        <span class="font-headline-sm text-headline-sm text-text-primary tabular-nums"
+                            id="previewBefore">0 unit</span>
+                    </div>
+                    <span class="material-symbols-outlined text-[20px] text-brand-accent">arrow_forward</span>
+                    <div class="flex flex-col text-right">
+                        <span class="font-label-xs text-label-xs text-text-secondary">Stok
+                            Sesudah</span>
+                        <span class="font-headline-sm text-headline-sm text-status-success font-bold tabular-nums"
+                            id="previewAfter">0 unit</span>
+                    </div>
+                </div>
+                <div class="mt-space-xs pt-space-xs">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold"
+                        id="previewStatus">
+                        <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                        Menunggu perhitungan
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal Bottom Actions -->
+        <div class="px-space-xl py-space-lg bg-surface-container-low flex flex-wrap items-center justify-end gap-space-sm sm:gap-space-md">
+            <button
+                class="inline-flex items-center justify-center px-space-lg h-11 rounded-full bg-surface text-text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                onclick="closeStockModal()" type="button">
+                Batal
+            </button>
+            <button
+                class="inline-flex items-center justify-center gap-space-xs px-space-lg h-11 rounded-full bg-surface text-text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors"
+                formaction="{{ route('stok.paper-types.update') }}" formmethod="post" formnovalidate type="submit">
+                <span class="material-symbols-outlined text-[18px]">payments</span>
+                <span>Simpan Harga &amp; Status</span>
+            </button>
+            <button
+                class="inline-flex items-center justify-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-ink-hover transition-colors shadow-sm shadow-text-primary/20"
+                formnovalidate type="submit">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                <span>Simpan Perubahan Stok</span>
+            </button>
+        </div>
+    </form>
+</div>

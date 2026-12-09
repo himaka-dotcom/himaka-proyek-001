@@ -24,12 +24,15 @@
                         <span class="material-symbols-outlined text-[18px] text-text-secondary">file_download</span>
                         <span>Ekspor Laporan Stok (XLS)</span>
                     </button>
-                    <button
-                        class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md transition-all duration-150 shadow-sm shadow-text-primary/20 cursor-not-allowed opacity-60"
-                        type="button">
-                        <span class="material-symbols-outlined text-[18px]">add</span>
-                        <span>Tambah Jenis Kertas</span>
-                    </button>
+                    @if (auth()->user()->role->canManageOperations())
+                        <button
+                            aria-controls="addPaperTypeModal"
+                            class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md transition-all duration-150 shadow-sm shadow-text-primary/20"
+                            onclick="openAddPaperTypeModal()" type="button">
+                            <span class="material-symbols-outlined text-[18px]">add</span>
+                            <span>Tambah Produk</span>
+                        </button>
+                    @endif
                 </div>
             </header>
             <!-- Notifikasi hasil aksi -->
@@ -322,6 +325,25 @@
                 stockModal.classList.remove('flex');
             }
 
+            function openAddPaperTypeModal(reset = true) {
+                const addPaperTypeModal = document.getElementById('addPaperTypeModal');
+                const addPaperTypeForm = document.getElementById('addPaperTypeForm');
+
+                if (reset) {
+                    addPaperTypeForm.reset();
+                }
+
+                addPaperTypeModal.classList.remove('hidden');
+                addPaperTypeModal.classList.add('flex');
+            }
+
+            function closeAddPaperTypeModal() {
+                const addPaperTypeModal = document.getElementById('addPaperTypeModal');
+
+                addPaperTypeModal.classList.add('hidden');
+                addPaperTypeModal.classList.remove('flex');
+            }
+
             function calculatePreview() {
                 const type = document.querySelector('input[name="type"]:checked')?.value ?? 'restock';
                 const amount = parseInt(amountInput.value, 10) || 0;
@@ -362,6 +384,10 @@
                 amountInput.value = @js(old('amount', ''));
                 document.getElementById('adjustmentNotes').value = @js(old('note', ''));
                 calculatePreview();
+            @endif
+
+            @if (session()->exists('_old_input.name'))
+                openAddPaperTypeModal(false);
             @endif
         </script>
     @endpush

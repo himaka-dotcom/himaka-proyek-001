@@ -531,6 +531,75 @@ class StokPageTest extends TestCase
         $this->assertDatabaseCount('stock_movements', 0);
     }
 
+    public function test_modal_menampilkan_form_tambah_produk(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/stok')
+            ->assertOk()
+            ->assertSee('Tambah Produk')
+            ->assertSee('action="'.route('stok.paper-types.store').'"', false)
+            ->assertSee('id="addPaperTypeModal"', false)
+            ->assertSee('id="addPaperTypeForm"', false)
+            ->assertSee('name="name"', false)
+            ->assertSee('name="course"', false)
+            ->assertSee('name="specification"', false)
+            ->assertSee('name="price"', false)
+            ->assertSee('name="unit"', false)
+            ->assertSee('name="_token"', false)
+            ->assertSee('type="submit"', false);
+    }
+
+    public function test_validation_reopen_old_add_product(): void
+    {
+        $paperCountBefore = PaperType::query()->count();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.store'), [
+                'name' => 'Produk Valid',
+                'course' => 'Praktikum B',
+                'specification' => 'Spesifikasi Uji',
+                'price' => 'abc',
+                'unit' => 'paket',
+            ])
+            ->assertSessionHasErrors('price');
+
+        $html = $this->get('/stok')->assertOk()->getContent();
+
+        $this->assertStringContainsString('value="Produk Valid"', $html);
+        $this->assertStringContainsString('value="Praktikum B"', $html);
+        $this->assertStringContainsString('value="Spesifikasi Uji"', $html);
+        $this->assertStringContainsString('value="abc"', $html);
+        $this->assertStringContainsString('value="paket"', $html);
+        $this->assertStringContainsString('openAddPaperTypeModal(false)', $html);
+        $this->assertSame($paperCountBefore, PaperType::query()->count());
+    }
+
+    public function test_validation_reopen_add_product_bila_name_kosong(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.store'), [
+                'name' => '',
+                'course' => 'Praktikum B',
+                'price' => '1000',
+                'unit' => 'paket',
+            ])
+            ->assertSessionHasErrors('name');
+
+        $this->get('/stok')
+            ->assertOk()
+            ->assertSee('openAddPaperTypeModal(false);', false);
+    }
+
+    public function test_treasurer_tidak_melihat_tambah_produk(): void
+    {
+        $this->actingAs(User::factory()->treasurer()->create())
+            ->get('/stok')
+            ->assertOk()
+            ->assertDontSee('Tambah Produk')
+            ->assertDontSee('id="addPaperTypeForm"', false)
+            ->assertDontSee('action="'.route('stok.paper-types.store').'"', false);
+    }
+
     public function test_halaman_stok_menampilkan_data_dan_kpi_dari_database(): void
     {
         $paper = $this->paper([

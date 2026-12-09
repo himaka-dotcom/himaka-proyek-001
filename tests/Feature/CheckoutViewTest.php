@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PaperType;
 use App\Models\PickupSession;
 use App\Models\User;
 use Database\Seeders\PaperTypeSeeder;
@@ -33,6 +34,15 @@ class CheckoutViewTest extends TestCase
         $response->assertSee('name="items[0][paper_type_id]"', false);
         $response->assertSee('name="pickup_date"', false);
         $response->assertSee('id="btn-submit-order"', false);
+    }
+
+    public function test_checkout_tetap_render_bila_paket_nonaktif_dan_order_ditolak_terpisah(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+        PaperType::query()->where('code', 'PKT-A01')->update(['is_active' => false]);
+
+        $this->get('/checkout')->assertOk();
     }
 
     public function test_pickup_date_memakai_tanggal_jakarta(): void

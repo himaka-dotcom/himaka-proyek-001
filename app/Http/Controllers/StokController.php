@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\StockMovementType;
 use App\Http\Requests\AdjustStockRequest;
+use App\Http\Requests\UpdatePaperTypeRequest;
 use App\Models\PaperType;
 use App\Services\StockAdmin;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,19 @@ class StokController extends Controller
     public function index(StockAdmin $stock): View
     {
         return view('admin.stok.index', $stock->overview());
+    }
+
+    public function updatePaperType(UpdatePaperTypeRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $paperType = PaperType::query()->findOrFail($data['paper_type_id']);
+
+        $paperType->update([
+            'price' => $data['price'],
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return back()->with('status', "Harga dan status {$paperType->name} diperbarui.");
     }
 
     public function adjust(AdjustStockRequest $request, StockAdmin $stock): RedirectResponse

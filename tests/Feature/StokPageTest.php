@@ -369,6 +369,168 @@ class StokPageTest extends TestCase
         $this->assertStringContainsString("id: '0'", $html);
     }
 
+    public function test_admin_dapat_menambah_produk_paper_type(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), [
+                'name' => 'Paket B Uji',
+                'course' => 'Praktikum B',
+                'specification' => 'Kertas graf + kop',
+                'price' => '25000.50',
+                'unit' => 'paket',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status')
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('paper_types', [
+            'name' => 'Paket B Uji',
+            'course' => 'Praktikum B',
+            'specification' => 'Kertas graf + kop',
+            'price' => '25000.50',
+            'unit' => 'paket',
+            'stock' => 0,
+            'min_stock' => 0,
+            'is_active' => 1,
+        ]);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_menambah_produk_validasi_wajib_dan_invalid(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $valid = [
+            'name' => 'Produk Valid',
+            'course' => 'Praktikum B',
+            'specification' => null,
+            'price' => '1000.50',
+            'unit' => 'paket',
+        ];
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), [])
+            ->assertSessionHasErrors(['name', 'course', 'price']);
+
+        foreach (['name', 'course', 'price', 'unit'] as $field) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.store'), array_merge($valid, [$field => '']))
+                ->assertSessionHasErrors($field);
+        }
+
+        $invalidPrices = ['', null, '-1', '-0.01', 'abc', '1.234', '99999999.991', '100000000', 'NaN', 'INF'];
+
+        foreach ($invalidPrices as $price) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.store'), array_merge($valid, ['price' => $price]))
+                ->assertSessionHasErrors('price');
+        }
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), array_merge($valid, ['name' => str_repeat('a', 256)]))
+            ->assertSessionHasErrors('name');
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), array_merge($valid, ['course' => str_repeat('a', 256)]))
+            ->assertSessionHasErrors('course');
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), array_merge($valid, ['specification' => str_repeat('a', 256)]))
+            ->assertSessionHasErrors('specification');
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), array_merge($valid, ['unit' => str_repeat('a', 21)]))
+            ->assertSessionHasErrors('unit');
+
+        $this->assertDatabaseCount('paper_types', 0);
+    }
+
+    public function test_menambah_produk_accepts_zero_decimal_dan_price_maksimal(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $valid = [
+            'name' => 'Produk Valid',
+            'course' => 'Praktikum B',
+            'price' => '1000.50',
+            'unit' => 'paket',
+        ];
+
+        foreach (['0', '0.01', '1234', '1234.56', '99999999.99'] as $price) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.store'), array_merge($valid, ['price' => $price]))
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(5, PaperType::query()->count());
+    }
+
+    public function test_menambah_produk_role(): void
+    {
+        $payload = [
+            'name' => 'Produk Role',
+            'course' => 'Praktikum B',
+            'price' => '1000',
+            'unit' => 'paket',
+        ];
+
+        foreach (['superAdmin', 'admin', 'secretary'] as $factoryState) {
+            $user = User::factory()->{$factoryState}()->create();
+
+            $this->actingAs($user)
+                ->post(route('stok.paper-types.store'), $payload + ['name' => 'Produk Role '.$factoryState])
+                ->assertRedirect()
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs(User::factory()->treasurer()->create())
+            ->post(route('stok.paper-types.store'), $payload + ['name' => 'Produk Treasurer'])
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('stok.paper-types.store'), $payload + ['name' => 'Produk Student'])
+            ->assertForbidden();
+
+        $this->app['auth']->guard()->forgetUser();
+
+        $this->post(route('stok.paper-types.store'), $payload + ['name' => 'Produk Guest'])
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseMissing('paper_types', ['name' => 'Produk Treasurer']);
+        $this->assertDatabaseMissing('paper_types', ['name' => 'Produk Student']);
+        $this->assertDatabaseMissing('paper_types', ['name' => 'Produk Guest']);
+    }
+
+    public function test_menambah_produk_tidak_mengubah_order_lama_dan_stok_existing(): void
+    {
+        $paper = $this->paper(['stock' => 4, 'price' => 1000]);
+        $order = Order::factory()->create(['total_amount' => 1000]);
+        $item = OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'paper_type_id' => $paper->id,
+            'quantity' => 1,
+            'unit_price' => 1000,
+        ]);
+
+        $stockBefore = $paper->fresh()->stock;
+        $orderTotalBefore = $order->fresh()->total_amount;
+        $itemPriceBefore = $item->fresh()->unit_price;
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.store'), [
+                'name' => 'Produk Baru',
+                'course' => 'Praktikum Baru',
+                'price' => '9999',
+                'unit' => 'paket',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($stockBefore, $paper->fresh()->stock);
+        $this->assertSame($orderTotalBefore, $order->fresh()->total_amount);
+        $this->assertSame($itemPriceBefore, $item->fresh()->unit_price);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
     public function test_halaman_stok_menampilkan_data_dan_kpi_dari_database(): void
     {
         $paper = $this->paper([

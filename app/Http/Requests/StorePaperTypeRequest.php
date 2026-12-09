@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StorePaperTypeRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('unit')) {
+            $this->merge(['unit' => 'lembar']);
+        }
+
+        $name = $this->input('name');
+        $course = $this->input('course');
+        $specification = $this->input('specification');
+        $unit = $this->input('unit');
+
+        $this->merge([
+            'name' => is_string($name) ? trim($name) : $name,
+            'course' => is_string($course) ? trim($course) : $course,
+            'specification' => is_string($specification) && trim($specification) === '' ? null : (is_string($specification) ? trim($specification) : $specification),
+            'unit' => is_string($unit) ? trim($unit) : $unit,
+        ]);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'course' => ['required', 'string', 'max:255'],
+            'specification' => ['nullable', 'string', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'unit' => ['required', 'string', 'max:20'],
+        ];
+    }
+}

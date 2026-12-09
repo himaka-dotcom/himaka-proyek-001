@@ -76,17 +76,29 @@
                         {{-- Harga & Status --}}
                         <div class="mt-auto flex items-baseline justify-between gap-space-sm pt-space-md">
                             <span class="font-headline-lg text-headline-lg text-text-primary">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
-                            <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-success">
-                                <span class="h-1.5 w-1.5 rounded-full bg-status-success"></span>
-                                Stok Tersedia
-                            </span>
+                            @if ($package->stock < 1)
+                                <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-error">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-error"></span>
+                                    Stok Habis
+                                </span>
+                            @elseif ($package->is_low_stock)
+                                <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-pending">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-status-pending"></span>
+                                    Stok Terbatas
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-success">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-status-success"></span>
+                                    Stok Tersedia
+                                </span>
+                            @endif
                         </div>
 
                         {{-- Aksi --}}
                         <div class="flex items-center gap-space-sm border-t border-border-subtle pt-space-md">
                             <button
-                                class="order-btn inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-5 font-label-lg text-label-lg text-surface transition-colors hover:bg-inverse-surface active:scale-[0.98]"
-                                data-product="{{ $package->name }}" type="button">
+                                class="order-btn inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-5 font-label-lg text-label-lg text-surface transition-colors hover:bg-inverse-surface active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                                data-product="{{ $package->name }}" type="button" @disabled($package->stock < 1)>
                                 Pesan Sekarang
                                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                             </button>

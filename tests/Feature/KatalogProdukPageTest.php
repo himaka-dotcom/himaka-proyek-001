@@ -91,4 +91,49 @@ class KatalogProdukPageTest extends TestCase
         $response->assertSee('data-filter="paket-bundel"', false);
         $response->assertSee('data-filter="kertas-gambar"', false);
     }
+
+    public function test_paket_stok_habis_menampilkan_status_dan_tombol_nonaktif(): void
+    {
+        $this->withoutVite();
+        $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+        PaperType::where('code', 'PKT-A01')->update(['stock' => 0, 'min_stock' => 5]);
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertSee('data-stock="0"', false);
+        $response->assertSee('Stok Habis');
+        $response->assertSee('type="button" disabled', false);
+    }
+
+    public function test_paket_stok_terbatas_menampilkan_status_dan_tombol_aktif(): void
+    {
+        $this->withoutVite();
+        $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+        PaperType::where('code', 'PKT-A01')->update(['stock' => 5, 'min_stock' => 20]);
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertSee('data-stock="5"', false);
+        $response->assertSee('Stok Terbatas');
+    }
+
+    public function test_empty_state_saat_tidak_ada_paket_aktif(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertSee('Belum ada paket yang dijual');
+    }
+
+    public function test_modal_detail_memakai_deskripsi_paket(): void
+    {
+        $this->withoutVite();
+        $this->seed([PaperCategorySeeder::class, PaperTypeSeeder::class]);
+        PaperType::where('code', 'PKT-A01')->update(['description' => 'Deskripsi panjang dari database.']);
+
+        $response = $this->actingAs(User::factory()->create())->get('/katalog-produk');
+
+        $response->assertSee('data-detail="Deskripsi panjang dari database."', false);
+    }
 }

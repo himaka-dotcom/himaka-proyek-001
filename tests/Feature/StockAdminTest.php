@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Enums\StockMovementType;
+use App\Exceptions\OrderRuleViolation;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaperType;
@@ -95,7 +96,29 @@ class StockAdminTest extends TestCase
         $this->assertSame(7, $movement->stock_after);
     }
 
-      public function test_out_mengurangi_stok_dan_mencatat_mutasi_bertanda(): void
+    public function test_produk_baru_restock_dan_opname_dari_stok_awal_nol(): void
+    {
+        $paper = $this->paper(['stock' => 0]);
+        $stock = app(StockAdmin::class);
+
+        $restock = $stock->adjust($paper, StockMovementType::In, 3, 'Stok awal', null);
+
+        $this->assertSame(3, $paper->fresh()->stock);
+        $this->assertSame(StockMovementType::In, $restock->type);
+        $this->assertSame(3, $restock->quantity);
+        $this->assertSame(0, $restock->stock_before);
+        $this->assertSame(3, $restock->stock_after);
+
+        $opname = $stock->adjust($paper->fresh(), StockMovementType::Adjustment, 1, 'Koreksi hitung', null);
+
+        $this->assertSame(1, $paper->fresh()->stock);
+        $this->assertSame(StockMovementType::Adjustment, $opname->type);
+        $this->assertSame(-2, $opname->quantity);
+        $this->assertSame(3, $opname->stock_before);
+        $this->assertSame(1, $opname->stock_after);
+    }
+
+    public function test_out_mengurangi_stok_dan_mencatat_mutasi_bertanda(): void
     {
         $user = User::factory()->admin()->create();
         $paper = $this->paper(['stock' => 10]);
@@ -117,7 +140,7 @@ class StockAdminTest extends TestCase
         try {
             app(StockAdmin::class)->adjust($paper, StockMovementType::Out, 5, null, null);
             $this->fail('Seharusnya melempar OrderRuleViolation.');
-        } catch (\App\Exceptions\OrderRuleViolation $e) {
+        } catch (OrderRuleViolation $e) {
             // lanjut assert
         }
 

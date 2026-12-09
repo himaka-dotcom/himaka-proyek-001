@@ -4,10 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\StockMovementType;
 use App\Exceptions\OrderRuleViolation;
 use App\Models\PaperType;
+use App\Models\User;
 use App\Services\CreateOrder;
 use App\Services\OrderAdmin;
+use App\Services\StockAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -82,6 +85,78 @@ class CreateOrderTest extends TestCase
         app(CreateOrder::class)->handle($this->payload([
             ['paper_type_id' => $type->id, 'quantity' => 1],
         ]));
+    }
+
+    public function test_produk_baru_dapat_restock_order_snapshot_stok_ready_dan_nonaktif(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $paper = $this->paperType([
+            'name' => 'Produk Baru Uji',
+            'course' => 'Praktikum Produk',
+            'specification' => 'Spesifikasi Produk',
+            'price' => 12500,
+            'unit' => 'paket',
+            'stock' => 0,
+            'is_active' => true,
+        ]);
+
+        app(StockAdmin::class)->adjust(
+            $paper,
+            StockMovementType::In,
+            3,
+            'Stok awal',
+            $admin,
+        );
+
+        $this->assertSame(3, $paper->fresh()->stock);
+        $this->assertDatabaseHas('stock_movements', [
+            'paper_type_id' => $paper->id,
+            'type' => 'in',
+            'quantity' => 3,
+            'stock_before' => 0,
+            'stock_after' => 3,
+            'note' => 'Stok awal',
+            'created_by' => $admin->id,
+        ]);
+
+        $order = app(CreateOrder::class)->handle($this->payload([
+            ['paper_type_id' => $paper->id, 'quantity' => 1],
+        ], ['name' => 'Mahasiswa Uji']));
+
+        $item = $order->items->firstOrFail();
+
+        $this->assertSame('Produk Baru Uji', $item->paper_name);
+        $this->assertSame('Praktikum Produk', $item->course);
+        $this->assertSame('Spesifikasi Produk', $item->paper_specification);
+        $this->assertSame('paket', $item->unit);
+        $this->assertSame('12500.00', $item->unit_price);
+        $this->assertSame('12500.00', $order->total_amount);
+        $this->assertSame(3, $paper->fresh()->stock);
+
+        app(OrderAdmin::class)->updateStatus($order, OrderStatus::Printed);
+        $this->assertSame(3, $paper->fresh()->stock);
+
+        app(OrderAdmin::class)->updateStatus($order->fresh(), OrderStatus::Ready);
+        $this->assertSame(2, $paper->fresh()->stock);
+        $this->assertDatabaseHas('stock_movements', [
+            'paper_type_id' => $paper->id,
+            'type' => 'out',
+            'quantity' => -1,
+            'stock_before' => 3,
+            'stock_after' => 2,
+            'reference' => $order->code,
+        ]);
+
+        $paper->update(['is_active' => false]);
+
+        try {
+            app(CreateOrder::class)->handle($this->payload([
+                ['paper_type_id' => $paper->id, 'quantity' => 1],
+            ]));
+            $this->fail('Produk nonaktif seharusnya menolak pesanan baru.');
+        } catch (OrderRuleViolation) {
+            // Pesanan lama tetap ada; hanya pesanan baru yang diblokir.
+        }
     }
 
     public function test_tolak_quantity_nol(): void

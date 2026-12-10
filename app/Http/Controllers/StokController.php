@@ -6,6 +6,7 @@ use App\Enums\StockMovementType;
 use App\Http\Requests\AdjustStockRequest;
 use App\Http\Requests\StorePaperTypeRequest;
 use App\Http\Requests\UpdatePaperTypeRequest;
+use App\Http\Requests\UpdateProductImageRequest;
 use App\Models\PaperType;
 use App\Services\StockAdmin;
 use Illuminate\Http\RedirectResponse;
@@ -68,6 +69,45 @@ class StokController extends Controller
         ]);
 
         return back()->with('status', "Harga dan status {$paperType->name} diperbarui.");
+    }
+
+    public function updateImage(UpdateProductImageRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $paperType = PaperType::query()->findOrFail($data['paper_type_id']);
+        $oldPath = $paperType->image_path;
+        $image = $request->file('image');
+        $newPath = $image === null ? false : $image->store('products', 'public');
+
+        if ($newPath === false || $newPath === '') {
+            throw new RuntimeException('Gambar produk gagal disimpan.');
+        }
+
+        try {
+            $paperType->update(['image_path' => $newPath]);
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($newPath);
+
+            throw $e;
+        }
+
+        if (
+            is_string($oldPath)
+            && $oldPath !== ''
+            && $oldPath !== $newPath
+            && $this->isProductImagePath($oldPath)
+        ) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        return back()->with('status', "Gambar {$paperType->name} diperbarui.");
+    }
+
+    private function isProductImagePath(string $path): bool
+    {
+        return str_starts_with($path, 'products/')
+            && ! str_contains($path, '..')
+            && ! str_contains($path, "\0");
     }
 
     public function adjust(AdjustStockRequest $request, StockAdmin $stock): RedirectResponse

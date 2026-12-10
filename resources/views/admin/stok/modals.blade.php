@@ -3,7 +3,7 @@
 class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 backdrop-blur-sm p-4" id="stockModal"
     onclick="if (event.target === this) closeStockModal()" role="dialog">
     <form class="w-full max-w-lg max-h-[90vh] bg-surface rounded-3xl shadow-2xl flex flex-col overflow-hidden"
-        id="stockAdjustForm" method="POST" action="{{ route('stok.adjust') }}">
+        id="stockAdjustForm" method="POST" action="{{ route('stok.adjust') }}" enctype="multipart/form-data">
         @csrf
         <input id="modalPaperTypeId" name="paper_type_id" type="hidden" value="{{ old('paper_type_id') }}">
         <!-- Modal Top Bar -->
@@ -68,6 +68,31 @@ class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 
                     <span class="font-label-xs text-label-xs text-status-danger sm:col-span-2">{{ $message }}</span>
                 @enderror
             </div>
+            @if (auth()->user()->role->canManageOperations())
+                <!-- Gambar Produk -->
+                <div class="flex flex-col gap-space-xs rounded-xl bg-surface-container-low p-space-md">
+                    <label class="font-label-sm text-label-sm text-text-primary font-semibold" for="paperTypeImage">
+                        Gambar Produk</label>
+                    <img alt="" class="hidden mt-space-xs h-24 w-24 rounded-xl object-cover bg-surface"
+                        id="paperTypeImageCurrent">
+                    <input
+                        accept="image/jpeg,image/png,image/webp"
+                        class="w-full h-11 px-space-md py-space-xs rounded-xl bg-surface font-label-md text-label-md text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-accent/30"
+                        id="paperTypeImage" name="image" type="file">
+                    <span class="font-label-xs text-label-xs text-text-tertiary">Opsional. JPG, PNG, atau WebP; maksimal
+                        2 MB. Kosongkan untuk mempertahankan gambar.</span>
+                    @error('image')
+                        <span class="font-label-xs text-label-xs text-status-danger">{{ $message }}</span>
+                    @enderror
+                    <button
+                        class="inline-flex items-center justify-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-ink-hover transition-colors shadow-sm shadow-text-primary/20"
+                        formaction="{{ route('stok.paper-types.image.update') }}" formmethod="post" formnovalidate
+                        type="submit">
+                        <span class="material-symbols-outlined text-[18px]">image</span>
+                        <span>Simpan Gambar</span>
+                    </button>
+                </div>
+            @endif
             <!-- Radio Tipe Perubahan -->
             <div class="flex flex-col gap-space-xs">
                 <span class="font-label-sm text-label-sm text-text-primary font-semibold">Tipe

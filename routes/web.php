@@ -36,6 +36,7 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary'])->group(function 
     Route::post('/pesanan/manual', [PesananController::class, 'storeManual'])->name('orders.manual.store');
     Route::post('/stok/paper-type', [StokController::class, 'store'])->name('stok.paper-types.store');
     Route::post('/stok/paper-type/update', [StokController::class, 'updatePaperType'])->name('stok.paper-types.update');
+    Route::post('/stok/paper-type/image/update', [StokController::class, 'updateImage'])->name('stok.paper-types.image.update');
     Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 });

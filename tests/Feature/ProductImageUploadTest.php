@@ -2,12 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\PaperType;
+use App\Models\StockMovement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
 
 class ProductImageUploadTest extends TestCase
@@ -194,6 +200,208 @@ class ProductImageUploadTest extends TestCase
 
         $this->assertDatabaseMissing('paper_types', ['name' => 'Produk Gambar Treasurer']);
         $this->assertDatabaseMissing('paper_types', ['name' => 'Produk Gambar Guest']);
+    }
+
+    public function test_replace_image_produk_dengan_image_path_null(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $paper = $this->paper(['image_path' => null, 'price' => 1000, 'stock' => 4, 'is_active' => true]);
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.image.update'), [
+                'paper_type_id' => $paper->id,
+                'image' => $this->imageUpload('new-produk.jpg'),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $newPath = $paper->fresh()->image_path;
+        $this->assertNotNull($newPath);
+        $this->assertStringStartsWith('products/', $newPath);
+        Storage::disk('public')->assertExists($newPath);
+    }
+
+    public function test_replace_image_dari_old_generated_menghapus_old_setelah_db_update(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $oldPath = 'products/old-produk.jpg';
+        Storage::disk('public')->put($oldPath, 'old-image');
+        $paper = $this->paper(['image_path' => $oldPath, 'price' => 1000, 'stock' => 4, 'is_active' => true]);
+        $order = Order::factory()->create(['total_amount' => 1000]);
+        $item = OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'paper_type_id' => $paper->id,
+            'quantity' => 1,
+            'unit_price' => 1000,
+        ]);
+        StockMovement::create([
+            'paper_type_id' => $paper->id,
+            'type' => 'in',
+            'quantity' => 4,
+            'stock_before' => 0,
+            'stock_after' => 4,
+            'created_by' => $admin->id,
+        ]);
+
+        $priceBefore = $paper->fresh()->price;
+        $stockBefore = $paper->fresh()->stock;
+        $orderTotalBefore = $order->fresh()->total_amount;
+        $itemPriceBefore = $item->fresh()->unit_price;
+        $stockMovementsBefore = StockMovement::query()->count();
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.image.update'), [
+                'paper_type_id' => $paper->id,
+                'image' => $this->imageUpload('replacement.webp'),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $fresh = $paper->fresh();
+        $newPath = $fresh->image_path;
+
+        $this->assertNotNull($newPath);
+        $this->assertNotSame($oldPath, $newPath);
+        Storage::disk('public')->assertMissing($oldPath);
+        Storage::disk('public')->assertExists($newPath);
+        $this->assertNotNull($fresh);
+        $this->assertSame($priceBefore, $fresh->price);
+        $this->assertTrue($fresh->is_active);
+        $this->assertSame($stockBefore, $fresh->stock);
+        $this->assertSame($orderTotalBefore, $order->fresh()->total_amount);
+        $this->assertSame($itemPriceBefore, $item->fresh()->unit_price);
+        $this->assertSame($stockMovementsBefore, StockMovement::query()->count());
+    }
+
+    public function test_image_path_existing_dipertahankan_jika_tidak_menyentuh_image_update(): void
+    {
+        Storage::fake('public');
+        $oldPath = 'products/keep.jpg';
+        Storage::disk('public')->put($oldPath, 'keep-image');
+        $paper = $this->paper(['image_path' => $oldPath, 'price' => 1000, 'is_active' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.update'), [
+                'paper_type_id' => $paper->id,
+                'price' => '2000',
+                'is_active' => '0',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($oldPath, $paper->fresh()->image_path);
+        Storage::disk('public')->assertExists($oldPath);
+
+        $this->actingAs($admin)
+            ->post(route('stok.adjust'), [
+                'paper_type_id' => $paper->id,
+                'type' => 'restock',
+                'amount' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($oldPath, $paper->fresh()->image_path);
+        Storage::disk('public')->assertExists($oldPath);
+    }
+
+    public function test_invalid_replace_image_tidak_mengubah_db_dan_old_file(): void
+    {
+        Storage::fake('public');
+        $oldPath = 'products/old-produk.jpg';
+        Storage::disk('public')->put($oldPath, 'old-image');
+        $paper = $this->paper(['image_path' => $oldPath, 'price' => 1000, 'is_active' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $invalidFiles = [
+            UploadedFile::fake()->createWithContent('abc.jpg', 'not-an-image'),
+            UploadedFile::fake()->create('produk.pdf', 10, 'application/pdf'),
+            UploadedFile::fake()->createWithContent('produk.svg', '<svg></svg>'),
+            UploadedFile::fake()->create('produk.php', 10, 'text/php'),
+            UploadedFile::fake()->create('big.jpg', 2049, 'image/jpeg'),
+        ];
+
+        foreach ($invalidFiles as $invalidFile) {
+            $this->actingAs($admin)
+                ->post(route('stok.paper-types.image.update'), [
+                    'paper_type_id' => $paper->id,
+                    'image' => $invalidFile,
+                ])
+                ->assertSessionHasErrors('image');
+        }
+
+        $this->actingAs($admin)->post(route('stok.paper-types.image.update'), ['paper_type_id' => $paper->id])->assertSessionHasErrors('image');
+        $this->actingAs($admin)->post(route('stok.paper-types.image.update'), ['paper_type_id' => $paper->id, 'image' => 'abc'])->assertSessionHasErrors('image');
+        $this->actingAs($admin)->post(route('stok.paper-types.image.update'), ['paper_type_id' => $paper->id, 'image' => ''])->assertSessionHasErrors('image');
+        $this->actingAs($admin)->post(route('stok.paper-types.image.update'), ['image' => $this->imageUpload('x.jpg')])->assertSessionHasErrors('paper_type_id');
+        $this->actingAs($admin)->post(route('stok.paper-types.image.update'), ['paper_type_id' => 999999, 'image' => $this->imageUpload('x.jpg')])->assertSessionHasErrors('paper_type_id');
+
+        $this->assertSame($oldPath, $paper->fresh()->image_path);
+        Storage::disk('public')->assertExists($oldPath);
+        $this->assertSame(['products/old-produk.jpg'], Storage::disk('public')->allFiles());
+    }
+
+    public function test_replace_image_role_dan_render_separate_button(): void
+    {
+        Storage::fake('public');
+        $paper = $this->paper(['image_path' => 'products/current.jpg']);
+        Storage::disk('public')->put('products/current.jpg', 'current');
+        $payload = ['paper_type_id' => $paper->id, 'image' => $this->imageUpload('new.jpg')];
+
+        foreach (['superAdmin', 'admin', 'secretary'] as $factoryState) {
+            $user = User::factory()->{$factoryState}()->create();
+            $this->actingAs($user)->post(route('stok.paper-types.image.update'), $payload)->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs(User::factory()->treasurer()->create())->post(route('stok.paper-types.image.update'), $payload)->assertForbidden();
+        $this->actingAs(User::factory()->create())->post(route('stok.paper-types.image.update'), $payload)->assertForbidden();
+
+        $this->app['auth']->guard()->forgetUser();
+        $this->post(route('stok.paper-types.image.update'), $payload)->assertRedirect(route('login'));
+    }
+
+    public function test_replace_image_rendered_modal_dan_validation_reopen(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $paper = $this->paper(['image_path' => 'products/current.jpg']);
+
+        $html = $this->actingAs($admin)->get('/stok')->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="stockAdjustForm"', $html);
+        $this->assertStringContainsString('enctype="multipart/form-data"', $html);
+        $this->assertStringContainsString('id="paperTypeImage"', $html);
+        $this->assertStringContainsString('name="image"', $html);
+        $this->assertStringContainsString('accept="image/jpeg,image/png,image/webp"', $html);
+        $this->assertStringContainsString('id="paperTypeImageCurrent"', $html);
+        $this->assertStringContainsString('formaction="'.route('stok.paper-types.image.update').'"', $html);
+        $this->assertStringContainsString('formmethod="post"', $html);
+        $this->assertStringContainsString('formnovalidate', $html);
+        $this->assertStringContainsString('Simpan Gambar', $html);
+        $this->assertStringContainsString('data-image=', $html);
+        // Pastikan tidak nested form.
+        $this->assertStringNotContainsString('</form><form', str_replace("\n", '', $html));
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.image.update'), [
+                'paper_type_id' => $paper->id,
+                'image' => UploadedFile::fake()->createWithContent('produk.jpg', 'not-an-image'),
+            ])
+            ->assertSessionHasErrors('image');
+    }
+
+    public function test_image_error_directive_menampilkan_message(): void
+    {
+        $errors = new ViewErrorBag;
+        $errors->put('default', new MessageBag([
+            'image' => ['Gambar produk tidak valid atau rusak.'],
+        ]));
+
+        $html = Blade::render(
+            '@error(\'image\') {{ $message }} @enderror',
+            ['errors' => $errors],
+        );
+
+        $this->assertStringContainsString('Gambar produk tidak valid atau rusak.', $html);
     }
 
     private function imageUpload(string $filename = 'produk.jpg'): UploadedFile

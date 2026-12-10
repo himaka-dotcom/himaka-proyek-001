@@ -254,6 +254,24 @@
                                                 title="Sesuaikan Stok" type="button">
                                                 <span class="material-symbols-outlined text-[18px]">tune</span>
                                             </button>
+                                            <form
+                                                action="{{ route('stok.paper-types.destroy', $paperType) }}"
+                                                class="inline-flex"
+                                                data-confirm="{{ 'Hapus produk '.$paperType->name.'? Jika memiliki riwayat pesanan/stok atau stok tersisa, sistem akan menolak.' }}"
+                                                method="POST"
+                                                onsubmit="return confirm(this.dataset.confirm)">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    aria-label="Hapus produk {{ $paperType->name }}"
+                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-status-danger hover:bg-surface-container-high transition-colors"
+                                                    title="Hapus Produk"
+                                                    type="submit">
+                                                    <span aria-hidden="true"
+                                                        class="material-symbols-outlined text-[18px]">delete</span>
+                                                    <span class="font-label-xs text-label-xs">Hapus</span>
+                                                </button>
+                                            </form>
                                         @endif
                                     </td>
                                 </tr>

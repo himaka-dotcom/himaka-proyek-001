@@ -15,8 +15,7 @@
         <div class="flex flex-col w-full items-center justify-center">
             <div
                 class="w-full max-w-[420px] bg-white rounded-[32px] border border-slate-100 shadow-[0_20px_50px_rgba(0,0,0,0.04)] px-8 py-10 relative flex flex-col items-center">
-                <div
-                    class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100/80 shadow-inner flex items-center justify-center mb-6 text-slate-400">
+                <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100/80 shadow-inner flex items-center justify-center mb-5 text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 0 900 1020" width="500" height="500"
                         role="img" aria-label="Logo HIMAKA">
                         <path fill="#1732C1" fill-rule="evenodd"
@@ -90,7 +89,7 @@
                     </button>
                 </form>
 
-                <p class="mt-8 text-center text-[11px] leading-relaxed text-slate-400 max-w-[300px]">
+                <p class="mt-8 text-center text-[11px] leading-relaxed text-slate-400 max-w-75">
                     Dengan masuk, Anda menyetujui
                     <a href="#terms" class="underline hover:text-slate-600 transition-colors">Ketentuan Layanan</a>
                     dan

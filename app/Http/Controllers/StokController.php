@@ -9,7 +9,10 @@ use App\Http\Requests\UpdatePaperTypeRequest;
 use App\Http\Requests\UpdateProductImageRequest;
 use App\Models\PaperType;
 use App\Services\StockAdmin;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
@@ -56,6 +59,84 @@ class StokController extends Controller
         }
 
         return back()->with('status', "Produk {$paperType->name} ditambahkan.");
+    }
+
+    public function destroy(PaperType $paperType): RedirectResponse
+    {
+        $paperTypeId = $paperType->getKey();
+
+        try {
+            $result = DB::transaction(function () use ($paperTypeId): array {
+                $fresh = PaperType::query()->lockForUpdate()->findOrFail($paperTypeId);
+
+                if ($fresh->code === 'PKT-A01') {
+                    return ['error' => 'Produk PKT-A01 masih dipakai checkout. Nonaktifkan produk.'];
+                }
+
+                if ($fresh->orderItems()->exists()) {
+                    return ['error' => 'Produk tidak dapat dihapus karena memiliki riwayat pesanan. Nonaktifkan produk.'];
+                }
+
+                if ($fresh->stockMovements()->exists()) {
+                    return ['error' => 'Produk tidak dapat dihapus karena memiliki riwayat mutasi stok. Nonaktifkan produk.'];
+                }
+
+                if ((int) $fresh->stock !== 0) {
+                    return ['error' => 'Stok produk masih tersisa. Nonaktifkan produk.'];
+                }
+
+                $name = $fresh->name;
+                $imagePath = $fresh->image_path;
+                $imagePathToDelete = is_string($imagePath)
+                    && $imagePath !== ''
+                    && $this->isProductImagePath($imagePath)
+                        ? $imagePath
+                        : null;
+
+                $fresh->delete();
+
+                if ($imagePathToDelete !== null
+                    && PaperType::query()->where('image_path', $imagePathToDelete)->exists()) {
+                    $imagePathToDelete = null;
+                }
+
+                return [
+                    'name' => $name,
+                    'image_path' => $imagePathToDelete,
+                ];
+            });
+        } catch (QueryException $e) {
+            $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+
+            if (! in_array($sqlState, ['23000', '23503'], true)) {
+                throw $e;
+            }
+
+            return back()->withErrors([
+                'paper_type' => 'Produk tidak dapat dihapus karena mulai memiliki riwayat. Nonaktifkan produk.',
+            ]);
+        }
+
+        if (isset($result['error'])) {
+            return back()->withErrors(['paper_type' => $result['error']]);
+        }
+
+        $imagePath = $result['image_path'] ?? null;
+
+        if (is_string($imagePath) && $imagePath !== '') {
+            try {
+                if (! Storage::disk('public')->delete($imagePath)) {
+                    Log::warning('Gambar produk tidak dapat dihapus.', ['path' => $imagePath]);
+                }
+            } catch (Throwable $e) {
+                Log::warning('Gambar produk tidak dapat dihapus.', [
+                    'path' => $imagePath,
+                    'exception' => $e,
+                ]);
+            }
+        }
+
+        return back()->with('status', "Produk {$result['name']} dihapus.");
     }
 
     public function updatePaperType(UpdatePaperTypeRequest $request): RedirectResponse

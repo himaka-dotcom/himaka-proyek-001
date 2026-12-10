@@ -35,6 +35,7 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary'])->group(function 
     Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan');
     Route::post('/pesanan/manual', [PesananController::class, 'storeManual'])->name('orders.manual.store');
     Route::post('/stok/paper-type', [StokController::class, 'store'])->name('stok.paper-types.store');
+    Route::delete('/stok/paper-type/{paperType}', [StokController::class, 'destroy'])->name('stok.paper-types.destroy');
     Route::post('/stok/paper-type/update', [StokController::class, 'updatePaperType'])->name('stok.paper-types.update');
     Route::post('/stok/paper-type/image/update', [StokController::class, 'updateImage'])->name('stok.paper-types.image.update');
     Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');

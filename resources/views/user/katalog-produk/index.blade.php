@@ -106,15 +106,14 @@
 
                         {{-- Aksi --}}
                         <div class="flex items-center gap-space-sm border-t border-border-subtle pt-space-md">
-                            <button
+                            <button onclick="window.location.href='{{ route('detail-produk', ['id' => $package->id]) }}'"
                                 class="order-btn inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-5 font-label-lg text-label-lg text-surface transition-colors hover:bg-inverse-surface active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                                 data-product="{{ $package->name }}" type="button" @disabled($package->stock < 1)>
                                 Pesan Sekarang
                                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                             </button>
-                            <a class="detail-btn inline-flex h-11 items-center justify-center rounded-full border border-border-subtle px-5 font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]"
-                                href="{{ route('detail-produk', ['id' => $package->id]) }}">Detail</a>
                         </div>
+
                     </div>
                 </article>
             @empty

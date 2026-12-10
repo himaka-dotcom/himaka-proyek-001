@@ -12,6 +12,7 @@ use App\Services\CreateOrder;
 use App\Services\OrderAdmin;
 use App\Services\StockAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -74,6 +75,32 @@ class CreateOrderTest extends TestCase
 
         $this->assertCount(1, $order->items);
         $this->assertSame(5, $order->items->first()->quantity);
+    }
+
+    public function test_produk_dihapus_di_tengah_transaksi_ditolak_dengan_pesan_bersih(): void
+    {
+        $type = $this->paperType();
+        $orderItemInserted = false;
+
+        DB::connection()->beforeExecuting(function (string $query) use ($type, &$orderItemInserted): void {
+            if ($orderItemInserted || ! str_starts_with(trim($query), 'insert into')) {
+                return;
+            }
+
+            if (! str_contains(str_replace('"', '', $query), 'order_items')) {
+                return;
+            }
+
+            $orderItemInserted = true;
+            DB::table('paper_types')->where('id', $type->id)->delete();
+        });
+
+        $this->expectException(OrderRuleViolation::class);
+        $this->expectExceptionMessage('Ada jenis kertas yang tidak tersedia.');
+
+        app(CreateOrder::class)->handle($this->payload([
+            ['paper_type_id' => $type->id, 'quantity' => 1],
+        ]));
     }
 
     public function test_tolak_jenis_kertas_nonaktif(): void

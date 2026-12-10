@@ -197,10 +197,16 @@
                                     </td>
                                     <td class="max-w-[260px] px-4 py-3 text-left align-middle">
                                         <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-text-primary shrink-0">
-                                                <span class="material-symbols-outlined text-[20px]">inventory_2</span>
-                                            </div>
+                                            @if ($paperType->image_path)
+                                                <img alt="Foto {{ $paperType->name }}"
+                                                    class="w-10 h-10 rounded-xl object-cover shrink-0"
+                                                    src="{{ Storage::disk('public')->url($paperType->image_path) }}">
+                                            @else
+                                                <div
+                                                    class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-text-primary shrink-0">
+                                                    <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+                                                </div>
+                                            @endif
                                             <div class="flex flex-col">
                                                 <span
                                                     class="font-headline-sm text-headline-sm text-text-primary leading-snug break-words">{{ $paperType->name }}</span>
@@ -244,9 +250,28 @@
                                                 data-needed="{{ (int) $paperType->needed }}"
                                                 data-price="{{ $paperType->price }}"
                                                 data-active="{{ $paperType->is_active ? '1' : '0' }}"
+                                                data-image="{{ $paperType->image_path ? Storage::disk('public')->url($paperType->image_path) : '' }}"
                                                 title="Sesuaikan Stok" type="button">
                                                 <span class="material-symbols-outlined text-[18px]">tune</span>
                                             </button>
+                                            <form
+                                                action="{{ route('stok.paper-types.destroy', $paperType) }}"
+                                                class="inline-flex"
+                                                data-confirm="{{ 'Hapus produk '.$paperType->name.'? Jika memiliki riwayat pesanan/stok atau stok tersisa, sistem akan menolak.' }}"
+                                                method="POST"
+                                                onsubmit="return confirm(this.dataset.confirm)">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    aria-label="Hapus produk {{ $paperType->name }}"
+                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-status-danger hover:bg-surface-container-high transition-colors"
+                                                    title="Hapus Produk"
+                                                    type="submit">
+                                                    <span aria-hidden="true"
+                                                        class="material-symbols-outlined text-[18px]">delete</span>
+                                                    <span class="font-label-xs text-label-xs">Hapus</span>
+                                                </button>
+                                            </form>
                                         @endif
                                     </td>
                                 </tr>
@@ -311,6 +336,16 @@
                 priceInput.value = priceToDisplay(data.price ?? '');
                 document.getElementById('paperTypeActive').checked =
                     String(data.active ?? '1') === '1' || data.active === true;
+
+                const paperTypeImage = document.getElementById('paperTypeImage');
+                if (paperTypeImage) paperTypeImage.value = '';
+
+                const currentImage = document.getElementById('paperTypeImageCurrent');
+                if (currentImage) {
+                    currentImage.src = data.image ?? '';
+                    currentImage.alt = data.name ?? '';
+                    currentImage.classList.toggle('hidden', !data.image);
+                }
 
                 amountInput.value = '';
                 calculatePreview();

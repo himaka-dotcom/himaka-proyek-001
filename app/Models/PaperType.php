@@ -24,6 +24,7 @@ class PaperType extends Model
         'stock',
         'min_stock',
         'description',
+        'image_path',
         'is_active',
     ];
 

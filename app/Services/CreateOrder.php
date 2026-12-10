@@ -8,6 +8,7 @@ use App\Exceptions\OrderRuleViolation;
 use App\Models\Order;
 use App\Models\PaperType;
 use App\Models\PickupSession;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -73,16 +74,30 @@ class CreateOrder
                     foreach ($items as $item) {
                         $type = $types[$item['paper_type_id']];
 
-                        $order->items()->create([
-                            'paper_type_id' => $item['paper_type_id'],
-                            'paper_name' => $type->name,
-                            'course' => $type->course,
-                            'paper_specification' => $type->specification,
-                            'quantity' => $item['quantity'],
-                            'unit' => $type->unit,
-                            // harga selalu dari database, bukan dari input
-                            'unit_price' => $type->price,
-                        ]);
+                        try {
+                            $order->items()->create([
+                                'paper_type_id' => $item['paper_type_id'],
+                                'paper_name' => $type->name,
+                                'course' => $type->course,
+                                'paper_specification' => $type->specification,
+                                'quantity' => $item['quantity'],
+                                'unit' => $type->unit,
+                                // harga selalu dari database, bukan dari input
+                                'unit_price' => $type->price,
+                            ]);
+                        } catch (QueryException $e) {
+                            $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+                            $message = strtolower($e->getMessage());
+                            $isForeignKey = $sqlState === '23503'
+                                || str_contains($message, 'foreign key')
+                                || str_contains($message, 'cannot add or update a child row');
+
+                            if (! $isForeignKey) {
+                                throw $e;
+                            }
+
+                            throw new OrderRuleViolation('Ada jenis kertas yang tidak tersedia.');
+                        }
 
                         $total += (float) $item['quantity'] * (float) $type->price;
                     }

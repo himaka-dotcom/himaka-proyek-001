@@ -281,8 +281,13 @@
                             class="flex gap-space-md p-space-sm rounded-lg bg-surface-container-low mb-space-md border border-border-subtle/60">
                             <div
                                 class="w-20 h-24 rounded-lg overflow-hidden bg-surface flex-shrink-0 relative shadow-xs border border-border-subtle/50">
-                                <img class="w-full h-full object-cover" alt="{{ $package->name }}"
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRxL-mTLfHACv-YGWkrlN95K1kQP1B4cm8NrU4WJvVdJ0LNSc_P0r3rbGbAzWTlWQh11tj2Jt8NyRcYHlf-Jif3s0hFW4p7UUbDzDV6G2iQhcoDrAksrE6kvh392wg2g2ZTY3Qhigy48dAy_1Mfl5_Zmi7-P4aWjfoBcucN3Eu-IG6y8h1me06ozDLputq1IkG1jJnOitGPwTdvQ9i1Qs6WTR69vJc5v8ZgLO19qwt">
+                                @if ($package->image_path)
+                                    <img class="w-full h-full object-cover" alt="{{ $package->name }}"
+                                        src="{{ Storage::disk('public')->url($package->image_path) }}">
+                                @else
+                                    <img class="w-full h-full object-cover" alt="{{ $package->name }}"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRxL-mTLfHACv-YGWkrlN95K1kQP1B4cm8NrU4WJvVdJ0LNSc_P0r3rbGbAzWTlWQh11tj2Jt8NyRcYHlf-Jif3s0hFW4p7UUbDzDV6G2iQhcoDrAksrE6kvh392wg2g2ZTY3Qhigy48dAy_1Mfl5_Zmi7-P4aWjfoBcucN3Eu-IG6y8h1me06ozDLputq1IkG1jJnOitGPwTdvQ9i1Qs6WTR69vJc5v8ZgLO19qwt">
+                                @endif
                                 <span
                                     class="absolute bottom-1 right-1 text-xs font-medium px-1.5 py-0.5 rounded bg-text-primary/80 text-on-primary font-mono text-[10px]">{{ $quantity }}x</span>
                             </div>

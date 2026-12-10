@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 
 class StorePaperTypeRequest extends FormRequest
 {
@@ -38,6 +39,17 @@ class StorePaperTypeRequest extends FormRequest
             'specification' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'unit' => ['required', 'string', 'max:20'],
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! $value instanceof UploadedFile || @getimagesize($value->getRealPath()) === false) {
+                        $fail('Gambar produk tidak valid atau rusak.');
+                    }
+                },
+            ],
         ];
     }
 }

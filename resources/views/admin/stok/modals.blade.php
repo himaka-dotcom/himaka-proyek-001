@@ -182,7 +182,7 @@ class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 
     onclick="if (event.target === this) closeAddPaperTypeModal()" role="dialog">
     <form
         class="w-full max-w-2xl max-h-[90vh] bg-surface rounded-3xl shadow-2xl flex flex-col overflow-hidden"
-        id="addPaperTypeForm" method="POST" action="{{ route('stok.paper-types.store') }}">
+        id="addPaperTypeForm" method="POST" action="{{ route('stok.paper-types.store') }}" enctype="multipart/form-data">
         @csrf
         <!-- Modal Top Bar -->
         <div class="px-space-xl py-space-lg bg-surface-container-low flex items-center justify-between">
@@ -246,6 +246,19 @@ class="fixed inset-0 z-50 hidden items-center justify-center bg-text-primary/40 
                         id="addPaperTypeSpecification" maxlength="255" name="specification"
                         placeholder="Opsional" type="text" value="{{ old('specification') }}">
                     @error('specification')
+                        <span class="font-label-xs text-label-xs text-status-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="flex flex-col gap-space-xs sm:col-span-2">
+                    <label class="font-label-sm text-label-sm text-text-primary font-semibold" for="addPaperTypeImage">
+                        Gambar Produk</label>
+                    <input
+                        accept="image/jpeg,image/png,image/webp"
+                        class="w-full h-11 px-space-md py-space-xs rounded-xl bg-surface-container-low font-label-md text-label-md text-text-primary focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner"
+                        id="addPaperTypeImage" name="image" type="file">
+                    <span class="font-label-xs text-label-xs text-text-tertiary">Opsional. JPG, PNG, atau WebP; maksimal
+                        2 MB.</span>
+                    @error('image')
                         <span class="font-label-xs text-label-xs text-status-danger">{{ $message }}</span>
                     @enderror
                 </div>

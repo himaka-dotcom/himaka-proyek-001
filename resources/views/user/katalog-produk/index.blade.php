@@ -2,19 +2,22 @@
 
 @section('title', 'Katalog Produk — HIMAKA Logistik')
 
-@section('description', 'Pilih paket kertas laporan resmi berstempel basah HIMAKA. Ambil langsung (COD / QRIS) di Sekretariat HIMAKA Gedung D Lt. 5 (D.507).')
+@section('description',
+    'Pilih paket kertas laporan resmi berstempel basah HIMAKA. Ambil langsung (COD / QRIS) di
+    Sekretariat HIMAKA Gedung D Lt. 5 (D.507).')
 
 @section('content')
     @php
         $categories = $packages->pluck('category')->filter()->unique('slug')->sortBy('sort_order')->values();
         $images = [
-            'PKT-A01' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDgu_Ps5le7bMQpgpsM-L3hUkjybFyTBREtzm44DtgcYrXaNHsez7PAHBIjX_D0qNaD2SLKfHMuy-ip9WhmWiUoCmdOylVSO-GCqGjYim_NwVmbw9amG8cqZnCKyoH40eyqMzxHBgZLC_viPhDWipYtR0NuUS5bbEw2Ev425FJvmhY-_9VjDSbzdZi02I6pPg1vQaihsFBjpF_nTGsq-d2Z6fOr_sjfgPGAwratwY5k',
+            'PKT-A01' =>
+                'https://lh3.googleusercontent.com/aida-public/AB6AXuDgu_Ps5le7bMQpgpsM-L3hUkjybFyTBREtzm44DtgcYrXaNHsez7PAHBIjX_D0qNaD2SLKfHMuy-ip9WhmWiUoCmdOylVSO-GCqGjYim_NwVmbw9amG8cqZnCKyoH40eyqMzxHBgZLC_viPhDWipYtR0NuUS5bbEw2Ev425FJvmhY-_9VjDSbzdZi02I6pPg1vQaihsFBjpF_nTGsq-d2Z6fOr_sjfgPGAwratwY5k',
         ];
     @endphp
 
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-space-xl px-margin-mobile py-space-lg md:px-margin">
         {{-- Header Katalog --}}
-        <section class="flex flex-col gap-space-md">    
+        <section class="flex flex-col gap-space-md">
             <div class="flex flex-col gap-space-lg lg:flex-row lg:items-end lg:justify-between">
                 <div class="max-w-2xl">
                     <h1 class="font-headline-lg text-headline-lg tracking-tight text-text-primary">Katalog Produk</h1>
@@ -75,19 +78,22 @@
 
                         {{-- Harga & Status --}}
                         <div class="mt-auto flex items-baseline justify-between gap-space-sm pt-space-md">
-                            <span class="font-headline-lg text-headline-lg text-text-primary">Rp {{ number_format((float) $package->price, 0, ',', '.') }}</span>
+                            <span class="font-headline-lg text-headline-lg text-text-primary">Rp
+                                {{ number_format((float) $package->price, 0, ',', '.') }}</span>
                             @if ($package->stock < 1)
                                 <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-error">
                                     <span class="h-1.5 w-1.5 rounded-full bg-error"></span>
                                     Stok Habis {{ $package->stock }}
                                 </span>
                             @elseif ($package->is_low_stock)
-                                <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-pending">
+                                <span
+                                    class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-pending">
                                     <span class="h-1.5 w-1.5 rounded-full bg-status-pending"></span>
                                     Stok Tersisa {{ $package->stock }}
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-success">
+                                <span
+                                    class="inline-flex items-center gap-1.5 font-label-md text-label-md text-status-success">
                                     <span class="h-1.5 w-1.5 rounded-full bg-status-success"></span>
                                     Stok Tersedia {{ $package->stock }}
                                 </span>
@@ -102,8 +108,7 @@
                                 Pesan Sekarang
                                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                             </button>
-                            <a
-                                class="detail-btn inline-flex h-11 items-center justify-center rounded-full border border-border-subtle px-5 font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]"
+                            <a class="detail-btn inline-flex h-11 items-center justify-center rounded-full border border-border-subtle px-5 font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low active:scale-[0.98]"
                                 href="{{ route('detail-produk', ['id' => $package->id]) }}">Detail</a>
                         </div>
                     </div>

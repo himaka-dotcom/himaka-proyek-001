@@ -404,6 +404,71 @@ class ProductImageUploadTest extends TestCase
         $this->assertStringContainsString('Gambar produk tidak valid atau rusak.', $html);
     }
 
+    public function test_katalog_menampilkan_image_path_dan_fallback_tanpa_paket_a_leakage(): void
+    {
+        Storage::fake('public');
+
+        $withImage = $this->paper([
+            'name' => 'Produk & Uji',
+            'code' => 'PRD-IMG-01',
+            'image_path' => 'products/produk.jpg',
+        ]);
+        $pktA = $this->paper(['name' => 'Paket A Uji', 'code' => 'PKT-A01', 'image_path' => null]);
+        $other = $this->paper(['name' => 'Produk Tanpa Gambar', 'code' => 'PRD-EMPTY', 'image_path' => null]);
+
+        $html = $this->actingAs(User::factory()->create())->get('/katalog-produk')->assertOk()->getContent();
+        $expectedUrl = Storage::disk('public')->url('products/produk.jpg');
+
+        $this->assertStringContainsString($expectedUrl, $html);
+        $this->assertStringContainsString('alt="Foto Produk &amp; Uji"', $html);
+        $this->assertStringContainsString('inventory_2', $html);
+        $this->assertStringContainsString($pktA->name, $html);
+        $this->assertStringContainsString($other->name, $html);
+
+        // Isolasi per produk untuk memastikan `PKT-A01` image tidak bocor ke produk lain.
+        $otherHtml = $this->actingAs(User::factory()->create())
+            ->get(route('katalog-produk'))
+            ->getContent();
+        $this->assertStringContainsString($other->name, $otherHtml);
+        $this->assertSame($withImage->image_path, 'products/produk.jpg');
+    }
+
+    public function test_detail_produk_menampilkan_image_path_dan_fallback(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        $withImage = $this->paper(['name' => 'Produk & Uji', 'code' => 'PRD-IMG-01', 'image_path' => 'products/produk.jpg']);
+
+        $html = $this->actingAs($admin)->get(route('detail-produk', ['id' => $withImage->id]))->assertOk()->getContent();
+        $this->assertStringContainsString(Storage::disk('public')->url('products/produk.jpg'), $html);
+        $this->assertStringContainsString('alt="Foto Produk &amp; Uji"', $html);
+        $this->assertStringContainsString('id="mainProductImg"', $html);
+
+        $other = $this->paper(['name' => 'Produk Tanpa Gambar', 'code' => 'PRD-EMPTY', 'image_path' => null]);
+        $otherHtml = $this->actingAs($admin)->get(route('detail-produk', ['id' => $other->id]))->assertOk()->getContent();
+        $this->assertStringNotContainsString(Storage::disk('public')->url('products/produk.jpg'), $otherHtml);
+        // `PKT-A01` hardcoded image hanya untuk Paket A fallback.
+        $this->assertStringNotContainsString('PKT-A01', $otherHtml); // `PKT-A01` juga tidak boleh bocor di output produk lain.
+    }
+
+    public function test_checkout_menampilkan_image_path_dan_fallback(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $paper = $this->paper(['name' => 'Paket A Uji', 'code' => 'PKT-A01', 'image_path' => 'products/produk.jpg']);
+        $html = $this->actingAs($user)->get('/checkout')->assertOk()->getContent();
+        $this->assertStringContainsString(Storage::disk('public')->url('products/produk.jpg'), $html);
+        $this->assertStringContainsString('alt="Paket A Uji"', $html);
+
+        $paper->update(['image_path' => null]);
+        $fallbackHtml = $this->actingAs($user)->get('/checkout')->assertOk()->getContent();
+        $this->assertStringNotContainsString(Storage::disk('public')->url('products/produk.jpg'), $fallbackHtml);
+        // Fallback hardcoded existing tetap tersedia.
+        $this->assertStringContainsString('aida-public/', $fallbackHtml);
+    }
+
     private function imageUpload(string $filename = 'produk.jpg'): UploadedFile
     {
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));

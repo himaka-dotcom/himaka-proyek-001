@@ -11,38 +11,59 @@
                 <div
                     class="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-b from-zinc-50 to-zinc-100 p-8 shadow-sm sm:aspect-square">
                     <div class="absolute left-4 top-4 z-10 flex flex-col items-start gap-1.5"></div>
-                    <img alt="Foto {{ $package->name }}"
-                        class="h-full w-full transform object-contain mix-blend-multiply transition-all duration-300 hover:scale-105"
-                        id="mainProductImg"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuB87Cb3hc5eqgx5pPD5nEeJu0eE5YfDZgGtZ-Fxa-IG8voAVFI7KILdecWOicbj9c0og3ewW5qWdqchpx0KbJeEcyasasQA3pLsGZ1sfpzA4sHVb7wtp9baNIqYvttbt8dL7Dk_jirHAejO5Dd2xL2yi0XxQtpkOCA5SppfAN54U2MuLTPWv6ihfJt7P2UzeoYT_F8L1lVwaY7HUism_5No2bdzQ0UHP_WcQqmzZtR0">
+                    @if ($package->image_path)
+                        <img alt="Foto {{ $package->name }}"
+                            class="h-full w-full transform object-contain mix-blend-multiply transition-all duration-300 hover:scale-105"
+                            id="mainProductImg" src="{{ Storage::disk('public')->url($package->image_path) }}">
+                    @elseif ($package->code === 'PKT-A01')
+                        <img alt="Foto {{ $package->name }}"
+                            class="h-full w-full transform object-contain mix-blend-multiply transition-all duration-300 hover:scale-105"
+                            id="mainProductImg"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuB87Cb3hc5eqgx5pPD5nEeJu0eE5YfDZgGtZ-Fxa-IG8voAVFI7KILdecWOicbj9c0og3ewW5qWdqchpx0KbJeEcyasasQA3pLsGZ1sfpzA4sHVb7wtp9baNIqYvttbt8dL7Dk_jirHAejO5Dd2xL2yi0XxQtpkOCA5SppfAN54U2MuLTPWv6ihfJt7P2UzeoYT_F8L1lVwaY7HUism_5No2bdzQ0UHP_WcQqmzZtR0">
+                    @else
+                        <div class="flex h-full w-full items-center justify-center" id="mainProductImg">
+                            <span class="material-symbols-outlined text-[48px] text-text-muted">inventory_2</span>
+                        </div>
+                    @endif
                 </div>
 
-                <div class="grid grid-cols-4 gap-3">
-                    <button
-                        class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border-2 border-text-primary bg-white p-2 shadow-sm transition-all focus:outline-none"
-                        type="button">
-                        <img alt="Thumbnail Semua Isi Bundel" class="h-full w-full object-contain mix-blend-multiply"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAApOT7zKGA23sALXBUGtFaw0o0qInk_22bYER5sz2a33gpLLQDRBusn132WoBQewze4aTHNxzd1O-8pQAeAxJqrkmzTjMnKJbBd8UGofzYKF_usnYRCjpyrArzIEuj33lI4AV2JXZ5nBwr9bpuj0DAhMuyKDoGg_4IkhfV9Hb9GOfk3w0JbFbTl_IHgmG1HyPxGlk6yaesxN--sDmViPBHitpAr_5_niw84P5RCIsB">
-                    </button>
-                    <button
-                        class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
-                        type="button">
-                        <img alt="Thumbnail Kertas Graf A4" class="h-full w-full object-contain mix-blend-multiply"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcZqwH3sS1jZS3nnyUpXPgQrv-DrBAyXUGVxBvgHV76uY4kjgXwNaS9hrqTietjzjmPwIMTcBhs2qa4BaxxR5S1ChK1R8Gw2jIrN8LOPb5G3JjFJaTvS46c_DYF0rOD6MZzZzdnMD49U2JSlDbIgN6suooKiyWnt0GQKibiHkA_4LA8cdpf20sE4-VT5YuhW_L-1qV81hjlJlXm5uyOW8uDmbM-7RAqqM73OHxRtNL">
-                    </button>
-                    <button
-                        class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
-                        type="button">
-                        <img alt="Thumbnail Kartu Kendali Asistensi" class="h-full w-full object-contain mix-blend-multiply"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLEJRwDBW0SMJsrHu1wq8gh-1Wf5x3oPyEYYGyiIbvAWUVkhw0PnUOPr6QsnQma9stEpWHHJ05f-qQzkeGeZ2QRNPA19I6emkw8n4yAGIB7--1YNq9yH6-g1cQmINwoSCIzaetQiSvTMOvSjHQ7nkYXKFcBlbQYiaxhm7pAZraQ5OlgC0ErRu0PgpImr0E5Ul8IN8lXoqO4z4DavG2g-4SxBO92s9Yi88pSjqt6Jfv">
-                    </button>
-                    <button
-                        class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
-                        type="button">
-                        <img alt="Thumbnail Map Kancing Eksklusif" class="h-full w-full object-contain mix-blend-multiply"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_cb9Uhzj4JoCgUOaMB7XAtWV2NWDPR8gKTZZ_tgTwTOKNDNIB4QAe1XNiMU1jfOZ3_PlcXT5kOPXN_lPOyhL1-Uj93_UYaLD84Hx1uj2vzfFjCtLNdZFk0Ip-V0kB50D5fExB5gGCCqcOyQbiPAAGY5iGCmj4UszsqxwMqXB3xH4BLysw2Qb7lS400rt8XnBKdcZlEg8YfGVVHWR8gugaP5H_64YEZ4LNZt-8rV0w">
-                    </button>
-                </div>
+                @if ($package->image_path)
+                    <div class="grid grid-cols-4 gap-3">
+                        <button
+                            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border-2 border-text-primary bg-white p-2 shadow-sm transition-all focus:outline-none"
+                            type="button">
+                            <img alt="Thumbnail {{ $package->name }}" class="h-full w-full object-contain mix-blend-multiply"
+                                src="{{ Storage::disk('public')->url($package->image_path) }}">
+                        </button>
+                    </div>
+                @elseif ($package->code === 'PKT-A01')
+                    <div class="grid grid-cols-4 gap-3">
+                        <button
+                            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border-2 border-text-primary bg-white p-2 shadow-sm transition-all focus:outline-none"
+                            type="button">
+                            <img alt="Thumbnail Semua Isi Bundel" class="h-full w-full object-contain mix-blend-multiply"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAApOT7zKGA23sALXBUGtFaw0o0qInk_22bYER5sz2a33gpLLQDRBusn132WoBQewze4aTHNxzd1O-8pQAeAxJqrkmzTjMnKJbBd8UGofzYKF_usnYRCjpyrArzIEuj33lI4AV2JXZ5nBwr9bpuj0DAhMuyKDoGg_4IkhfV9Hb9GOfk3w0JbFbTl_IHgmG1HyPxGlk6yaesxN--sDmViPBHitpAr_5_niw84P5RCIsB">
+                        </button>
+                        <button
+                            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
+                            type="button">
+                            <img alt="Thumbnail Kertas Graf A4" class="h-full w-full object-contain mix-blend-multiply"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcZqwH3sS1jZS3nnyUpXPgQrv-DrBAyXUGVxBvgHV76uY4kjgXwNaS9hrqTietjzjmPwIMTcBhs2qa4BaxxR5S1ChK1R8Gw2jIrN8LOPb5G3JjFJaTvS46c_DYF0rOD6MZzZzdnMD49U2JSlDbIgN6suooKiyWnt0GQKibiHkA_4LA8cdpf20sE4-VT5YuhW_L-1qV81hjlJlXm5uyOW8uDmbM-7RAqqM73OHxRtNL">
+                        </button>
+                        <button
+                            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
+                            type="button">
+                            <img alt="Thumbnail Kartu Kendali Asistensi" class="h-full w-full object-contain mix-blend-multiply"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLEJRwDBW0SMJsrHu1wq8gh-1Wf5x3oPyEYYGyiIbvAWUVkhw0PnUOPr6QsnQma9stEpWHHJ05f-qQzkeGeZ2QRNPA19I6emkw8n4yAGIB7--1YNq9yH6-g1cQmINwoSCIzaetQiSvTMOvSjHQ7nkYXKFcBlbQYiaxhm7pAZraQ5OlgC0ErRu0PgpImr0E5Ul8IN8lXoqO4z4DavG2g-4SxBO92s9Yi88pSjqt6Jfv">
+                        </button>
+                        <button
+                            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
+                            type="button">
+                            <img alt="Thumbnail Map Kancing Eksklusif" class="h-full w-full object-contain mix-blend-multiply"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_cb9Uhzj4JoCgUOaMB7XAtWV2NWDPR8gKTZZ_tgTwTOKNDNIB4QAe1XNiMU1jfOZ3_PlcXT5kOPXN_lPOyhL1-Uj93_UYaLD84Hx1uj2vzfFjCtLNdZFk0Ip-V0kB50D5fExB5gGCCqcOyQbiPAAGY5iGCmj4UszsqxwMqXB3xH4BLysw2Qb7lS400rt8XnBKdcZlEg8YfGVVHWR8gugaP5H_64YEZ4LNZt-8rV0w">
+                        </button>
+                    </div>
+                @endif
 
                 <div class="grid grid-cols-3 gap-2 pt-2">
                     <div class="flex items-center gap-2 rounded-xl border border-border-subtle bg-white p-3">

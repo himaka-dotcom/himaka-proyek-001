@@ -49,7 +49,11 @@
                     data-category="{{ $package->category?->slug ?? 'lainnya' }}" data-stock="{{ $package->stock }}">
                     {{-- Gambar --}}
                     <div class="relative aspect-[4/3] overflow-hidden bg-surface-container-low">
-                        @if ($image = $images[$package->code] ?? null)
+                        @if ($package->image_path)
+                            <img alt="Foto {{ $package->name }}"
+                                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                loading="lazy" src="{{ Storage::disk('public')->url($package->image_path) }}">
+                        @elseif ($image = $images[$package->code] ?? null)
                             <img alt="Foto {{ $package->name }}"
                                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 loading="lazy" src="{{ $image }}">

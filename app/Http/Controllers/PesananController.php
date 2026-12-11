@@ -70,6 +70,7 @@ class PesananController extends Controller
             'pickup_session' => $session->slug,
             'pickup_session_id' => $session->id,
             'notes' => $data['notes'] ?? null,
+            'idempotency_key' => $data['idempotency_key'] ?? null,
             'created_by' => $request->user()?->getKey(),
             'items' => [
                 [

@@ -51,6 +51,8 @@
             <form class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start" method="POST"
                 action="{{ route('orders.manual.store') }}">
                 @csrf
+                <input name="idempotency_key" type="hidden"
+                    value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
 
                 <!-- Kolom kiri -->
                 <div class="lg:col-span-7 flex flex-col gap-space-lg">

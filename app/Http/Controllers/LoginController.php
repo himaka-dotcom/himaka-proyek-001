@@ -27,7 +27,7 @@ class LoginController extends Controller
             $user?->profile()->updateOrCreate([], ['last_login_at' => now()]);
 
             return redirect()->intended(
-                $user?->canAccessAdmin() ? route('dashboard') : route('detail-produk')
+                $user?->canAccessAdmin() ? route('dashboard') : route('katalog-produk')
             );
         }
 

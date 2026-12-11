@@ -359,34 +359,37 @@ class ProductImageUploadTest extends TestCase
         $this->post(route('stok.paper-types.image.update'), $payload)->assertRedirect(route('login'));
     }
 
-    public function test_replace_image_rendered_modal_dan_validation_reopen(): void
+    public function test_replace_image_rendered_inline_dan_validation_error(): void
     {
         Storage::fake('public');
         $admin = User::factory()->admin()->create();
-        $paper = $this->paper(['image_path' => 'products/current.jpg']);
+        $paper = $this->paper(['image_path' => 'products/current.jpg', 'stock' => 0]);
 
         $html = $this->actingAs($admin)->get('/stok')->assertOk()->getContent();
 
-        $this->assertStringContainsString('id="stockAdjustForm"', $html);
         $this->assertStringContainsString('enctype="multipart/form-data"', $html);
-        $this->assertStringContainsString('id="paperTypeImage"', $html);
-        $this->assertStringContainsString('name="image"', $html);
+        $this->assertStringContainsString('name="rows[0][image]"', $html);
         $this->assertStringContainsString('accept="image/jpeg,image/png,image/webp"', $html);
-        $this->assertStringContainsString('id="paperTypeImageCurrent"', $html);
-        $this->assertStringContainsString('formaction="'.route('stok.paper-types.image.update').'"', $html);
-        $this->assertStringContainsString('formmethod="post"', $html);
-        $this->assertStringContainsString('formnovalidate', $html);
-        $this->assertStringContainsString('Simpan Gambar', $html);
-        $this->assertStringContainsString('data-image=', $html);
+        $this->assertStringContainsString('products/current.jpg', $html);
+        $this->assertStringContainsString('Simpan Perubahan', $html);
         // Pastikan tidak nested form.
         $this->assertStringNotContainsString('</form><form', str_replace("\n", '', $html));
 
         $this->actingAs($admin)
-            ->post(route('stok.paper-types.image.update'), [
-                'paper_type_id' => $paper->id,
-                'image' => UploadedFile::fake()->createWithContent('produk.jpg', 'not-an-image'),
+            ->post(route('stok.paper-types.batch-update'), [
+                'rows' => [[
+                    'id' => $paper->id,
+                    'name' => $paper->name,
+                    'course' => $paper->course,
+                    'specification' => $paper->specification,
+                    'price' => $paper->price,
+                    'unit' => $paper->unit,
+                    'stock' => $paper->stock,
+                    'is_active' => '1',
+                    'image' => UploadedFile::fake()->createWithContent('produk.jpg', 'not-an-image'),
+                ]],
             ])
-            ->assertSessionHasErrors('image');
+            ->assertSessionHasErrors('rows.0.image');
     }
 
     public function test_image_error_directive_menampilkan_message(): void

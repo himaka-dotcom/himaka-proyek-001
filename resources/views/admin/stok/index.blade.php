@@ -3,6 +3,8 @@
 @section('title', 'Stok Barang — HIMAKA Logistik')
 
 @section('content')
+    @php($canManage = auth()->user()->role->canManageOperations())
+
     <div class="flex flex-col w-full">
         <!-- Main Container -->
         <div class="max-w-[1440px] mx-auto w-full px-space-xl py-space-xl flex flex-col gap-space-xl">
@@ -24,7 +26,7 @@
                         <span class="material-symbols-outlined text-[18px] text-text-secondary">file_download</span>
                         <span>Ekspor Laporan Stok (XLS)</span>
                     </button>
-                    @if (auth()->user()->role->canManageOperations())
+                    @if ($canManage)
                         <button
                             aria-controls="addPaperTypeModal"
                             class="inline-flex items-center gap-space-xs px-space-lg h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md transition-all duration-150 shadow-sm shadow-text-primary/20"
@@ -146,19 +148,19 @@
                         </div>
                     </div>
                 </div>
+                @if ($canManage)
+                    <form id="stockBatchForm" method="POST" action="{{ route('stok.paper-types.batch-update') }}"
+                        enctype="multipart/form-data">
+                        @csrf
+                @endif
                 <!-- Responsive Table Container -->
                 <div class="overflow-x-auto bg-surface">
-                    <table class="w-full min-w-[820px] border-collapse">
+                    <table class="w-full min-w-[1100px] border-collapse">
                         <thead>
                             <tr
                                 class="bg-surface-container-low text-text-secondary font-label-md text-label-md h-11 align-middle">
-                                <th class="w-12 px-3 text-center align-middle whitespace-nowrap">
-                                    <input
-                                        class="w-4 h-4 rounded text-brand-accent focus:ring-0 cursor-pointer accent-brand-accent align-middle"
-                                        type="checkbox">
-                                </th>
                                 <th
-                                    class="max-w-[260px] px-4 font-semibold text-text-secondary text-left align-middle whitespace-nowrap">
+                                    class="max-w-[320px] px-4 font-semibold text-text-secondary text-left align-middle whitespace-nowrap">
                                     Nama Kertas &amp; Spesifikasi
                                 </th>
                                 <th
@@ -181,22 +183,20 @@
                                     class="px-3 font-semibold text-text-secondary text-center align-middle whitespace-nowrap">
                                     Status
                                 </th>
-                                <th
-                                    class="px-4 font-semibold text-text-secondary text-center align-middle whitespace-nowrap">
-                                    Aksi
-                                </th>
+                                @if ($canManage)
+                                    <th
+                                        class="px-4 font-semibold text-text-secondary text-center align-middle whitespace-nowrap">
+                                        Aksi
+                                    </th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-border-subtle font-body-lg text-body-lg">
                             @forelse ($paperTypes as $paperType)
                                 <tr
                                     class="hover:bg-surface-container-low/40 transition-colors align-middle {{ $paperType->is_active ? '' : 'opacity-75' }}">
-                                    <td class="w-12 px-3 py-3 text-center align-middle whitespace-nowrap">
-                                        <input class="w-4 h-4 rounded accent-brand-accent align-middle" type="checkbox"
-                                            disabled>
-                                    </td>
-                                    <td class="max-w-[260px] px-4 py-3 text-left align-middle">
-                                        <div class="flex items-center gap-3">
+                                    <td class="max-w-[320px] px-4 py-3 text-left align-top">
+                                        <div class="flex items-start gap-3">
                                             @if ($paperType->image_path)
                                                 <img alt="Foto {{ $paperType->name }}"
                                                     class="w-10 h-10 rounded-xl object-cover shrink-0"
@@ -207,89 +207,145 @@
                                                     <span class="material-symbols-outlined text-[20px]">inventory_2</span>
                                                 </div>
                                             @endif
-                                            <div class="flex flex-col">
-                                                <span
-                                                    class="font-headline-sm text-headline-sm text-text-primary leading-snug break-words">{{ $paperType->name }}</span>
-                                                <span
-                                                    class="font-body-sm text-body-sm text-text-tertiary break-words">{{ $paperType->specification ?? $paperType->code }}</span>
+                                            <div class="flex flex-col gap-1 min-w-0 flex-1">
+                                                <input name="rows[{{ $loop->index }}][id]" type="hidden"
+                                                    value="{{ old("rows.{$loop->index}.id", $paperType->id) }}">
+                                                <input
+                                                    class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low font-headline-sm text-headline-sm text-text-primary focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner disabled:bg-transparent disabled:shadow-none disabled:ring-0 disabled:opacity-100"
+                                                    maxlength="255" name="rows[{{ $loop->index }}][name]"
+                                                    placeholder="Nama produk" required type="text"
+                                                    value="{{ old("rows.{$loop->index}.name", $paperType->name) }}" @disabled(! $canManage)>
+                                                <input
+                                                    class="w-full h-8 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text-tertiary focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner disabled:bg-transparent disabled:shadow-none disabled:ring-0 disabled:opacity-100"
+                                                    maxlength="255" name="rows[{{ $loop->index }}][specification]"
+                                                    placeholder="Spesifikasi (opsional)" type="text"
+                                                    value="{{ old("rows.{$loop->index}.specification", $paperType->specification) }}" @disabled(! $canManage)>
+                                                @if ($canManage)
+                                                    <input accept="image/jpeg,image/png,image/webp"
+                                                        class="w-full font-label-xs text-label-xs text-text-secondary file:mr-2 file:px-2 file:py-1 file:rounded-full file:border-0 file:bg-surface-container-high file:text-text-primary file:font-label-xs file:text-label-xs hover:file:bg-surface-container-highest"
+                                                        name="rows[{{ $loop->index }}][image]" type="file">
+                                                @endif
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-3 py-3 text-center align-middle text-text-primary">
-                                        {{ $paperType->course }}
+                                    <td class="px-3 py-3 text-center align-middle">
+                                        <input
+                                            class="w-full min-w-[120px] h-9 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text-primary text-center focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner disabled:bg-transparent disabled:shadow-none disabled:ring-0 disabled:opacity-100"
+                                            maxlength="255" name="rows[{{ $loop->index }}][course]" required
+                                            type="text" value="{{ old("rows.{$loop->index}.course", $paperType->course) }}" @disabled(! $canManage)>
                                     </td>
-                                    <td
-                                        class="px-3 py-3 text-center align-middle font-medium text-text-primary tabular-nums whitespace-nowrap">
-                                        Rp {{ number_format((float) $paperType->price, 0, ',', '.') }}
-                                        <span class="font-label-xs text-label-xs text-text-tertiary">/
-                                            {{ $paperType->unit }}</span>
+                                    <td class="px-3 py-3 text-center align-middle whitespace-nowrap">
+                                        <div class="flex items-center justify-center gap-1">
+                                            <span class="font-label-xs text-label-xs text-text-tertiary">Rp</span>
+                                            <input
+                                                class="w-24 h-9 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text-primary text-right tabular-nums focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner disabled:bg-transparent disabled:shadow-none disabled:ring-0 disabled:opacity-100"
+                                                max="99999999.99" min="0" name="rows[{{ $loop->index }}][price]"
+                                                required step="0.01" type="number"
+                                                value="{{ old("rows.{$loop->index}.price", $paperType->price) }}" @disabled(! $canManage)>
+                                        </div>
+                                        <div class="mt-1 flex items-center justify-center gap-1">
+                                            <span class="font-label-xs text-label-xs text-text-tertiary">/</span>
+                                            <input
+                                                class="w-16 h-7 px-1 rounded-lg bg-surface-container-low font-label-xs text-label-xs text-text-secondary text-center focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner disabled:bg-transparent disabled:shadow-none disabled:ring-0 disabled:opacity-100"
+                                                maxlength="20" name="rows[{{ $loop->index }}][unit]" required
+                                                type="text" value="{{ old("rows.{$loop->index}.unit", $paperType->unit) }}" @disabled(! $canManage)>
+                                        </div>
                                     </td>
-                                    <td
-                                        class="px-3 py-3 text-center align-middle font-bold text-text-primary tabular-nums whitespace-nowrap">
-                                        {{ $paperType->stock }} {{ $paperType->unit }}{{ $paperType->is_low_stock ? ' (Menipis)' : '' }}
+                                    <td class="px-3 py-3 text-center align-middle whitespace-nowrap">
+                                        <div class="flex items-center justify-center gap-1">
+                                            <input
+                                                class="w-20 h-9 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm font-bold text-text-primary text-center tabular-nums focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner disabled:bg-transparent disabled:shadow-none disabled:ring-0 disabled:opacity-100"
+                                                max="4294967295" min="0" name="rows[{{ $loop->index }}][stock]"
+                                                required type="number"
+                                                value="{{ old("rows.{$loop->index}.stock", $paperType->stock) }}" @disabled(! $canManage)>
+                                            <span class="font-label-xs text-label-xs text-text-tertiary">{{ $paperType->unit }}</span>
+                                        </div>
+                                        @if ($paperType->is_low_stock)
+                                            <span class="font-label-xs text-label-xs font-semibold text-status-danger">(Menipis)</span>
+                                        @endif
                                     </td>
                                     <td
                                         class="px-3 py-3 text-center align-middle font-semibold text-text-primary tabular-nums whitespace-nowrap">
                                         {{ (int) $paperType->needed }} {{ $paperType->unit }}
                                     </td>
                                     <td class="px-3 py-3 text-center align-middle whitespace-nowrap">
-                                        @if ($paperType->is_active)
-                                            <span
-                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold whitespace-nowrap">Aktif</span>
-                                        @else
-                                            <span
-                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-text-secondary font-label-xs text-label-xs font-semibold whitespace-nowrap">Non-aktif</span>
-                                        @endif
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                            <input name="rows[{{ $loop->index }}][is_active]" type="hidden" value="0" @disabled(! $canManage)>
+                                            <input
+                                                class="w-4 h-4 rounded accent-brand-accent cursor-pointer disabled:cursor-default"
+                                                name="rows[{{ $loop->index }}][is_active]" type="checkbox" value="1"
+                                                @checked(old("rows.{$loop->index}.is_active", $paperType->is_active)) @disabled(! $canManage)>
+                                            <span class="font-label-xs text-label-xs text-text-secondary">Aktif</span>
+                                        </label>
                                     </td>
-                                    <td class="px-4 py-3 text-center align-middle whitespace-nowrap">
-                                        @if (auth()->user()->role->canManageOperations())
+                                    @if ($canManage)
+                                        <td class="px-4 py-3 text-center align-middle whitespace-nowrap">
                                             <button
-                                                class="inline-flex items-center justify-center p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container-high transition-colors"
-                                                data-stock-action data-id="{{ $paperType->id }}"
-                                                data-name="{{ $paperType->name }}" data-stock="{{ $paperType->stock }}"
-                                                data-needed="{{ (int) $paperType->needed }}"
-                                                data-price="{{ $paperType->price }}"
-                                                data-active="{{ $paperType->is_active ? '1' : '0' }}"
-                                                data-image="{{ $paperType->image_path ? Storage::disk('public')->url($paperType->image_path) : '' }}"
-                                                title="Sesuaikan Stok" type="button">
-                                                <span class="material-symbols-outlined text-[18px]">tune</span>
+                                                aria-label="Hapus produk {{ $paperType->name }}"
+                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-status-danger hover:bg-surface-container-high transition-colors"
+                                                form="delete-paper-type-{{ $paperType->id }}" title="Hapus Produk"
+                                                type="submit">
+                                                <span aria-hidden="true"
+                                                    class="material-symbols-outlined text-[18px]">delete</span>
+                                                <span class="font-label-xs text-label-xs">Hapus</span>
                                             </button>
-                                            <form
-                                                action="{{ route('stok.paper-types.destroy', $paperType) }}"
-                                                class="inline-flex"
-                                                data-confirm="{{ 'Hapus produk '.$paperType->name.'? Jika memiliki riwayat pesanan/stok atau stok tersisa, sistem akan menolak.' }}"
-                                                method="POST"
-                                                onsubmit="return confirm(this.dataset.confirm)">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button
-                                                    aria-label="Hapus produk {{ $paperType->name }}"
-                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-status-danger hover:bg-surface-container-high transition-colors"
-                                                    title="Hapus Produk"
-                                                    type="submit">
-                                                    <span aria-hidden="true"
-                                                        class="material-symbols-outlined text-[18px]">delete</span>
-                                                    <span class="font-label-xs text-label-xs">Hapus</span>
-                                                </button>
-                                            </form>
-                                        @endif
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td class="px-4 py-6 text-center align-middle text-text-secondary" colspan="8">
+                                    <td class="px-4 py-6 text-center align-middle text-text-secondary"
+                                        colspan="{{ $canManage ? 7 : 6 }}">
                                         Belum ada jenis kertas.</td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
+                @if ($canManage)
+                    <!-- Save Bar: satu aksi untuk semua baris -->
+                    <div
+                        class="px-space-lg py-space-md border-t border-border-subtle bg-surface flex flex-col sm:flex-row sm:items-end justify-between gap-space-md">
+                        <div class="flex flex-col gap-space-xs flex-1">
+                            <label class="font-label-sm text-label-sm text-text-primary font-semibold" for="stockNote">
+                                Catatan Mutasi Stok
+                            </label>
+                            <input
+                                class="w-full h-10 px-space-md rounded-xl bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:bg-surface focus:ring-2 focus:ring-brand-accent/30 shadow-inner"
+                                id="stockNote" maxlength="255" name="stock_note"
+                                placeholder="Opsional. Dipakai untuk riwayat perubahan stok." type="text"
+                                value="{{ old('stock_note') }}">
+                        </div>
+                        <button
+                            class="inline-flex items-center justify-center gap-space-xs px-space-xl h-11 rounded-full bg-text-primary text-surface font-label-md text-label-md hover:bg-ink-hover transition-colors shadow-sm shadow-text-primary/20 shrink-0"
+                            type="submit">
+                            <span class="material-symbols-outlined text-[18px]">save</span>
+                            <span>Simpan Perubahan</span>
+                        </button>
+                    </div>
+                    </form>
+                @endif
                 <!-- Table Footer Summary -->
                 <div
                     class="px-space-lg py-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-text-secondary">
                     <span>Menampilkan {{ $paperTypes->count() }} dari {{ $kpi['totalTypes'] }} master kertas
                         praktikum</span>
                 </div>
+                @if ($canManage)
+                    {{-- Form hapus di luar form batch: tombol di tabel submit lewat atribut form. --}}
+                    @foreach ($paperTypes as $paperType)
+                        <div>
+                            <form
+                                action="{{ route('stok.paper-types.destroy', $paperType) }}"
+                                data-confirm="{{ 'Hapus produk '.$paperType->name.'? Jika memiliki riwayat pesanan/stok atau stok tersisa, sistem akan menolak.' }}"
+                                id="delete-paper-type-{{ $paperType->id }}" method="POST"
+                                onsubmit="return confirm(this.dataset.confirm)">
+                                @csrf
+                                @method('DELETE')
+                            </form>
+                        </div>
+                    @endforeach
+                @endif
             </section>
         </div>
         @include('admin.stok.modals')
@@ -298,66 +354,6 @@
 
     @push('scripts')
         <script>
-            const stockModal = document.getElementById('stockModal');
-            const amountInput = document.getElementById('adjustmentAmount');
-            const priceInput = document.getElementById('paperTypePrice');
-            let activeCurrentStock = 0;
-            let activeNeededStock = 0;
-
-            // Harga ditampilkan dengan pemisah ribuan (titik); desimal wajib koma saat mengetik,
-            // dikirim ulang sebagai angka biasa ("15000.50") karena validasi server numeric.
-            function priceToDisplay(raw) {
-                const [int, dec] = String(raw).split('.');
-                const fraction = dec ? dec.replace(/0+$/, '') : '';
-                return int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (fraction ? ',' + fraction : '');
-            }
-
-            function formatPrice(input) {
-                const [int, ...dec] = input.value.replace(/[^\d,]/g, '').split(',');
-                input.value = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') +
-                    (dec.length ? ',' + dec.join('').slice(0, 2) : '');
-            }
-
-            // Shortcut: kursor selalu lompat ke akhir saat mengetik di tengah; naikkan ke
-            // masked-input library bila user sering mengedit bagian tengah angka.
-            document.getElementById('stockAdjustForm').addEventListener('submit', function() {
-                priceInput.value = priceInput.value.replace(/\./g, '').replace(',', '.');
-            });
-
-            function openStockModal(data) {
-                activeCurrentStock = Number(data.stock) || 0;
-                activeNeededStock = Number(data.needed) || 0;
-
-                document.getElementById('modalPaperTypeId').value = data.id;
-                document.getElementById('modalItemName').innerText = data.name;
-                document.getElementById('modalCurrentStock').innerText = activeCurrentStock;
-                document.getElementById('modalNeededStock').innerText = activeNeededStock;
-                document.getElementById('previewBefore').innerText = activeCurrentStock + ' unit';
-                priceInput.value = priceToDisplay(data.price ?? '');
-                document.getElementById('paperTypeActive').checked =
-                    String(data.active ?? '1') === '1' || data.active === true;
-
-                const paperTypeImage = document.getElementById('paperTypeImage');
-                if (paperTypeImage) paperTypeImage.value = '';
-
-                const currentImage = document.getElementById('paperTypeImageCurrent');
-                if (currentImage) {
-                    currentImage.src = data.image ?? '';
-                    currentImage.alt = data.name ?? '';
-                    currentImage.classList.toggle('hidden', !data.image);
-                }
-
-                amountInput.value = '';
-                calculatePreview();
-                stockModal.classList.remove('hidden');
-                stockModal.classList.add('flex');
-            }
-
-            function closeStockModal() {
-                stockModal.classList.add('hidden');
-                stockModal.classList.remove('flex');
-            }
-
             function openAddPaperTypeModal(reset = true) {
                 const addPaperTypeModal = document.getElementById('addPaperTypeModal');
                 const addPaperTypeForm = document.getElementById('addPaperTypeForm');
@@ -376,48 +372,6 @@
                 addPaperTypeModal.classList.add('hidden');
                 addPaperTypeModal.classList.remove('flex');
             }
-
-            function calculatePreview() {
-                const type = document.querySelector('input[name="type"]:checked')?.value ?? 'restock';
-                const amount = parseInt(amountInput.value, 10) || 0;
-                const afterStock = type === 'restock' ? activeCurrentStock + amount : amount;
-                const diff = afterStock - activeNeededStock;
-
-                document.getElementById('previewAfter').innerText = afterStock + ' unit';
-
-                const statusBox = document.getElementById('previewStatus');
-
-                if (diff >= 0) {
-                    statusBox.className =
-                        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success/15 text-status-success font-label-xs text-label-xs font-semibold';
-                    statusBox.innerHTML = '<span class="material-symbols-outlined text-[14px]">check_circle</span> Kebutuhan ' +
-                        activeNeededStock + ' unit terpenuhi (Surplus +' + diff + ' unit)';
-                } else {
-                    statusBox.className =
-                        'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-danger/15 text-status-danger font-label-xs text-label-xs font-semibold';
-                    statusBox.innerHTML = '<span class="material-symbols-outlined text-[14px]">warning</span> Masih defisit ' +
-                        Math.abs(diff) + ' unit terhadap antrean cetak';
-                }
-            }
-
-            document.querySelectorAll('[data-stock-action]').forEach((button) => {
-                button.addEventListener('click', () => openStockModal(button.dataset));
-            });
-
-            @if (session()->has('_old_input.paper_type_id'))
-                @php($oldPaper = $paperTypes->firstWhere('id', (int) old('paper_type_id')))
-                openStockModal({
-                    id: @js((string) old('paper_type_id')),
-                    name: @js($oldPaper?->name ?? ''),
-                    stock: @js((string) ($oldPaper?->stock ?? 0)),
-                    needed: @js((string) ($oldPaper?->needed ?? 0)),
-                    price: @js(old('price', $oldPaper?->price ?? '')),
-                    active: @js(old('is_active', $oldPaper?->is_active ? '1' : '0') ? '1' : '0'),
-                });
-                amountInput.value = @js(old('amount', ''));
-                document.getElementById('adjustmentNotes').value = @js(old('note', ''));
-                calculatePreview();
-            @endif
 
             @if (session()->exists('_old_input.name'))
                 openAddPaperTypeModal(false);

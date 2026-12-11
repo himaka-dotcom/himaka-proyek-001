@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 
 class UpdatePaperTypesBatchRequest extends FormRequest
 {
@@ -51,7 +52,21 @@ class UpdatePaperTypesBatchRequest extends FormRequest
             'rows.*.unit' => ['required', 'string', 'max:20'],
             'rows.*.stock' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'rows.*.is_active' => ['required', 'boolean'],
-            'rows.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'rows.*.image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null) {
+                        return;
+                    }
+
+                    if (! $value instanceof UploadedFile || @getimagesize($value->getRealPath()) === false) {
+                        $fail('Gambar produk tidak valid atau rusak.');
+                    }
+                },
+            ],
             'stock_note' => ['nullable', 'string', 'max:255'],
         ];
     }

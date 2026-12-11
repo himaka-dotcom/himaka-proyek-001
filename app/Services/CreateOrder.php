@@ -47,13 +47,17 @@ class CreateOrder
         $items = $this->normalizeItems($data['items'] ?? []);
         $types = $this->loadActiveTypes($items);
 
+        $code = null;
+
         for ($attempt = 1; $attempt <= self::MAX_CODE_ATTEMPTS; $attempt++) {
             try {
 
-                return DB::transaction(function () use ($data, $items, $types, $session) {
+                return DB::transaction(function () use ($data, $items, $types, $session, &$code) {
+                    $code = $this->generateCode();
+
                     $order = Order::create([
                         'user_id' => $data['user_id'] ?? null,
-                        'code' => $this->generateCode(),
+                        'code' => $code,
                         'name' => trim($data['name']),
                         'student_id' => trim($data['student_id']),
                         'contact' => $data['contact'] ?? null,
@@ -128,10 +132,13 @@ class CreateOrder
                     }
                 }
 
-                // hanya ulang kalau yang bentrok adalah kode pesanan
-                if (! str_contains($e->getMessage(), 'orders_code_unique')) {
-                    throw $e;
+                // Hanya ulang kalau yang bentrok adalah kode pesanan.
+                // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.
+                if ($code !== null && Order::query()->where('code', $code)->exists()) {
+                    continue;
                 }
+
+                throw $e;
             }
         }
 
@@ -198,7 +205,7 @@ class CreateOrder
         return $types;
     }
 
-    private function generateCode(): string
+    protected function generateCode(): string
     {
         // karakter tanpa 0/O dan 1/I supaya tidak salah baca saat disebut di loket
         $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

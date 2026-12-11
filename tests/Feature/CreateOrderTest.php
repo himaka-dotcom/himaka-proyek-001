@@ -291,6 +291,29 @@ class CreateOrderTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
     }
 
+    public function test_kode_pesanan_bentrok_diulang_dengan_kode_baru(): void
+    {
+        $type = $this->paperType();
+        Order::factory()->create(['code' => 'HMK-DUPLIKAT']);
+
+        $service = new class extends CreateOrder
+        {
+            private array $codes = ['HMK-DUPLIKAT', 'HMK-UNIK01'];
+
+            protected function generateCode(): string
+            {
+                return array_shift($this->codes);
+            }
+        };
+
+        $order = $service->handle($this->payload([
+            ['paper_type_id' => $type->id, 'quantity' => 1],
+        ]));
+
+        $this->assertSame('HMK-UNIK01', $order->code);
+        $this->assertDatabaseCount('orders', 2);
+    }
+
     private function paperType(array $overrides = []): PaperType
     {
         return PaperType::create(array_merge([

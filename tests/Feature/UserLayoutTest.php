@@ -30,6 +30,18 @@ class UserLayoutTest extends TestCase
         $response->assertDontSee('Sistem Operasional Aktif');
     }
 
+    public function test_user_header_punya_tombol_dan_panel_navigasi_mobile(): void
+    {
+        $this->withoutVite();
+        $this->seed(PaperTypeSeeder::class);
+        $response = $this->get('/detail-produk');
+
+        $response->assertOk();
+        $response->assertSee('aria-controls="user-mobile-nav"', false);
+        $response->assertSee('id="user-mobile-nav"', false);
+        $response->assertSee("toggleMobileNav('user-mobile-nav'", false);
+    }
+
     public function test_user_detail_product_page_renders_template_content(): void
     {
         $this->withoutVite();

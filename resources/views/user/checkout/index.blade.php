@@ -12,22 +12,22 @@
                 <div class="flex flex-col gap-1.5">
                     <div class="flex flex-wrap items-baseline gap-2.5 mt-0.5">
                         <h1 class="font-headline-lg text-text-primary tracking-tight font-bold">Penyelesaian Pembelian</h1>
-                    </div>
+                    </div>  
                     <p class="font-body-sm text-text-secondary">Lengkapi data praktikan dan tentukan sesi waktu pengambilan
                         berkas cetak di sekretariat.</p>
                 </div>
                 <div
-                    class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-border-subtle self-start md:self-center">
-                    <div class="flex items-center gap-1 text-status-success text-xs font-medium">
+                    class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-border-subtle self-start md:self-center max-w-full overflow-x-auto">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap text-status-success text-xs font-medium">
                         <span class="material-symbols-outlined text-[15px]">check_circle</span><span>1. Paket Terpilih</span>
                     </div>
                     <span class="text-text-muted text-xs">•</span>
-                    <div class="flex items-center gap-1 text-primary text-xs font-semibold">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap text-primary text-xs font-semibold">
                         <span
                             class="w-4 h-4 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px]">2</span><span>Data
                             &amp; Ambil</span>
                     </div><span class="text-text-muted text-xs">•</span>
-                    <div class="flex items-center gap-1 text-text-muted text-xs font-medium">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap text-text-muted text-xs font-medium">
                         <span
                             class="w-4 h-4 rounded-full bg-surface-variant text-text-muted flex items-center justify-center text-[10px]">3</span><span>Konfirmasi</span>
                     </div>
@@ -176,7 +176,7 @@
                                     Jam Pengambilan</label>
                                 @if ($selectedSession)
                                     <a class="text-xs font-semibold text-primary transition-colors hover:text-text-primary"
-                                        href="{{ route('detail-produk') }}">Ubah</a>
+                                        href="{{ route('detail-produk', ['id' => $package->id]) }}">Ubah</a>
                                 @endif
                             </div>
 
@@ -271,7 +271,7 @@
                     </section>
                 </div>
                 {{-- RIGHT COLUMN: Order Summary (Col span 5 to 4) - Sticky Desktop --}}
-                <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-space-md sticky top-28">
+                <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-space-md lg:sticky lg:top-28">
                     <div class="bg-surface rounded-lg p-space-lg shadow-sm">
                         <div class="flex items-center justify-between pb-space-sm mb-space-md border-b border-border-subtle">
                             <div class="flex items-center gap-2">

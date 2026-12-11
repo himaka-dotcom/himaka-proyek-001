@@ -169,6 +169,12 @@
 @layer base {
     html, body { margin: 0; padding: 0; }
     body { overscroll-behavior: none; }
+    :root { --sidebar-w: 18rem; --sidebar-offset: var(--sidebar-w); }
+    html.sidebar-closed { --sidebar-offset: 0px; }
+    #admin-sidebar { transition: transform 200ms ease; }
+    html.sidebar-closed #admin-sidebar { transform: translateX(-100%); }
+    #sidebar-open { display: none; }
+    html.sidebar-closed #sidebar-open { display: inline-flex; }
     main > :first-child { margin-top: 0 !important; }
     main > :last-child { margin-bottom: 0 !important; }
 }

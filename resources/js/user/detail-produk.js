@@ -5,31 +5,40 @@ export function clampQuantity(value, min = 1, max = 50) {
 }
 
 export function formatRupiah(amount) {
-    return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount);
+    return (
+        "Rp " +
+        new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(
+            amount,
+        )
+    );
 }
 
 export function lineTotal(unitPrice, quantity) {
-    return unitPrice * clampQuantity(quantity);
+    clampQuantity(quantity);
+    return unitPrice;
 }
 
-export function checkoutUrl(base, quantity, sessionId) {
-    const url = new URL(base, 'http://localhost');
-    url.searchParams.delete('session');
-    url.searchParams.set('qty', String(clampQuantity(quantity)));
-    if (sessionId) url.searchParams.set('session', String(sessionId));
+export function checkoutUrl(base, quantity, sessionId, paperTypeId = null) {
+    const url = new URL(base, "http://localhost");
+    url.searchParams.delete("session");
+    url.searchParams.delete("paper_type_id");
+    url.searchParams.set("qty", String(clampQuantity(quantity)));
+    if (sessionId) url.searchParams.set("session", String(sessionId));
+    if (paperTypeId) url.searchParams.set("paper_type_id", String(paperTypeId));
     return url.toString();
 }
 
 export function initDetailProduk(root = document) {
-    const qtyInput = root.querySelector('#qtyInput');
-    const btnPlus = root.querySelector('#btnPlus');
-    const btnMinus = root.querySelector('#btnMinus');
-    const unitPriceEl = root.querySelector('#unitPriceDisplay');
-    const subtotalEl = root.querySelector('#subtotalDisplay');
-    const orderLink = root.querySelector('#btnOrder');
+    const qtyInput = root.querySelector("#qtyInput");
+    const btnPlus = root.querySelector("#btnPlus");
+    const btnMinus = root.querySelector("#btnMinus");
+    const unitPriceEl = root.querySelector("#unitPriceDisplay");
+    const subtotalEl = root.querySelector("#subtotalDisplay");
+    const orderLink = root.querySelector("#btnOrder");
     const sessionInputs = root.querySelectorAll('input[name="pickup_session"]');
 
-    if (!qtyInput || !btnPlus || !btnMinus || !unitPriceEl || !subtotalEl) return;
+    if (!qtyInput || !btnPlus || !btnMinus || !unitPriceEl || !subtotalEl)
+        return;
 
     const unitPrice = Number(unitPriceEl.dataset.basePrice);
 
@@ -39,26 +48,33 @@ export function initDetailProduk(root = document) {
         subtotalEl.textContent = formatRupiah(lineTotal(unitPrice, quantity));
 
         if (orderLink) {
-            const sessionId = root.querySelector('input[name="pickup_session"]:checked')?.value ?? null;
-            orderLink.href = checkoutUrl(orderLink.dataset.checkoutUrl, quantity, sessionId);
+            const sessionId =
+                root.querySelector('input[name="pickup_session"]:checked')
+                    ?.value ?? null;
+            orderLink.href = checkoutUrl(
+                orderLink.dataset.checkoutUrl,
+                quantity,
+                sessionId,
+                orderLink.dataset.paperTypeId ?? null,
+            );
         }
     }
 
-    btnPlus.addEventListener('click', () => {
+    btnPlus.addEventListener("click", () => {
         qtyInput.value = String(clampQuantity(Number(qtyInput.value) + 1));
         render();
     });
 
-    btnMinus.addEventListener('click', () => {
+    btnMinus.addEventListener("click", () => {
         qtyInput.value = String(clampQuantity(Number(qtyInput.value) - 1));
         render();
     });
 
-    sessionInputs.forEach((input) => input.addEventListener('change', render));
+    sessionInputs.forEach((input) => input.addEventListener("change", render));
 
     render();
 }
 
-if (typeof document !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', () => initDetailProduk());
+if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", () => initDetailProduk());
 }

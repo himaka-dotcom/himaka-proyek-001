@@ -314,50 +314,74 @@ class StokPageTest extends TestCase
         }
     }
 
-    public function test_tabel_menampilkan_input_inline_dan_satu_tombol_simpan(): void
+    public function test_tabel_hanya_menampilkan_data_dan_modal_edit_menyimpan_semua_field(): void
     {
-        $this->paper();
+        $paper = $this->paper([
+            'name' => 'Kertas Uji Tabel',
+            'course' => 'Praktikum Tabel',
+            'price' => 1234,
+            'unit' => 'lembar',
+            'stock' => 9,
+            'is_active' => true,
+        ]);
 
-        $this->actingAs(User::factory()->admin()->create())
+        $html = $this->actingAs(User::factory()->admin()->create())
             ->get('/stok')
             ->assertOk()
+            ->assertSee('Kertas Uji Tabel')
+            ->assertSee('Praktikum Tabel')
+            ->assertSee('Rp 1.234')
+            ->assertSee('9 lembar')
+            ->assertSee('Aktif')
+            ->assertSee('data-paper-type-id="'.$paper->id.'"', false)
+            ->assertSee('data-paper-type="{&quot;id&quot;:'.$paper->id, false)
+            ->assertSee('onclick="openEditPaperTypeModal('.$paper->id.')"', false)
+            ->assertSee('id="editPaperTypeModal"', false)
+            ->assertSee('id="editPaperTypeForm"', false)
             ->assertSee('action="'.route('stok.paper-types.batch-update').'"', false)
             ->assertSee('name="rows[0][id]"', false)
+            ->assertSee('name="rows[0][stock_before]"', false)
             ->assertSee('name="rows[0][name]"', false)
             ->assertSee('name="rows[0][course]"', false)
             ->assertSee('name="rows[0][specification]"', false)
+            ->assertSee('name="rows[0][description]"', false)
             ->assertSee('name="rows[0][price]"', false)
             ->assertSee('name="rows[0][unit]"', false)
             ->assertSee('name="rows[0][stock]"', false)
             ->assertSee('name="rows[0][is_active]"', false)
             ->assertSee('name="rows[0][image]"', false)
-            ->assertSee('aria-label="Ganti gambar', false)
             ->assertSee('name="stock_note"', false)
             ->assertSee('Simpan Perubahan')
             ->assertDontSee('Simpan Harga')
             ->assertDontSee('Simpan Perubahan Stok')
             ->assertDontSee('Simpan Gambar')
-            ->assertDontSee('id="stockModal"', false);
-    }
-
-    public function test_bendahara_melihat_tabel_tanpa_form_simpan(): void
-    {
-        $this->paper();
-
-        $html = $this->actingAs(User::factory()->treasurer()->create())
-            ->get('/stok')
-            ->assertOk()
-            ->assertDontSee(route('stok.paper-types.batch-update'))
-            ->assertDontSee('Simpan Perubahan')
-            ->assertDontSee('name="rows[0][image]"', false)
+            ->assertDontSee('id="stockModal"', false)
             ->getContent();
 
-        $this->assertMatchesRegularExpression('/name="rows\[0\]\[name\]"[^>]*disabled/', $html);
-        $this->assertMatchesRegularExpression('/name="rows\[0\]\[stock\]"[^>]*disabled/', $html);
+        $this->assertStringNotContainsString('id="stockBatchForm"', $html);
+        $this->assertStringNotContainsString('id="stockNote"', $html);
+        // Field edit hanya ada sekali: di modal, tidak lagi di setiap baris tabel.
+        $this->assertSame(1, substr_count($html, 'name="rows[0][name]"'));
+        $this->assertSame(1, substr_count($html, 'name="rows[0][stock]"'));
     }
 
-    public function test_banner_error_menyebut_baris_dan_nama_produk(): void
+    public function test_bendahara_melihat_tabel_tanpa_tombol_edit(): void
     {
+        $paper = $this->paper(['name' => 'Kertas Bendahara']);
+
+        $this->actingAs(User::factory()->treasurer()->create())
+            ->get('/stok')
+            ->assertOk()
+            ->assertSee('Kertas Bendahara')
+            ->assertDontSee(route('stok.paper-types.batch-update'))
+            ->assertDontSee('id="editPaperTypeModal"', false)
+            ->assertDontSee('Tambah Produk')
+            ->assertDontSee('data-paper-type-id="'.$paper->id.'"', false);
+    }
+
+    public function test_banner_error_menyebut_produk_yang_diedit(): void
+    {
+        $this->paper(['name' => 'A Kertas Lain']);
         $paper = $this->paper(['name' => 'Kertas Graf A4']);
 
         $this->actingAs(User::factory()->admin()->create())
@@ -378,7 +402,8 @@ class StokPageTest extends TestCase
 
         $this->get('/stok')
             ->assertOk()
-            ->assertSee('Baris 1 (Kertas Graf A4)')
+            ->assertSee('Produk (Kertas Graf A4)')
+            ->assertDontSee('Produk (A Kertas Lain)')
             ->assertSee('must be a number');
     }
 
@@ -407,6 +432,8 @@ class StokPageTest extends TestCase
         $this->assertStringContainsString('value="Nama Lama Baru"', $html);
         $this->assertStringContainsString('value="1.234"', $html);
         $this->assertStringContainsString('value="Catatan Lama"', $html);
+        $this->assertStringContainsString('openEditPaperTypeModal('.$paper->id.', false)', $html);
+        $this->assertStringNotContainsString('openAddPaperTypeModal(false)', $html);
     }
 
     public function test_admin_dapat_menambah_produk_paper_type(): void
@@ -418,6 +445,7 @@ class StokPageTest extends TestCase
                 'name' => 'Paket B Uji',
                 'course' => 'Praktikum B',
                 'specification' => 'Kertas graf + kop',
+                'description' => 'Deskripsi produk baru',
                 'price' => '25000.50',
                 'unit' => 'paket',
             ])
@@ -429,6 +457,7 @@ class StokPageTest extends TestCase
             'name' => 'Paket B Uji',
             'course' => 'Praktikum B',
             'specification' => 'Kertas graf + kop',
+            'description' => 'Deskripsi produk baru',
             'price' => '25000.50',
             'unit' => 'paket',
             'stock' => 0,
@@ -478,6 +507,10 @@ class StokPageTest extends TestCase
         $this->actingAs($admin)
             ->post(route('stok.paper-types.store'), array_merge($valid, ['specification' => str_repeat('a', 256)]))
             ->assertSessionHasErrors('specification');
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.store'), array_merge($valid, ['description' => str_repeat('a', 2001)]))
+            ->assertSessionHasErrors('description');
 
         $this->actingAs($admin)
             ->post(route('stok.paper-types.store'), array_merge($valid, ['unit' => str_repeat('a', 21)]))
@@ -583,6 +616,7 @@ class StokPageTest extends TestCase
             ->assertSee('name="name"', false)
             ->assertSee('name="course"', false)
             ->assertSee('name="specification"', false)
+            ->assertSee('id="addPaperTypeDescription"', false)
             ->assertSee('name="price"', false)
             ->assertSee('name="unit"', false)
             ->assertSee('name="_token"', false)
@@ -665,13 +699,13 @@ class StokPageTest extends TestCase
             ->assertSee('Kertas Uji Unik')
             ->assertSee('Spesifikasi Uji')
             ->assertSee('Praktikum Uji')
-            ->assertSee('value="1234.00"', false)
+            ->assertSee('Rp 1.234')
             ->assertSee('Rp 11.106') // nilai inventaris: 9 * 1234
             ->assertSee('(Menipis)')
             ->assertSee('12 lembar')
             ->assertSee('1 Aktif di formulir online mahasiswa')
             ->assertSee('action="'.route('stok.paper-types.batch-update').'"', false)
-            ->assertSee('name="rows[0][id]"', false)
+            ->assertSee('data-paper-type-id="'.$paper->id.'"', false)
             ->assertSee('name="rows[0][price]"', false)
             ->assertSee('name="rows[0][stock]"', false)
             ->assertSee('name="stock_note"', false)

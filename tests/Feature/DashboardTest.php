@@ -23,7 +23,7 @@ class DashboardTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Dashboard Utama')
-            ->assertSee('Admin Portal');
+            ->assertSee('HIMAKA');
     }
 
     public function test_sapaan_dan_kpi_mengikuti_user_dan_database(): void

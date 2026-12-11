@@ -65,6 +65,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+window.toggleMobileNav = function (id, button) {
+    const panel = document.getElementById(id);
+    if (!panel) return;
+
+    const willOpen = panel.classList.contains("hidden");
+    panel.classList.toggle("hidden", !willOpen);
+    button?.setAttribute("aria-expanded", String(willOpen));
+
+    const icon = button?.querySelector(".material-symbols-outlined");
+    if (icon) icon.textContent = willOpen ? "close" : "menu";
+};
+
 window.toggleQRModal = function (show, trigger) {
     const modal = document.getElementById("qr-modal");
     if (!modal) return;

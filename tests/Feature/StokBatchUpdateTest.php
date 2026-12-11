@@ -36,6 +36,7 @@ class StokBatchUpdateTest extends TestCase
                 'name' => 'Kertas Baru',
                 'course' => 'Praktikum Baru',
                 'specification' => 'Spesifikasi Baru',
+                'description' => 'Deskripsi Baru',
                 'price' => '2500.50',
                 'unit' => 'paket',
                 'stock' => 7,
@@ -51,6 +52,7 @@ class StokBatchUpdateTest extends TestCase
         $this->assertSame('Kertas Baru', $fresh->name);
         $this->assertSame('Praktikum Baru', $fresh->course);
         $this->assertSame('Spesifikasi Baru', $fresh->specification);
+        $this->assertSame('Deskripsi Baru', $fresh->description);
         $this->assertSame('2500.50', $fresh->price);
         $this->assertSame('paket', $fresh->unit);
         $this->assertFalse($fresh->is_active);
@@ -186,6 +188,25 @@ class StokBatchUpdateTest extends TestCase
         $this->assertSame(['products/lama.jpg'], Storage::disk('public')->allFiles());
     }
 
+    public function test_batch_mengosongkan_deskripsi_menjadi_null_dan_mempertahankan_bila_tidak_dikirim(): void
+    {
+        $paper = $this->paper(['description' => 'Deskripsi Lama']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.batch-update'), $this->payload($paper))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Deskripsi Lama', $paper->fresh()->description);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.batch-update'), $this->payload($paper->fresh(), [
+                'description' => '',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($paper->fresh()->description);
+    }
+
     public function test_stok_tidak_berubah_tidak_membuat_mutasi(): void
     {
         $paper = $this->paper(['stock' => 5]);
@@ -217,6 +238,7 @@ class StokBatchUpdateTest extends TestCase
             ['unit' => str_repeat('a', 21), 'error' => 'rows.0.unit'],
             ['course' => str_repeat('a', 256), 'error' => 'rows.0.course'],
             ['specification' => str_repeat('a', 256), 'error' => 'rows.0.specification'],
+            ['description' => str_repeat('a', 2001), 'error' => 'rows.0.description'],
             ['id' => 0, 'error' => 'rows.0.id'],
             ['id' => 999999, 'error' => 'rows.0.id'],
         ];

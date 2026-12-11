@@ -31,10 +31,16 @@ class UpdatePaperTypesBatchRequest extends FormRequest
                 }
             }
 
-            $specification = $row['specification'] ?? null;
-            $rows[$index]['specification'] = is_string($specification) && trim($specification) === ''
-                ? null
-                : (is_string($specification) ? trim($specification) : $specification);
+            foreach (['specification', 'description'] as $field) {
+                if (! array_key_exists($field, $row)) {
+                    continue;
+                }
+
+                $value = $row[$field];
+                $rows[$index][$field] = is_string($value) && trim($value) === ''
+                    ? null
+                    : (is_string($value) ? trim($value) : $value);
+            }
         }
 
         $this->merge(['rows' => $rows]);
@@ -48,6 +54,7 @@ class UpdatePaperTypesBatchRequest extends FormRequest
             'rows.*.name' => ['required', 'string', 'max:255'],
             'rows.*.course' => ['required', 'string', 'max:255'],
             'rows.*.specification' => ['nullable', 'string', 'max:255'],
+            'rows.*.description' => ['nullable', 'string', 'max:2000'],
             'rows.*.price' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'rows.*.unit' => ['required', 'string', 'max:20'],
             'rows.*.stock' => ['required', 'integer', 'min:0', 'max:4294967295'],
@@ -79,6 +86,7 @@ class UpdatePaperTypesBatchRequest extends FormRequest
             'rows.*.name' => 'nama produk',
             'rows.*.course' => 'jenis praktikum',
             'rows.*.specification' => 'spesifikasi',
+            'rows.*.description' => 'deskripsi',
             'rows.*.price' => 'harga',
             'rows.*.unit' => 'satuan',
             'rows.*.stock' => 'stok',

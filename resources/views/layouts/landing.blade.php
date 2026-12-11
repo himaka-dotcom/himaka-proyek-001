@@ -12,7 +12,7 @@
 <body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
     @include('partials.landing.header')
 
-    <main class="w-full pt-16 bg-surface flex-1">
+    <main class="w-full pt-16 bg-surface flex-1 overflow-x-clip">
         @yield('content')
     </main>
 

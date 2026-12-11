@@ -36,6 +36,18 @@ class CheckoutViewTest extends TestCase
         $response->assertSee('id="btn-submit-order"', false);
     }
 
+    public function test_ringkasan_checkout_hanya_sticky_di_desktop(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+
+        $response = $this->get('/checkout');
+
+        $response->assertOk();
+        $response->assertSee('lg:sticky lg:top-28', false);
+        $response->assertDontSee('gap-space-md sticky top-28', false);
+    }
+
     public function test_checkout_tetap_render_bila_paket_nonaktif_dan_order_ditolak_terpisah(): void
     {
         $this->withoutVite();
@@ -87,6 +99,29 @@ class CheckoutViewTest extends TestCase
             ->assertSee('name="items[0][quantity]" type="hidden" value="3"', false)
             ->assertSee('Qty: 3')
             ->assertSee('Rp 150.000');
+    }
+
+    public function test_checkout_memakai_harga_terbaru_dan_identitas_produk_terpilih(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+        PaperType::query()->where('code', 'PKT-A01')->update(['price' => 50000]);
+        $package = PaperType::query()->create([
+            'name' => 'Produk Lain',
+            'code' => 'OTHER',
+            'course' => 'Uji',
+            'price' => 50000,
+            'unit' => 'paket',
+            'is_active' => true,
+        ]);
+        $package->update(['price' => 75000]);
+
+        $this->get('/checkout?paper_type_id='.$package->id.'&qty=3')
+            ->assertOk()
+            ->assertSee($package->name)
+            ->assertSee('name="items[0][paper_type_id]" type="hidden" value="'.$package->id.'"', false)
+            ->assertSee('Rp 75.000')
+            ->assertSee('Rp 225.000');
     }
 
     public function test_kuantitas_checkout_dijepit_ke_rentang_1_sampai_50(): void

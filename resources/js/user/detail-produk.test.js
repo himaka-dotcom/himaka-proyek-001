@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clampQuantity, checkoutUrl, formatRupiah, lineTotal } from './detail-produk.js';
+import { clampQuantity, checkoutUrl, formatRupiah, initDetailProduk, lineTotal } from './detail-produk.js';
 
 test('clampQuantity menjepit 1..50 dan menangani input bukan angka', () => {
     assert.equal(clampQuantity('3'), 3);
@@ -25,4 +25,35 @@ test('checkoutUrl membawa qty terjepit dan sesi terpilih', () => {
     assert.equal(checkoutUrl('http://localhost/checkout', 3, 7), 'http://localhost/checkout?qty=3&session=7');
     assert.equal(checkoutUrl('http://localhost/checkout', 99, null), 'http://localhost/checkout?qty=50');
     assert.equal(checkoutUrl('http://localhost/checkout?session=9', 1, 7), 'http://localhost/checkout?qty=1&session=7');
+});
+
+test('checkoutUrl membawa produk terpilih', () => {
+    assert.equal(
+        checkoutUrl('http://localhost/checkout', 3, 7, 4),
+        'http://localhost/checkout?qty=3&session=7&paper_type_id=4'
+    );
+});
+
+test('render meneruskan id produk ke checkout', () => {
+    const orderLink = {
+        dataset: { checkoutUrl: 'http://localhost/checkout', paperTypeId: '4' },
+        href: '',
+    };
+    const elements = {
+        '#qtyInput': { value: '1' },
+        '#btnPlus': { addEventListener() {} },
+        '#btnMinus': { addEventListener() {} },
+        '#unitPriceDisplay': { dataset: { basePrice: '50000' } },
+        '#subtotalDisplay': { textContent: '' },
+        '#btnOrder': orderLink,
+        'input[name="pickup_session"]:checked': null,
+    };
+    const root = {
+        querySelector(selector) { return elements[selector] ?? null; },
+        querySelectorAll() { return []; },
+    };
+
+    initDetailProduk(root);
+
+    assert.equal(orderLink.href, 'http://localhost/checkout?qty=1&paper_type_id=4');
 });

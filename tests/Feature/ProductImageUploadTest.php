@@ -385,6 +385,7 @@ class ProductImageUploadTest extends TestCase
                     'price' => $paper->price,
                     'unit' => $paper->unit,
                     'stock' => $paper->stock,
+                    'stock_before' => $paper->stock,
                     'is_active' => '1',
                     'image' => UploadedFile::fake()->createWithContent('produk.jpg', 'not-an-image'),
                 ]],

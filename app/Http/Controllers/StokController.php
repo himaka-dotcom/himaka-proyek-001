@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
@@ -208,8 +209,20 @@ class StokController extends Controller
                         'image_path' => $imagePath,
                     ]);
 
-                    if ((int) $paperType->stock !== (int) $row['stock']) {
-                        $stock->adjust($paperType, StockMovementType::Adjustment, (int) $row['stock'], $note, $user);
+                    // Stok hanya disentuh kalau admin benar-benar mengubahnya dari nilai saat halaman dimuat;
+                    // snapshot mencegah simpan harga menimpa stok yang berubah oleh pesanan lain.
+                    $submittedStock = (int) $row['stock'];
+                    $stockBefore = (int) $row['stock_before'];
+                    $currentStock = (int) $paperType->stock;
+
+                    if ($submittedStock !== $stockBefore) {
+                        if ($stockBefore !== $currentStock) {
+                            throw ValidationException::withMessages([
+                                "rows.{$index}.stock" => "Stok {$paperType->name} sudah berubah sejak halaman dimuat ({$currentStock} unit). Muat ulang halaman sebelum menyimpan.",
+                            ]);
+                        }
+
+                        $stock->adjust($paperType, StockMovementType::Adjustment, $submittedStock, $note, $user);
                     }
                 }
             });

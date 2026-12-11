@@ -47,7 +47,19 @@
             @if ($errors->any())
                 <div
                     class="px-space-lg py-space-md rounded-2xl bg-status-danger/10 text-status-danger font-label-md text-label-md">
-                    {{ $errors->first() }}
+                    <ul class="list-disc pl-5 flex flex-col gap-1">
+                        @foreach ($errors->messages() as $field => $messages)
+                            @php($rowPaper = preg_match('/^rows\.(\d+)\./', $field, $match) ? $paperTypes->get((int) $match[1]) : null)
+                            @foreach ($messages as $message)
+                                <li>
+                                    @if ($rowPaper)
+                                        <span class="font-semibold">Baris {{ (int) $match[1] + 1 }} ({{ $rowPaper->name }}):</span>
+                                    @endif
+                                    {{ $message }}
+                                </li>
+                            @endforeach
+                        @endforeach
+                    </ul>
                 </div>
             @endif
             <!-- Top KPI Bento Row -->
@@ -222,6 +234,7 @@
                                                     value="{{ old("rows.{$loop->index}.specification", $paperType->specification) }}" @disabled(! $canManage)>
                                                 @if ($canManage)
                                                     <input accept="image/jpeg,image/png,image/webp"
+                                                        aria-label="Ganti gambar {{ $paperType->name }}"
                                                         class="w-full font-label-xs text-label-xs text-text-secondary file:mr-2 file:px-2 file:py-1 file:rounded-full file:border-0 file:bg-surface-container-high file:text-text-primary file:font-label-xs file:text-label-xs hover:file:bg-surface-container-highest"
                                                         name="rows[{{ $loop->index }}][image]" type="file">
                                                 @endif
@@ -260,6 +273,8 @@
                                                 value="{{ old("rows.{$loop->index}.stock", $paperType->stock) }}" @disabled(! $canManage)>
                                             <span class="font-label-xs text-label-xs text-text-tertiary">{{ $paperType->unit }}</span>
                                         </div>
+                                        <input name="rows[{{ $loop->index }}][stock_before]" type="hidden"
+                                            value="{{ old("rows.{$loop->index}.stock_before", $paperType->stock) }}">
                                         @if ($paperType->is_low_stock)
                                             <span class="font-label-xs text-label-xs font-semibold text-status-danger">(Menipis)</span>
                                         @endif

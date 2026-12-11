@@ -6,9 +6,11 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaperType;
 use App\Models\User;
+use App\Services\StockAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Tests\TestCase;
 
 class StokBatchUpdateTest extends TestCase
@@ -66,6 +68,124 @@ class StokBatchUpdateTest extends TestCase
         ]);
     }
 
+    public function test_harga_saja_tidak_menimpa_stok_yang_berubah_sejak_halaman_dimuat(): void
+    {
+        $paper = $this->paper(['stock' => 8]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.batch-update'), $this->payload($paper, [
+                'stock' => 10,
+                'stock_before' => 10,
+                'price' => '1500',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(8, $paper->fresh()->stock);
+        $this->assertSame('1500.00', $paper->fresh()->price);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_perubahan_stok_ditolak_saat_snapshot_basi(): void
+    {
+        $paper = $this->paper(['stock' => 8]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.batch-update'), $this->payload($paper, [
+                'stock' => 12,
+                'stock_before' => 10,
+            ]))
+            ->assertSessionHasErrors('rows.0.stock');
+
+        $this->assertSame(8, $paper->fresh()->stock);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_stok_bisa_naik_dan_menjadi_nol(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $paper = $this->paper(['stock' => 5]);
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.batch-update'), $this->payload($paper, [
+                'stock' => 8,
+                'stock_before' => 5,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(8, $paper->fresh()->stock);
+        $this->assertDatabaseHas('stock_movements', [
+            'paper_type_id' => $paper->id,
+            'quantity' => 3,
+            'stock_before' => 5,
+            'stock_after' => 8,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('stok.paper-types.batch-update'), $this->payload($paper->fresh(), [
+                'stock' => 0,
+                'stock_before' => 8,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, $paper->fresh()->stock);
+        $this->assertDatabaseHas('stock_movements', [
+            'paper_type_id' => $paper->id,
+            'quantity' => -8,
+            'stock_before' => 8,
+            'stock_after' => 0,
+        ]);
+    }
+
+    public function test_baris_ganda_tidak_menyimpan_sebagian_saat_satu_baris_invalid(): void
+    {
+        $first = $this->paper(['name' => 'Pertama', 'stock' => 1]);
+        $second = $this->paper(['name' => 'Kedua', 'stock' => 2]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.batch-update'), [
+                'rows' => [
+                    $this->row($first, ['name' => 'Pertama Baru']),
+                    $this->row($second, ['price' => 'abc']),
+                ],
+            ])
+            ->assertSessionHasErrors('rows.1.price');
+
+        $this->assertSame('Pertama', $first->fresh()->name);
+        $this->assertSame('Kedua', $second->fresh()->name);
+    }
+
+    public function test_gagal_transaksi_membersihkan_gambar_baru_dan_mempertahankan_gambar_lama(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/lama.jpg', 'lama');
+        $first = $this->paper(['name' => 'Pertama', 'stock' => 0, 'image_path' => 'products/lama.jpg']);
+        $second = $this->paper(['name' => 'Kedua', 'stock' => 5]);
+
+        $this->mock(StockAdmin::class)
+            ->shouldReceive('adjust')
+            ->once()
+            ->andThrow(new RuntimeException('gagal simpan stok'));
+
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->actingAs(User::factory()->admin()->create())
+                ->post(route('stok.paper-types.batch-update'), [
+                    'rows' => [
+                        $this->row($first, ['image' => $this->imageUpload('baru.jpg')]),
+                        $this->row($second, ['stock' => 9]),
+                    ],
+                ]);
+            $this->fail('Expected RuntimeException');
+        } catch (RuntimeException $e) {
+            $this->assertSame('gagal simpan stok', $e->getMessage());
+        }
+
+        $this->assertSame('products/lama.jpg', $first->fresh()->image_path);
+        $this->assertSame(5, $second->fresh()->stock);
+        $this->assertSame(['products/lama.jpg'], Storage::disk('public')->allFiles());
+    }
+
     public function test_stok_tidak_berubah_tidak_membuat_mutasi(): void
     {
         $paper = $this->paper(['stock' => 5]);
@@ -90,6 +210,9 @@ class StokBatchUpdateTest extends TestCase
             ['price' => '1.234', 'error' => 'rows.0.price'],
             ['stock' => -1, 'error' => 'rows.0.stock'],
             ['stock' => 'abc', 'error' => 'rows.0.stock'],
+            ['stock_before' => -1, 'error' => 'rows.0.stock_before'],
+            ['stock_before' => 'abc', 'error' => 'rows.0.stock_before'],
+            ['image' => UploadedFile::fake()->create('big.jpg', 2049, 'image/jpeg'), 'error' => 'rows.0.image'],
             ['is_active' => 'garbage', 'error' => 'rows.0.is_active'],
             ['unit' => str_repeat('a', 21), 'error' => 'rows.0.unit'],
             ['course' => str_repeat('a', 256), 'error' => 'rows.0.course'],
@@ -248,6 +371,7 @@ class StokBatchUpdateTest extends TestCase
             'price' => $paper->price,
             'unit' => $paper->unit,
             'stock' => $paper->stock,
+            'stock_before' => $paper->stock,
             'is_active' => $paper->is_active ? '1' : '0',
         ], $overrides);
     }

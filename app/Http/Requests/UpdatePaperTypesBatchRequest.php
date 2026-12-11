@@ -51,6 +51,7 @@ class UpdatePaperTypesBatchRequest extends FormRequest
             'rows.*.price' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'rows.*.unit' => ['required', 'string', 'max:20'],
             'rows.*.stock' => ['required', 'integer', 'min:0', 'max:4294967295'],
+            'rows.*.stock_before' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'rows.*.is_active' => ['required', 'boolean'],
             'rows.*.image' => [
                 'nullable',
@@ -81,6 +82,7 @@ class UpdatePaperTypesBatchRequest extends FormRequest
             'rows.*.price' => 'harga',
             'rows.*.unit' => 'satuan',
             'rows.*.stock' => 'stok',
+            'rows.*.stock_before' => 'stok awal',
             'rows.*.is_active' => 'status aktif',
             'rows.*.image' => 'gambar produk',
             'stock_note' => 'catatan stok',

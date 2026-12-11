@@ -331,6 +331,7 @@ class StokPageTest extends TestCase
             ->assertSee('name="rows[0][stock]"', false)
             ->assertSee('name="rows[0][is_active]"', false)
             ->assertSee('name="rows[0][image]"', false)
+            ->assertSee('aria-label="Ganti gambar', false)
             ->assertSee('name="stock_note"', false)
             ->assertSee('Simpan Perubahan')
             ->assertDontSee('Simpan Harga')
@@ -353,6 +354,32 @@ class StokPageTest extends TestCase
 
         $this->assertMatchesRegularExpression('/name="rows\[0\]\[name\]"[^>]*disabled/', $html);
         $this->assertMatchesRegularExpression('/name="rows\[0\]\[stock\]"[^>]*disabled/', $html);
+    }
+
+    public function test_banner_error_menyebut_baris_dan_nama_produk(): void
+    {
+        $paper = $this->paper(['name' => 'Kertas Graf A4']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('stok.paper-types.batch-update'), [
+                'rows' => [[
+                    'id' => $paper->id,
+                    'name' => $paper->name,
+                    'course' => $paper->course,
+                    'specification' => $paper->specification,
+                    'price' => 'abc',
+                    'unit' => $paper->unit,
+                    'stock' => 0,
+                    'stock_before' => 0,
+                    'is_active' => '1',
+                ]],
+            ])
+            ->assertRedirect();
+
+        $this->get('/stok')
+            ->assertOk()
+            ->assertSee('Baris 1 (Kertas Graf A4)')
+            ->assertSee('must be a number');
     }
 
     public function test_reopen_validation_batch_menampilkan_old_input(): void

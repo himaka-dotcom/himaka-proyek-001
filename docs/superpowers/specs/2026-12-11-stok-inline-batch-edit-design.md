@@ -48,6 +48,7 @@ Tabel `/stok` saat ini hanya menampilkan data. Edit dilakukan lewat modal per ba
 - Harga memakai `input type="number"` (`step="0.01"`) agar tidak ambigu antara pemisah ribuan dan desimal.
 - Status aktif memakai hidden `0` + checkbox `1` (pola yang sudah ada di modal).
 - Stok yang berubah disimpan lewat `StockAdmin::adjust(..., StockMovementType::Adjustment, ...)` dengan catatan `stock_note`; stok yang tidak berubah tidak membuat mutasi.
+- Form mengirim snapshot `stock_before`. Stok hanya ditulis bila nilainya berbeda dari snapshot; bila snapshot tidak sama dengan stok terkini saat simpan, seluruh simpan ditolak dengan error per baris. Ini mencegah simpan harga menimpa stok yang berubah oleh pesanan lain.
 - Semua baris disimpan dalam satu `DB::transaction`, baris dikunci urut id untuk menghindari deadlock.
 - Gambar baru disimpan saat transaksi; gambar lama dihapus setelah commit. Jika transaksi gagal, gambar baru dibersihkan.
 - Modal penyesuaian stok lama dan JS-nya dihapus karena semua field-nya sudah inline. Endpoint `stok.adjust` dan service-nya tetap ada.

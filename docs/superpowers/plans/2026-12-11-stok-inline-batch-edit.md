@@ -41,7 +41,7 @@
 
 **Interfaces:**
 - Consumes: `StockAdmin::adjust(PaperType $paperType, StockMovementType $type, int $amount, ?string $note, ?User $by): StockMovement`; `PaperType`; `Storage::disk('public')`.
-- Produces: `POST /stok/paper-type/batch` named `stok.paper-types.batch-update`; payload `rows[<index>][id|name|course|specification|price|unit|stock|is_active|image]` + `stock_note`; controller method `updateBatch(UpdatePaperTypesBatchRequest $request, StockAdmin $stock): RedirectResponse`.
+- Produces: `POST /stok/paper-type/batch` named `stok.paper-types.batch-update`; payload `rows[<index>][id|name|course|specification|price|unit|stock|stock_before|is_active|image]` + `stock_note`; controller method `updateBatch(UpdatePaperTypesBatchRequest $request, StockAdmin $stock): RedirectResponse`.
 
 - [ ] **Step 1: Write the failing tests** in `tests/Feature/StokBatchUpdateTest.php`
 
@@ -187,7 +187,7 @@ Behavior:
    - `PaperType::query()->lockForUpdate()->whereIn('id', $rows->keys())->orderBy('id')->get()->keyBy('id')`.
    - Untuk setiap `$index => $row` di `$data['rows']`: ambil model dari koleksi; jika `$request->hasFile("rows.$index.image")`, `store('products', 'public')` (lempar `RuntimeException` jika gagal), catat ke `$newImages`, catat `image_path` lama ke `$oldImages`, set path baru.
    - `$paperType->update([...name, course, specification, price, unit, is_active => (bool) $row['is_active'], image_path...])`.
-   - Jika `(int) $paperType->stock !== (int) $row['stock']`: `$stock->adjust($paperType, StockMovementType::Adjustment, (int) $row['stock'], $note, $user)`.
+   - Jika `(int) $row['stock'] !== (int) $row['stock_before']`: tolak dengan `ValidationException::withMessages(["rows.{$index}.stock" => ...])` bila `stock_before` tidak sama dengan stok baris terkunci; selain itu `$stock->adjust($paperType, StockMovementType::Adjustment, (int) $row['stock'], $note, $user)`.
 4. `catch (Throwable $e)`: hapus semua `$newImages` dari disk `public`, lalu `throw $e`.
 5. Setelah transaksi: hapus `array_unique($oldImages)` yang lolos `isProductImagePath()`, bungkus `try/catch (Throwable)` + `Log::warning`.
 6. `return back()->with('status', 'Perubahan stok disimpan.');`

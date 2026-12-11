@@ -23,7 +23,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Satu kuota per identitas, bukan per IP: banyak mahasiswa bisa berbagi IP kampus.
-        RateLimiter::for('orders', fn (Request $request) => Limit::perMinute(10)
-            ->by($request->user()?->id ?: $request->session()->getId()));
+        // Guest tetap dibatasi per IP sebagai backstop karena kunci sesi bisa di-reset klien.
+        RateLimiter::for('orders', fn (Request $request) => $request->user()
+            ? Limit::perMinute(10)->by('user:'.$request->user()->id)
+            : [
+                Limit::perMinute(10)->by('session:'.$request->session()->getId()),
+                Limit::perMinute(60)->by('ip:'.$request->ip()),
+            ]);
     }
 }

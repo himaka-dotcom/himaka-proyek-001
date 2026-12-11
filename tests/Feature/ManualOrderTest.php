@@ -215,8 +215,10 @@ class ManualOrderTest extends TestCase
             'idempotency_key' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
         ]);
 
-        $this->actingAs($user)->post(route('orders.manual.store'), $payload);
-        $this->actingAs($user)->post(route('orders.manual.store'), $payload);
+        $this->actingAs($user)->post(route('orders.manual.store'), $payload)
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'berhasil dibuat'));
+        $this->actingAs($user)->post(route('orders.manual.store'), $payload)
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'sudah pernah dibuat'));
 
         $this->assertDatabaseCount('orders', 1);
     }

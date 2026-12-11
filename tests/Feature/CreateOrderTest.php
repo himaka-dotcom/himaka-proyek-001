@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\StockMovementType;
 use App\Exceptions\OrderRuleViolation;
+use App\Models\Order;
 use App\Models\PaperType;
 use App\Models\PickupSession;
 use App\Models\User;
@@ -251,6 +252,43 @@ class CreateOrderTest extends TestCase
         ]));
 
         $this->assertNull($order->pickup_session_id);
+    }
+
+    public function test_idempotency_key_milik_siswa_lain_ditolak(): void
+    {
+        $type = $this->paperType();
+
+        Order::factory()->create([
+            'idempotency_key' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+            'student_id' => '1111111111',
+            'user_id' => null,
+        ]);
+
+        $this->expectException(OrderRuleViolation::class);
+        $this->expectExceptionMessage('Kunci idempotensi sudah dipakai pesanan lain.');
+
+        app(CreateOrder::class)->handle($this->payload(
+            [['paper_type_id' => $type->id, 'quantity' => 1]],
+            [
+                'student_id' => '2222222222',
+                'idempotency_key' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+            ],
+        ));
+    }
+
+    public function test_idempotency_key_sama_dari_pemilik_sama_mengembalikan_order_lama(): void
+    {
+        $type = $this->paperType();
+        $payload = $this->payload(
+            [['paper_type_id' => $type->id, 'quantity' => 1]],
+            ['idempotency_key' => '7c9e6679-7425-40de-944b-e07fc1f90ae7'],
+        );
+
+        $first = app(CreateOrder::class)->handle($payload);
+        $second = app(CreateOrder::class)->handle($payload);
+
+        $this->assertSame($first->id, $second->id);
+        $this->assertDatabaseCount('orders', 1);
     }
 
     private function paperType(array $overrides = []): PaperType

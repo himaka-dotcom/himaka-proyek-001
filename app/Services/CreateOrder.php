@@ -23,12 +23,10 @@ class CreateOrder
     public function handle(array $data): Order
     {
         if (! empty($data['idempotency_key'])) {
-            $existing = Order::query()
-                ->where('idempotency_key', $data['idempotency_key'])
-                ->first();
+            $existing = $this->findIdempotentOrder($data);
 
             if ($existing) {
-                return $existing->load('items.paperType');
+                return $existing;
             }
         }
 
@@ -123,12 +121,10 @@ class CreateOrder
                 // balapan dua submit identik: yang kalah mengambil order pemenang.
                 // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.
                 if (! empty($data['idempotency_key'])) {
-                    $winner = Order::query()
-                        ->where('idempotency_key', $data['idempotency_key'])
-                        ->first();
+                    $winner = $this->findIdempotentOrder($data);
 
                     if ($winner) {
-                        return $winner->load('items.paperType');
+                        return $winner;
                     }
                 }
 
@@ -140,6 +136,27 @@ class CreateOrder
         }
 
         throw new RuntimeException('Gagal membuat kode pesanan unik, silakan coba lagi.');
+    }
+
+    /** Order lama hanya boleh dipakai ulang oleh pemilik dan NIM yang sama. */
+    private function findIdempotentOrder(array $data): ?Order
+    {
+        $existing = Order::query()
+            ->where('idempotency_key', $data['idempotency_key'])
+            ->first();
+
+        if (! $existing) {
+            return null;
+        }
+
+        $sameOwner = $existing->user_id === ($data['user_id'] ?? null)
+            && $existing->student_id === trim($data['student_id']);
+
+        if (! $sameOwner) {
+            throw new OrderRuleViolation('Kunci idempotensi sudah dipakai pesanan lain.');
+        }
+
+        return $existing->load('items.paperType');
     }
 
     /** Gabungkan jenis kertas ganda dan pastikan jumlah valid. */

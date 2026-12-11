@@ -6,6 +6,7 @@ use App\Enums\StockMovementType;
 use App\Http\Requests\AdjustStockRequest;
 use App\Http\Requests\StorePaperTypeRequest;
 use App\Http\Requests\UpdatePaperTypeRequest;
+use App\Http\Requests\UpdatePaperTypesBatchRequest;
 use App\Http\Requests\UpdateProductImageRequest;
 use App\Models\PaperType;
 use App\Services\StockAdmin;
@@ -150,6 +151,94 @@ class StokController extends Controller
         ]);
 
         return back()->with('status', "Harga dan status {$paperType->name} diperbarui.");
+    }
+
+    public function updateBatch(UpdatePaperTypesBatchRequest $request, StockAdmin $stock): RedirectResponse
+    {
+        $data = $request->validated();
+        $rows = $data['rows'];
+        $note = $data['stock_note'] ?? null;
+        $user = $request->user();
+        $ids = collect($rows)->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+        $newImages = [];
+        $oldImages = [];
+
+        try {
+            DB::transaction(function () use ($rows, $ids, $request, $stock, $note, $user, &$newImages, &$oldImages) {
+                // Urut id: semua request mengunci baris dengan urutan sama (anti deadlock).
+                $paperTypes = PaperType::query()
+                    ->lockForUpdate()
+                    ->whereIn('id', $ids)
+                    ->orderBy('id')
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($rows as $index => $row) {
+                    $paperType = $paperTypes->get((int) $row['id']);
+
+                    if ($paperType === null) {
+                        continue;
+                    }
+
+                    $imagePath = $paperType->image_path;
+
+                    if ($request->hasFile("rows.{$index}.image")) {
+                        $stored = $request->file("rows.{$index}.image")->store('products', 'public');
+
+                        if ($stored === false || $stored === '') {
+                            throw new RuntimeException('Gambar produk gagal disimpan.');
+                        }
+
+                        $newImages[] = $stored;
+
+                        if (is_string($imagePath) && $imagePath !== '') {
+                            $oldImages[] = $imagePath;
+                        }
+
+                        $imagePath = $stored;
+                    }
+
+                    $paperType->update([
+                        'name' => $row['name'],
+                        'course' => $row['course'],
+                        'specification' => $row['specification'] ?? null,
+                        'price' => $row['price'],
+                        'unit' => $row['unit'],
+                        'is_active' => (bool) $row['is_active'],
+                        'image_path' => $imagePath,
+                    ]);
+
+                    if ((int) $paperType->stock !== (int) $row['stock']) {
+                        $stock->adjust($paperType, StockMovementType::Adjustment, (int) $row['stock'], $note, $user);
+                    }
+                }
+            });
+        } catch (Throwable $e) {
+            foreach ($newImages as $path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            throw $e;
+        }
+
+        foreach (array_unique($oldImages) as $path) {
+            if (! $this->isProductImagePath($path)) {
+                continue;
+            }
+
+            try {
+                if (! Storage::disk('public')->delete($path)) {
+                    Log::warning('Gambar produk tidak dapat dihapus.', ['path' => $path]);
+                }
+            } catch (Throwable $e) {
+                Log::warning('Gambar produk tidak dapat dihapus.', [
+                    'path' => $path,
+                    'exception' => $e,
+                ]);
+            }
+        }
+
+        return back()->with('status', 'Perubahan stok disimpan.');
     }
 
     public function updateImage(UpdateProductImageRequest $request): RedirectResponse

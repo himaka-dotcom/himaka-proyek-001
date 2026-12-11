@@ -19,7 +19,7 @@ Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login.attempt')->middleware('throttle:5,1');
 
 // Publik
-Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')->middleware('throttle:10,1');
+Route::post('/pesanan', [OrderController::class, 'store'])->name('orders.store')->middleware('throttle:orders');
 
 // Admin: halaman operasional boleh dilihat semua staf
 Route::middleware(['auth', 'role:super_admin,admin,secretary,treasurer'])->group(function () {
@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:super_admin,admin,secretary'])->group(function 
     Route::delete('/stok/paper-type/{paperType}', [StokController::class, 'destroy'])->name('stok.paper-types.destroy');
     Route::post('/stok/paper-type/update', [StokController::class, 'updatePaperType'])->name('stok.paper-types.update');
     Route::post('/stok/paper-type/image/update', [StokController::class, 'updateImage'])->name('stok.paper-types.image.update');
+    Route::post('/stok/paper-type/batch', [StokController::class, 'updateBatch'])->name('stok.paper-types.batch-update');
     Route::post('/stok/adjust', [StokController::class, 'adjust'])->name('stok.adjust');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 });

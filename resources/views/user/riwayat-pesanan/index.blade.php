@@ -78,9 +78,9 @@
                                             <span
                                                 class="material-symbols-outlined text-[20px]">{{ $order->status->icon() }}</span>
                                         </div>
-                                        <div>
+                                        <div class="min-w-0">
                                             <span
-                                                class="font-headline-sm text-headline-sm font-bold text-text-primary font-mono">{{ $order->code }}</span>
+                                                class="font-headline-sm text-headline-sm font-bold text-text-primary font-mono break-all">{{ $order->code }}</span>
                                             <span class="block font-body-sm text-body-sm text-text-secondary">
                                                 {{ $order->created_at->translatedFormat('l, d F Y') }}
                                                 @if ($order->pickupSession)
@@ -203,7 +203,7 @@
                                     <div class="flex flex-wrap items-center gap-space-sm">
                                         <a href="{{ route('orders.lookup', ['code' => $order->code, 'student_id' => $order->student_id]) }}"
                                             class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-full border border-border-subtle bg-surface-card font-label-md text-label-md font-semibold text-text-primary shadow-sm transition-colors hover:bg-surface-container-low">
-                                            <span class="material-symbols-outlined text-[16px]">ticket</span>
+                                            <span class="material-symbols-outlined text-[16px]">confirmation_number</span>
                                             Lihat Tiket
                                         </a>
                                         <button

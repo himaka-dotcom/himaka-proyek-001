@@ -70,6 +70,7 @@ class PesananController extends Controller
             'pickup_session' => $session->slug,
             'pickup_session_id' => $session->id,
             'notes' => $data['notes'] ?? null,
+            'idempotency_key' => $data['idempotency_key'] ?? null,
             'created_by' => $request->user()?->getKey(),
             'items' => [
                 [
@@ -79,9 +80,14 @@ class PesananController extends Controller
             ],
         ]);
 
+        // Replay idempotency mengembalikan order lama: jangan klaim order baru dibuat.
+        $status = $order->wasRecentlyCreated
+            ? "Pesanan manual {$order->code} berhasil dibuat."
+            : "Pesanan manual {$order->code} sudah pernah dibuat.";
+
         return redirect()
             ->route('pesanan')
-            ->with('status', "Pesanan manual {$order->code} berhasil dibuat.");
+            ->with('status', $status);
     }
 
     public function export(OrderReport $report): StreamedResponse

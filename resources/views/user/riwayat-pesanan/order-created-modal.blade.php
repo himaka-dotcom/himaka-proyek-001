@@ -1,17 +1,10 @@
 {{-- Hanya dirender sekali setelah redirect dari checkout (flash), tidak saat refresh. --}}
 @if (session('order_created') && $order)
-    <div
-        aria-labelledby="order-created-title"
-        aria-modal="true"
+    <div aria-labelledby="order-created-title" aria-modal="true"
         class="fixed inset-0 z-[60] flex items-center justify-center bg-on-background/45 p-4 backdrop-blur-md sm:p-6"
-        id="order-created-modal"
-        role="dialog"
-    >
-        <div
-            class="relative max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-3xl border border-border-subtle bg-surface-card p-6 shadow-2xl sm:p-8"
-            id="order-created-dialog"
-            tabindex="-1"
-        >
+        id="order-created-modal" role="dialog">
+        <div class="relative max-h-[90vh] w-full max-w-[480px] overflow-y-auto rounded-3xl border border-border-subtle bg-surface-card p-6 shadow-2xl sm:p-8"
+            id="order-created-dialog" tabindex="-1">
             {{-- Ikon sukses, judul, subjudul --}}
             <div class="mb-6 flex flex-col items-center text-center">
                 <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-status-success/15">
@@ -36,10 +29,9 @@
                     </div>
                     <button
                         class="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-card px-3 py-1.5 font-label-md text-label-md text-text-primary transition-colors hover:bg-surface-container-low"
-                        id="order-created-copy"
-                        type="button"
-                    >
-                        <span class="material-symbols-outlined text-[15px]" id="order-created-copy-icon">content_copy</span>
+                        id="order-created-copy" type="button">
+                        <span class="material-symbols-outlined text-[15px]"
+                            id="order-created-copy-icon">content_copy</span>
                         <span id="order-created-copy-text">Salin Kode</span>
                     </button>
                 </div>
@@ -51,12 +43,11 @@
                         {{ $order->payment_method?->label() ?? 'Bayar di Loket' }}
                     </span>
                 </div>
-
                 <div class="space-y-2.5 pt-1">
                     <div class="flex items-start justify-between gap-3">
                         <span class="font-body-md text-body-md text-text-secondary">Item</span>
                         <span class="text-right font-label-md text-label-md text-text-primary">
-                            {{ $order->items->map(fn ($item) => $item->paper_name.' ('.$item->quantity.'×)')->join(', ') }}
+                            {{ $order->items->map(fn($item) => $item->paper_name . ' (' . $item->quantity . '×)')->join(', ') }}
                         </span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
@@ -85,16 +76,12 @@
             <div class="space-y-3">
                 <button
                     class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-text-primary font-label-lg text-label-lg text-on-primary transition-colors hover:bg-border-strong"
-                    id="order-created-detail"
-                    type="button"
-                >
+                    id="order-created-detail" type="button">
                     <span class="material-symbols-outlined text-[18px]">receipt_long</span>
                     <span>Lihat Detail Pesanan</span>
                 </button>
-                <a
-                    class="flex h-11 w-full items-center justify-center rounded-full border border-border-subtle bg-transparent font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low"
-                    href="{{ route('home') }}"
-                >
+                <a class="flex h-11 w-full items-center justify-center rounded-full border border-border-subtle bg-transparent font-label-lg text-label-lg text-text-primary transition-colors hover:bg-surface-container-low"
+                    href="{{ route('katalog-produk') }}">
                     Kembali ke Beranda
                 </a>
             </div>
@@ -112,8 +99,8 @@
                 const copyText = document.getElementById('order-created-copy-text');
                 const copyIcon = document.getElementById('order-created-copy-icon');
 
-                const focusables = () =>
-                    [...dialog.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+                const focusables = () => [...dialog.querySelectorAll(
+                    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
 
                 const close = () => {
                     document.removeEventListener('keydown', onKeydown);
@@ -155,7 +142,10 @@
 
                 document.getElementById('order-created-detail')?.addEventListener('click', () => {
                     close();
-                    document.getElementById('riwayat-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.getElementById('riwayat-list')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
                 });
 
                 document.getElementById('order-created-copy')?.addEventListener('click', async () => {

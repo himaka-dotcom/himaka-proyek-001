@@ -1,16 +1,19 @@
 <aside
-    class="fixed left-0 top-0 bottom-0 w-72 bg-surface z-50 flex flex-col justify-between py-space-xl px-space-lg border-r border-black/[0.04]">
+    id="admin-sidebar"
+    class="fixed left-0 top-0 bottom-0 w-[var(--sidebar-w)] bg-surface z-50 flex flex-col justify-between py-space-xl px-space-lg border-r border-black/[0.04]">
     <div class="flex flex-col gap-space-xl">
         <!-- Brand / Logo -->
         <div class="flex items-center gap-space-md px-space-xs">
-            <div class="w-10 h-10 rounded-2xl bg-text-primary flex items-center justify-center text-surface shadow-sm">
-                <span class="material-symbols-outlined text-[22px]">local_printshop</span>
+            <img alt="Logo HIMAKA" class="h-10 w-10 shrink-0 object-contain"
+                src="{{ asset('images/logo-himaka.svg') }}">
+            <div class="flex min-w-0 flex-col">
+                <span class="font-headline-sm text-headline-sm text-text-primary leading-tight tracking-tight">HIMAKA</span>
+                <span class="font-label-xs text-label-xs text-text-tertiary leading-tight">Himpunan Mahasiswa Teknik Informatika</span>
             </div>
-            <div class="flex flex-col">
-                <span class="font-headline-sm text-headline-sm text-text-primary leading-tight tracking-tight">Luna
-                    Paper</span>
-                <span class="font-label-xs text-label-xs text-text-tertiary uppercase tracking-wider">Admin Portal</span>
-            </div>
+            <button type="button" data-sidebar-toggle aria-controls="admin-sidebar" aria-expanded="true"
+                class="ml-auto shrink-0 p-space-xs text-text-secondary hover:text-text-primary transition-colors">
+                <span class="material-symbols-outlined text-[20px]">menu_open</span>
+            </button>
         </div>
         <!-- Navigation -->
         <nav class="flex flex-col gap-space-md" aria-label="Navigasi utama">
@@ -55,4 +58,14 @@
             </button>
         </form>
     </div>
+
+    <div id="sidebar-resizer"
+        class="absolute inset-y-0 right-0 w-1.5 cursor-col-resize touch-none hover:bg-brand-subtle active:bg-brand-subtle focus-visible:bg-brand-subtle focus-visible:outline-none"
+        role="separator" aria-orientation="vertical" aria-label="Atur lebar sidebar" aria-valuemin="240"
+        aria-valuemax="420" aria-valuenow="288" tabindex="0"></div>
 </aside>
+
+<button id="sidebar-open" type="button" data-sidebar-toggle aria-controls="admin-sidebar" aria-expanded="false"
+    class="fixed left-0 top-20 z-50 items-center justify-center rounded-r-xl border border-l-0 border-border-default bg-surface px-1.5 py-3 text-text-secondary shadow-sm transition-colors hover:text-text-primary">
+    <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>

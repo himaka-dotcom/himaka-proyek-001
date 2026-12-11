@@ -32,7 +32,8 @@
                         <button
                             class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border-2 border-text-primary bg-white p-2 shadow-sm transition-all focus:outline-none"
                             type="button">
-                            <img alt="Thumbnail {{ $package->name }}" class="h-full w-full object-contain mix-blend-multiply"
+                            <img alt="Thumbnail {{ $package->name }}"
+                                class="h-full w-full object-contain mix-blend-multiply"
                                 src="{{ Storage::disk('public')->url($package->image_path) }}">
                         </button>
                     </div>
@@ -53,19 +54,21 @@
                         <button
                             class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
                             type="button">
-                            <img alt="Thumbnail Kartu Kendali Asistensi" class="h-full w-full object-contain mix-blend-multiply"
+                            <img alt="Thumbnail Kartu Kendali Asistensi"
+                                class="h-full w-full object-contain mix-blend-multiply"
                                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLEJRwDBW0SMJsrHu1wq8gh-1Wf5x3oPyEYYGyiIbvAWUVkhw0PnUOPr6QsnQma9stEpWHHJ05f-qQzkeGeZ2QRNPA19I6emkw8n4yAGIB7--1YNq9yH6-g1cQmINwoSCIzaetQiSvTMOvSjHQ7nkYXKFcBlbQYiaxhm7pAZraQ5OlgC0ErRu0PgpImr0E5Ul8IN8lXoqO4z4DavG2g-4SxBO92s9Yi88pSjqt6Jfv">
                         </button>
                         <button
                             class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-zinc-50 p-2 transition-all hover:border-zinc-400 focus:outline-none"
                             type="button">
-                            <img alt="Thumbnail Map Kancing Eksklusif" class="h-full w-full object-contain mix-blend-multiply"
+                            <img alt="Thumbnail Map Kancing Eksklusif"
+                                class="h-full w-full object-contain mix-blend-multiply"
                                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_cb9Uhzj4JoCgUOaMB7XAtWV2NWDPR8gKTZZ_tgTwTOKNDNIB4QAe1XNiMU1jfOZ3_PlcXT5kOPXN_lPOyhL1-Uj93_UYaLD84Hx1uj2vzfFjCtLNdZFk0Ip-V0kB50D5fExB5gGCCqcOyQbiPAAGY5iGCmj4UszsqxwMqXB3xH4BLysw2Qb7lS400rt8XnBKdcZlEg8YfGVVHWR8gugaP5H_64YEZ4LNZt-8rV0w">
                         </button>
                     </div>
                 @endif
 
-                <div class="grid grid-cols-3 gap-2 pt-2">
+                <div class="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3">
                     <div class="flex items-center gap-2 rounded-xl border border-border-subtle bg-white p-3">
                         <svg class="h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24" aria-hidden="true">
@@ -146,17 +149,22 @@
                         <div class="flex items-center gap-3">
                             <span class="text-xs font-bold uppercase tracking-wider text-text-primary">Kuantitas:</span>
                             <div
-                                class="inline-flex items-center rounded-full border border-border-subtle bg-white p-1 shadow-sm">
+                                class="inline-flex h-11 items-center gap-1 rounded-full border border-border-subtle bg-surface p-1 shadow-sm">
                                 <button aria-label="Kurang kuantitas"
-                                    class="flex h-8 w-8 items-center justify-center rounded-full text-base font-bold leading-none text-text-primary transition-colors hover:bg-zinc-100"
-                                    id="btnMinus" type="button">−</button>
+                                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-container-low active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                                    id="btnMinus" type="button">
+                                    <span class="material-symbols-outlined text-[18px]">remove</span>
+                                </button>
                                 <input aria-label="Jumlah item"
-                                    class="w-12 border-none p-0 text-center text-xs font-bold text-text-primary focus:ring-0"
-                                    id="qtyInput" max="50" min="1" readonly type="number" value="1">
+                                    class="w-10 border-0 bg-transparent p-0 text-center font-label-md text-label-md font-bold tabular-nums text-text-primary focus:outline-none focus:ring-0"
+                                    id="qtyInput" inputmode="numeric" readonly type="text" value="1">
                                 <button aria-label="Tambah kuantitas"
-                                    class="flex h-8 w-8 items-center justify-center rounded-full text-base font-bold leading-none text-text-primary transition-colors hover:bg-zinc-100"
-                                    id="btnPlus" type="button">+</button>
+                                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-container-low active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                                    id="btnPlus" type="button">
+                                    <span class="material-symbols-outlined text-[18px]">add</span>
+                                </button>
                             </div>
+
                         </div>
                         <div class="text-right">
                             <p class="text-[11px] text-text-muted">Total Pembayaran (Loket)</p>
@@ -167,7 +175,8 @@
 
                     <div class="flex flex-col gap-3 pt-2 sm:flex-row">
                         <a class="flex flex-1 items-center justify-center gap-2 rounded-full bg-text-primary px-6 py-4 text-sm font-bold text-surface shadow-lg shadow-zinc-900/10 transition-all hover:scale-[1.01] hover:bg-zinc-800 active:scale-[0.99]"
-                            data-checkout-url="{{ route('checkout') }}" href="{{ route('checkout') }}" id="btnOrder">
+                            data-checkout-url="{{ route('checkout') }}" data-paper-type-id="{{ $package->id }}"
+                            href="{{ route('checkout', ['paper_type_id' => $package->id]) }}" id="btnOrder">
                             <span>Pesan Sekarang</span>
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 aria-hidden="true">
@@ -206,6 +215,11 @@
                     type="button">
                     <span>Deskripsi Lengkap</span>
                 </button>
+            </div>
+            <div class="py-6" id="product-description">
+                <p class="whitespace-pre-line font-body-md text-body-md leading-relaxed text-text-secondary">
+                    {{ $package->description ?: $package->specification ?: 'Belum ada deskripsi untuk produk ini.' }}
+                </p>
             </div>
         </section>
     </div>

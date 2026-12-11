@@ -7,7 +7,9 @@ use App\Models\PaperType;
 use App\Models\PickupSession;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class CheckoutOrderTest extends TestCase
@@ -130,11 +132,15 @@ class CheckoutOrderTest extends TestCase
 
     public function test_endpoint_order_dibatasi_rate_limit(): void
     {
+        // Guest di test tidak mengirim cookie sesi, jadi id sesinya berganti tiap
+        // request; user login memberi kunci limiter yang stabil.
+        $user = User::factory()->create();
+
         for ($i = 0; $i < 10; $i++) {
-            $this->post(route('orders.store'), []);
+            $this->actingAs($user)->post(route('orders.store'), []);
         }
 
-        $this->post(route('orders.store'), [])->assertStatus(429);
+        $this->actingAs($user)->post(route('orders.store'), [])->assertStatus(429);
     }
 
     public function test_menolak_sesi_yang_tidak_aktif(): void
@@ -183,6 +189,42 @@ class CheckoutOrderTest extends TestCase
         ]))->assertSessionHasErrors('items.0.quantity');
 
         $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_limiter_order_memakai_identitas_sesi_dengan_backstop_ip(): void
+    {
+        $limiter = RateLimiter::limiter('orders');
+
+        $this->assertNotNull($limiter);
+
+        $limitFor = function (string $sessionId) use ($limiter): array {
+            $session = app('session.store');
+            $session->setId($sessionId);
+
+            $request = Request::create('/pesanan', 'POST');
+            $request->setLaravelSession($session);
+
+            return $limiter($request);
+        };
+
+        $first = $limitFor(str_repeat('a', 40));
+        $second = $limitFor(str_repeat('b', 40));
+        $again = $limitFor(str_repeat('a', 40));
+
+        $this->assertSame($first[0]->key, $again[0]->key);
+        $this->assertNotSame($first[0]->key, $second[0]->key);
+        $this->assertSame($first[1]->key, $second[1]->key);
+    }
+
+    public function test_guest_tanpa_cookie_tetap_dibatasi_per_ip(): void
+    {
+        // Guest di test tidak membawa cookie sesi, jadi kunci sesi berganti tiap
+        // request; backstop IP harus tetap menahan banjir tanpa cookie.
+        for ($i = 0; $i < 60; $i++) {
+            $this->post(route('orders.store'), []);
+        }
+
+        $this->post(route('orders.store'), [])->assertStatus(429);
     }
 
     private function fixtures(): array

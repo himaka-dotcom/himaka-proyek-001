@@ -14,7 +14,7 @@
     class="bg-canvas font-body-md text-text-primary antialiased selection:bg-brand-subtle selection:text-brand-accent">
     @include('partials.dashboard-admin.sidebar')
 
-    <div class="pl-72 flex flex-col min-h-scre  en">
+    <div class="pl-[var(--sidebar-offset)] flex flex-col min-h-screen">
         @include('partials.dashboard-admin.header')
         <main class="w-full pt-16 bg-canvas flex-5">
             @yield('content')

@@ -15,11 +15,14 @@ class CheckoutController extends Controller
             ? PickupSession::active()->find($request->integer('session'))
             : null;
         $user = auth()->user();
+        $package = $request->filled('paper_type_id')
+            ? PaperType::query()->findOrFail($request->integer('paper_type_id'))
+            : PaperType::query()->where('code', 'PKT-A01')->firstOrFail();
 
         return view('user.checkout.index', [
             'user' => $user,
             'profile' => $user?->profile,
-            'package' => PaperType::query()->where('code', 'PKT-A01')->firstOrFail(),
+            'package' => $package,
             'sessions' => PickupSession::active()->ordered()->get(),
             'quantity' => $quantity,
             'selectedSession' => $selectedSession,

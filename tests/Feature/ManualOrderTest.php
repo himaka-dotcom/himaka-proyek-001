@@ -206,6 +206,23 @@ class ManualOrderTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_submit_ulang_manual_dengan_idempotency_key_sama_tidak_menggandakan_order(): void
+    {
+        $this->paperType();
+        $session = $this->pickupSession();
+        $user = User::factory()->admin()->create();
+        $payload = $this->payload($session, [
+            'idempotency_key' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+        ]);
+
+        $this->actingAs($user)->post(route('orders.manual.store'), $payload)
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'berhasil dibuat'));
+        $this->actingAs($user)->post(route('orders.manual.store'), $payload)
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'sudah pernah dibuat'));
+
+        $this->assertDatabaseCount('orders', 1);
+    }
+
     private function createManualOrder(User $user, PickupSession $session, array $overrides = []): Order
     {
         $this->actingAs($user)

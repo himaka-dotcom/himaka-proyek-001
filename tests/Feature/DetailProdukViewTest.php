@@ -42,10 +42,22 @@ class DetailProdukViewTest extends TestCase
     {
         $this->withoutVite();
         $this->seed(PaperTypeSeeder::class);
+        $package = PaperType::query()->where('code', 'PKT-A01')->firstOrFail();
 
         $this->get('/detail-produk')
             ->assertOk()
-            ->assertSee('href="'.route('checkout').'"', false);
+            ->assertSee('href="'.route('checkout', ['paper_type_id' => $package->id]).'"', false);
+    }
+
+    public function test_tombol_pesan_membawa_id_produk_terpilih(): void
+    {
+        $this->withoutVite();
+        $this->seed(PaperTypeSeeder::class);
+        $package = PaperType::query()->where('code', 'PKT-A01')->firstOrFail();
+
+        $this->get('/detail-produk/'.$package->id)
+            ->assertOk()
+            ->assertSee('data-paper-type-id="'.$package->id.'"', false);
     }
 
     public function test_sesi_pengambilan_diambil_dari_database(): void
@@ -158,6 +170,41 @@ class DetailProdukViewTest extends TestCase
             ->assertOk()
             ->assertSee('Paket A - Bundel Lengkap Kertas Laporan Praktikum')
             ->assertSee('Rp 50.000');
+    }
+
+    public function test_deskripsi_lengkap_dari_database_tampil_di_detail_produk(): void
+    {
+        $this->withoutVite();
+        $package = PaperType::create([
+            'name' => 'Kertas Deskripsi',
+            'code' => 'KRT-D01',
+            'course' => 'Umum',
+            'price' => 10000,
+            'description' => "Baris pertama deskripsi.\nBaris kedua deskripsi.",
+            'is_active' => true,
+        ]);
+
+        $this->get(route('detail-produk', ['id' => $package->id]))
+            ->assertOk()
+            ->assertSeeInOrder(['id="product-description"', 'Baris pertama deskripsi.', 'Baris kedua deskripsi.']);
+    }
+
+    public function test_detail_produk_tanpa_deskripsi_menampilkan_pesan_kosong(): void
+    {
+        $this->withoutVite();
+        $package = PaperType::create([
+            'name' => 'Kertas Tanpa Deskripsi',
+            'code' => 'KRT-D02',
+            'course' => 'Umum',
+            'price' => 10000,
+            'specification' => null,
+            'description' => null,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('detail-produk', ['id' => $package->id]))
+            ->assertOk()
+            ->assertSee('Belum ada deskripsi untuk produk ini.');
     }
 
     public function test_title_dan_meta_description_produk_di_escape(): void

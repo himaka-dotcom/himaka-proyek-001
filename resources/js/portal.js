@@ -1,4 +1,8 @@
+import { initSidebar } from './dashboard/sidebar.js';
+
 document.addEventListener('DOMContentLoaded', function () {
+    initSidebar();
+
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
             document.querySelectorAll('.tab-btn').forEach(function (b) {

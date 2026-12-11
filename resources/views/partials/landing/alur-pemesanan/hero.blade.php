@@ -1,6 +1,6 @@
                 <!-- Top Ambient Glow Accents -->
                 <div
-                    class="relative w-full max-w-7xl mx-auto px-6 lg:px-12 pt-8 pb-12"
+                    class="relative w-full max-w-7xl mx-auto px-6 lg:px-12 pt-8 pb-12 overflow-hidden"
                 >
                     <div
                         class="absolute -top-16 left-1/2 -translate-x-1/2 w-[600px] h-72 bg-glow-accent blur-3xl rounded-full pointer-events-none -z-10"

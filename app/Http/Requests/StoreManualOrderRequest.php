@@ -25,6 +25,7 @@ class StoreManualOrderRequest extends FormRequest
                 Rule::exists('pickup_sessions', 'id')->where('is_active', true),
             ],
             'quantity' => ['required', 'integer', 'min:1', 'max:50'],
+            'idempotency_key' => ['nullable', 'uuid', 'max:64'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }

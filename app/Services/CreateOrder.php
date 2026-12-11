@@ -18,35 +18,46 @@ class CreateOrder
     private const MAX_CODE_ATTEMPTS = 5;
 
     /**
-         * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, created_by?:?int, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
+     * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, created_by?:?int, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
      */
     public function handle(array $data): Order
     {
         if (! empty($data['idempotency_key'])) {
-            $existing = Order::query()
-                ->where('idempotency_key', $data['idempotency_key'])
-                ->first();
+            $existing = $this->findIdempotentOrder($data);
 
             if ($existing) {
-                return $existing->load('items.paperType');
+                return $existing;
             }
         }
 
         // shortcut: kapasitas sesi belum dicek, tambahkan saat antrean loket mulai penuh.
-        $session = isset($data['pickup_session_id'])
-            ? PickupSession::query()->find($data['pickup_session_id'])
-            : null;
+        $session = null;
+
+        if (isset($data['pickup_session_id'])) {
+            $session = PickupSession::query()
+                ->whereKey($data['pickup_session_id'])
+                ->where('is_active', true)
+                ->first();
+
+            if (! $session) {
+                throw new OrderRuleViolation('Sesi pengambilan tidak tersedia.');
+            }
+        }
 
         $items = $this->normalizeItems($data['items'] ?? []);
         $types = $this->loadActiveTypes($items);
 
+        $code = null;
+
         for ($attempt = 1; $attempt <= self::MAX_CODE_ATTEMPTS; $attempt++) {
             try {
 
-            return DB::transaction(function () use ($data, $items, $types, $session) {
+                return DB::transaction(function () use ($data, $items, $types, $session, &$code) {
+                    $code = $this->generateCode();
+
                     $order = Order::create([
                         'user_id' => $data['user_id'] ?? null,
-                        'code' => $this->generateCode(),
+                        'code' => $code,
                         'name' => trim($data['name']),
                         'student_id' => trim($data['student_id']),
                         'contact' => $data['contact'] ?? null,
@@ -108,30 +119,51 @@ class CreateOrder
                     // refresh() mengambil nilai final dari DB, load() menyiapkan relasi
                     // supaya pemanggil tidak memicu lazy load.
                     return $order->refresh()->load('items.paperType');
-                });
+                }, 3);
 
-                
             } catch (UniqueConstraintViolationException $e) {
                 // balapan dua submit identik: yang kalah mengambil order pemenang.
                 // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.
                 if (! empty($data['idempotency_key'])) {
-                    $winner = Order::query()
-                        ->where('idempotency_key', $data['idempotency_key'])
-                        ->first();
+                    $winner = $this->findIdempotentOrder($data);
 
                     if ($winner) {
-                        return $winner->load('items.paperType');
+                        return $winner;
                     }
                 }
 
-                // hanya ulang kalau yang bentrok adalah kode pesanan
-                if (! str_contains($e->getMessage(), 'orders_code_unique')) {
-                    throw $e;
+                // Hanya ulang kalau yang bentrok adalah kode pesanan.
+                // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.
+                if ($code !== null && Order::query()->where('code', $code)->exists()) {
+                    continue;
                 }
+
+                throw $e;
             }
         }
 
         throw new RuntimeException('Gagal membuat kode pesanan unik, silakan coba lagi.');
+    }
+
+    /** Order lama hanya boleh dipakai ulang oleh pemilik dan NIM yang sama. */
+    private function findIdempotentOrder(array $data): ?Order
+    {
+        $existing = Order::query()
+            ->where('idempotency_key', $data['idempotency_key'])
+            ->first();
+
+        if (! $existing) {
+            return null;
+        }
+
+        $sameOwner = $existing->user_id === ($data['user_id'] ?? null)
+            && $existing->student_id === trim($data['student_id']);
+
+        if (! $sameOwner) {
+            throw new OrderRuleViolation('Kunci idempotensi sudah dipakai pesanan lain.');
+        }
+
+        return $existing->load('items.paperType');
     }
 
     /** Gabungkan jenis kertas ganda dan pastikan jumlah valid. */
@@ -173,7 +205,7 @@ class CreateOrder
         return $types;
     }
 
-    private function generateCode(): string
+    protected function generateCode(): string
     {
         // karakter tanpa 0/O dan 1/I supaya tidak salah baca saat disebut di loket
         $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

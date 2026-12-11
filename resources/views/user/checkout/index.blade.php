@@ -12,22 +12,22 @@
                 <div class="flex flex-col gap-1.5">
                     <div class="flex flex-wrap items-baseline gap-2.5 mt-0.5">
                         <h1 class="font-headline-lg text-text-primary tracking-tight font-bold">Penyelesaian Pembelian</h1>
-                    </div>
+                    </div>  
                     <p class="font-body-sm text-text-secondary">Lengkapi data praktikan dan tentukan sesi waktu pengambilan
                         berkas cetak di sekretariat.</p>
                 </div>
                 <div
-                    class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-border-subtle self-start md:self-center">
-                    <div class="flex items-center gap-1 text-status-success text-xs font-medium">
+                    class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1.5 rounded-full border border-border-subtle self-start md:self-center max-w-full overflow-x-auto">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap text-status-success text-xs font-medium">
                         <span class="material-symbols-outlined text-[15px]">check_circle</span><span>1. Paket Terpilih</span>
                     </div>
                     <span class="text-text-muted text-xs">•</span>
-                    <div class="flex items-center gap-1 text-primary text-xs font-semibold">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap text-primary text-xs font-semibold">
                         <span
                             class="w-4 h-4 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px]">2</span><span>Data
                             &amp; Ambil</span>
                     </div><span class="text-text-muted text-xs">•</span>
-                    <div class="flex items-center gap-1 text-text-muted text-xs font-medium">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap text-text-muted text-xs font-medium">
                         <span
                             class="w-4 h-4 rounded-full bg-surface-variant text-text-muted flex items-center justify-center text-[10px]">3</span><span>Konfirmasi</span>
                     </div>
@@ -71,6 +71,8 @@
                         </div>
                         @php($nameVerified = filled($user?->name))
                         @php($nimVerified = filled($profile?->student_id))
+                        @php($nameLocked = filled($user?->name))
+                        @php($nimLocked = filled($profile?->student_id))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                             <div class="flex flex-col gap-1.5">
                                 <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Nama
@@ -79,7 +81,7 @@
                                     <input
                                         class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none select-all border border-border-subtle"
                                         data-expected="{{ $user?->name ?? '' }}" data-verified-input
-                                        name="name" type="text" value="{{ $user?->name }}" readonly>
+                                        name="name" type="text" value="{{ old('name', $user?->name) }}" @readonly($nameLocked)>
                                     <span aria-hidden="true" data-verified-badge
                                         class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nameVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
@@ -91,7 +93,7 @@
                                     <input
                                         class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none font-mono border border-border-subtle"
                                         data-expected="{{ $profile?->student_id ?? '' }}" data-verified-input
-                                        name="student_id" type="text" value="{{ $profile?->student_id }}" readonly>
+                                        name="student_id" type="text" value="{{ old('student_id', $profile?->student_id) }}" @readonly($nimLocked)>
                                     <span aria-hidden="true" data-verified-badge
                                         class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nimVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
@@ -174,7 +176,7 @@
                                     Jam Pengambilan</label>
                                 @if ($selectedSession)
                                     <a class="text-xs font-semibold text-primary transition-colors hover:text-text-primary"
-                                        href="{{ route('detail-produk') }}">Ubah</a>
+                                        href="{{ route('detail-produk', ['id' => $package->id]) }}">Ubah</a>
                                 @endif
                             </div>
 
@@ -269,7 +271,7 @@
                     </section>
                 </div>
                 {{-- RIGHT COLUMN: Order Summary (Col span 5 to 4) - Sticky Desktop --}}
-                <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-space-md sticky top-28">
+                <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-space-md lg:sticky lg:top-28">
                     <div class="bg-surface rounded-lg p-space-lg shadow-sm">
                         <div class="flex items-center justify-between pb-space-sm mb-space-md border-b border-border-subtle">
                             <div class="flex items-center gap-2">

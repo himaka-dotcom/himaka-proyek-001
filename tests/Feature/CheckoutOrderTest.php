@@ -6,8 +6,11 @@ use App\Models\Order;
 use App\Models\PaperType;
 use App\Models\PickupSession;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class CheckoutOrderTest extends TestCase
@@ -130,11 +133,15 @@ class CheckoutOrderTest extends TestCase
 
     public function test_endpoint_order_dibatasi_rate_limit(): void
     {
+        // Guest di test tidak mengirim cookie sesi, jadi id sesinya berganti tiap
+        // request; user login memberi kunci limiter yang stabil.
+        $user = User::factory()->create();
+
         for ($i = 0; $i < 10; $i++) {
-            $this->post(route('orders.store'), []);
+            $this->actingAs($user)->post(route('orders.store'), []);
         }
 
-        $this->post(route('orders.store'), [])->assertStatus(429);
+        $this->actingAs($user)->post(route('orders.store'), [])->assertStatus(429);
     }
 
     public function test_menolak_sesi_yang_tidak_aktif(): void
@@ -183,6 +190,30 @@ class CheckoutOrderTest extends TestCase
         ]))->assertSessionHasErrors('items.0.quantity');
 
         $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_limiter_order_memakai_identitas_sesi_bukan_ip(): void
+    {
+        $limiter = RateLimiter::limiter('orders');
+
+        $this->assertNotNull($limiter);
+
+        $limitFor = function (string $sessionId) use ($limiter): Limit {
+            $session = app('session.store');
+            $session->setId($sessionId);
+
+            $request = Request::create('/pesanan', 'POST');
+            $request->setLaravelSession($session);
+
+            return $limiter($request);
+        };
+
+        $first = $limitFor(str_repeat('a', 40));
+        $second = $limitFor(str_repeat('b', 40));
+        $again = $limitFor(str_repeat('a', 40));
+
+        $this->assertSame($first->key, $again->key);
+        $this->assertNotSame($first->key, $second->key);
     }
 
     private function fixtures(): array

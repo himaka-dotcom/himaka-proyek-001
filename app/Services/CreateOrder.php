@@ -119,7 +119,7 @@ class CreateOrder
                     // refresh() mengambil nilai final dari DB, load() menyiapkan relasi
                     // supaya pemanggil tidak memicu lazy load.
                     return $order->refresh()->load('items.paperType');
-                });
+                }, 3);
 
             } catch (UniqueConstraintViolationException $e) {
                 // balapan dua submit identik: yang kalah mengambil order pemenang.

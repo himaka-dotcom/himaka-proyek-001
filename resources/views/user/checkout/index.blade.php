@@ -71,6 +71,8 @@
                         </div>
                         @php($nameVerified = filled($user?->name))
                         @php($nimVerified = filled($profile?->student_id))
+                        @php($nameLocked = filled($user?->name))
+                        @php($nimLocked = filled($profile?->student_id))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                             <div class="flex flex-col gap-1.5">
                                 <label class="text-xs text-text-secondary font-semibold uppercase tracking-wider">Nama
@@ -79,7 +81,7 @@
                                     <input
                                         class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none select-all border border-border-subtle"
                                         data-expected="{{ $user?->name ?? '' }}" data-verified-input
-                                        name="name" type="text" value="{{ $user?->name }}" readonly>
+                                        name="name" type="text" value="{{ old('name', $user?->name) }}" @readonly($nameLocked)>
                                     <span aria-hidden="true" data-verified-badge
                                         class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nameVerified ? '' : 'display:none' }}">verified</span>
                                 </div>
@@ -91,7 +93,7 @@
                                     <input
                                         class="w-full h-11 px-3.5 pr-10 cursor-not-allowed rounded-lg bg-surface-container-low font-body-md text-text-primary outline-none font-mono border border-border-subtle"
                                         data-expected="{{ $profile?->student_id ?? '' }}" data-verified-input
-                                        name="student_id" type="text" value="{{ $profile?->student_id }}" readonly>
+                                        name="student_id" type="text" value="{{ old('student_id', $profile?->student_id) }}" @readonly($nimLocked)>
                                     <span aria-hidden="true" data-verified-badge
                                         class="absolute right-3 top-3 material-symbols-outlined text-[17px] text-status-success" style="{{ $nimVerified ? '' : 'display:none' }}">verified</span>
                                 </div>

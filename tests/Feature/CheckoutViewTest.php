@@ -158,6 +158,31 @@ class CheckoutViewTest extends TestCase
         $response->assertSee('Teknik Informatika (S1)'); // fallback tampil, tanpa badge
     }
 
+    public function test_guest_mendapat_input_nama_dan_nim_yang_bisa_diisi(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+
+        $response = $this->get('/checkout')->assertOk();
+
+        $response->assertSee('name="name" type="text" value=""', false);
+        $response->assertSee('name="student_id" type="text" value=""', false);
+        $response->assertDontSee('readonly', false);
+    }
+
+    public function test_nim_kosong_pada_profil_tetap_bisa_diisi(): void
+    {
+        $this->withoutVite();
+        $this->seed([PickupSessionSeeder::class, PaperTypeSeeder::class]);
+
+        $user = User::factory()->create(['name' => 'Budi']);
+
+        $response = $this->actingAs($user)->get('/checkout')->assertOk();
+
+        $response->assertSee('name="name" type="text" value="Budi" readonly', false);
+        $response->assertDontSee('name="student_id" type="text" value="" readonly', false);
+    }
+
     public function test_checkout_menampilkan_sesi_terpilih_sebagai_read_only(): void
     {
         $this->withoutVite();

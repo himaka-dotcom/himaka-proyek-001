@@ -18,7 +18,7 @@ class CreateOrder
     private const MAX_CODE_ATTEMPTS = 5;
 
     /**
-         * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, created_by?:?int, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
+     * @param  array{user_id?:?int, name:string, student_id:string, contact?:?string, class_name?:?string, pickup_date:string, pickup_session?:?string, pickup_session_id?:?int, payment_method?:?string, notes?:?string, created_by?:?int, items:array<int,array{paper_type_id:int|string, quantity:int|string}>}  $data
      */
     public function handle(array $data): Order
     {
@@ -33,9 +33,18 @@ class CreateOrder
         }
 
         // shortcut: kapasitas sesi belum dicek, tambahkan saat antrean loket mulai penuh.
-        $session = isset($data['pickup_session_id'])
-            ? PickupSession::query()->find($data['pickup_session_id'])
-            : null;
+        $session = null;
+
+        if (isset($data['pickup_session_id'])) {
+            $session = PickupSession::query()
+                ->whereKey($data['pickup_session_id'])
+                ->where('is_active', true)
+                ->first();
+
+            if (! $session) {
+                throw new OrderRuleViolation('Sesi pengambilan tidak tersedia.');
+            }
+        }
 
         $items = $this->normalizeItems($data['items'] ?? []);
         $types = $this->loadActiveTypes($items);
@@ -43,7 +52,7 @@ class CreateOrder
         for ($attempt = 1; $attempt <= self::MAX_CODE_ATTEMPTS; $attempt++) {
             try {
 
-            return DB::transaction(function () use ($data, $items, $types, $session) {
+                return DB::transaction(function () use ($data, $items, $types, $session) {
                     $order = Order::create([
                         'user_id' => $data['user_id'] ?? null,
                         'code' => $this->generateCode(),
@@ -110,7 +119,6 @@ class CreateOrder
                     return $order->refresh()->load('items.paperType');
                 });
 
-                
             } catch (UniqueConstraintViolationException $e) {
                 // balapan dua submit identik: yang kalah mengambil order pemenang.
                 // Dicek lewat query, bukan teks error, karena pesan tiap driver beda.

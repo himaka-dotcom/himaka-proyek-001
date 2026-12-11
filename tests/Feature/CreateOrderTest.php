@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\StockMovementType;
 use App\Exceptions\OrderRuleViolation;
 use App\Models\PaperType;
+use App\Models\PickupSession;
 use App\Models\User;
 use App\Services\CreateOrder;
 use App\Services\OrderAdmin;
@@ -206,6 +207,50 @@ class CreateOrderTest extends TestCase
         ]));
 
         $this->assertMatchesRegularExpression('/^HMK-[A-HJ-NP-Z2-9]{6}$/', $order->code);
+    }
+
+    public function test_tolak_sesi_pengambilan_tidak_dikenal(): void
+    {
+        $type = $this->paperType();
+
+        $this->expectException(OrderRuleViolation::class);
+        $this->expectExceptionMessage('Sesi pengambilan tidak tersedia.');
+
+        app(CreateOrder::class)->handle($this->payload(
+            [['paper_type_id' => $type->id, 'quantity' => 1]],
+            ['pickup_session_id' => 999999],
+        ));
+    }
+
+    public function test_tolak_sesi_pengambilan_nonaktif(): void
+    {
+        $type = $this->paperType();
+        $session = PickupSession::create([
+            'name' => 'Sesi Nonaktif',
+            'slug' => 'nonaktif',
+            'start_time' => '09:00:00',
+            'end_time' => '11:30:00',
+            'is_active' => false,
+        ]);
+
+        $this->expectException(OrderRuleViolation::class);
+        $this->expectExceptionMessage('Sesi pengambilan tidak tersedia.');
+
+        app(CreateOrder::class)->handle($this->payload(
+            [['paper_type_id' => $type->id, 'quantity' => 1]],
+            ['pickup_session_id' => $session->id],
+        ));
+    }
+
+    public function test_order_tanpa_sesi_pengambilan_tetap_boleh(): void
+    {
+        $type = $this->paperType();
+
+        $order = app(CreateOrder::class)->handle($this->payload([
+            ['paper_type_id' => $type->id, 'quantity' => 1],
+        ]));
+
+        $this->assertNull($order->pickup_session_id);
     }
 
     private function paperType(array $overrides = []): PaperType
